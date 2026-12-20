@@ -1,0 +1,440 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>بقلاتي | Baqalaati</title>
+
+  <!-- Google Fonts: Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #141417;
+      --surface-hover: #1c1c21;
+      --gold: #d4af37;
+      --gold-light: #f3d778;
+      --gold-dark: #9c7a19;
+      --border: rgba(212, 175, 55, 0.28);
+      --text: #faf7ef;
+      --muted: #b3aa96;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Tajawal", system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top center, rgba(212, 175, 55, 0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+      color: #09090b;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.28);
+    }
+
+    .brand-text h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--gold-light);
+      line-height: 1.1;
+    }
+
+    .brand-text p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .lang-btn {
+      background: var(--surface);
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s ease;
+    }
+
+    .lang-btn:active {
+      transform: scale(0.96);
+    }
+
+    .lang-btn:hover {
+      background: rgba(212, 175, 55, 0.14);
+    }
+
+    /* Hero Intro */
+    .hero {
+      text-align: center;
+      padding: 10px 8px 24px;
+    }
+
+    .hero h2 {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Cards Grid: 1 col mobile, 2 col tablet, 3 col desktop */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 680px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .hero h2 {
+        font-size: 32px;
+      }
+    }
+
+    @media (min-width: 980px) {
+      .cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Bakala Card */
+    .bakala-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .bakala-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .card-image-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #101014;
+      overflow: hidden;
+    }
+
+    .card-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 12px;
+      inset-inline-start: 12px;
+      background: rgba(9, 9, 11, 0.85);
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+
+    .card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .store-name {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--gold-light);
+      line-height: 1.25;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0e0e11;
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 17px;
+    }
+
+    .info-label {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .info-value {
+      color: var(--text);
+      font-weight: 700;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .price-value {
+      color: var(--gold-light);
+      font-weight: 800;
+    }
+
+    .call-btn {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+      color: #09090b;
+      text-decoration: none;
+      font-size: 19px;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(212, 175, 55, 0.25);
+      transition: transform 0.15s ease;
+    }
+
+    .call-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 28px 12px 12px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .footer strong {
+      color: var(--gold-light);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" id="logo-letter">ب</div>
+        <div class="brand-text">
+          <h1 id="brand-name">بقلاتي</h1>
+          <p id="brand-sub">تصفح البقالات والتواصل المباشر</p>
+        </div>
+      </div>
+
+      <button id="lang-toggle" class="lang-btn" type="button" aria-label="تغيير اللغة">
+        English
+      </button>
+    </header>
+
+    <!-- Intro -->
+    <section class="hero">
+      <h2 id="hero-title">اختر البقالة الأقرب إليك</h2>
+      <p id="hero-desc">عرض فقط للزوار • تواصل مباشر مع البقالة عبر الهاتف</p>
+    </section>
+
+    <!-- 3 Bakala Cards (View Only) -->
+    <main id="cards-container" class="cards-grid" aria-live="polite"></main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span id="footer-text">جميع الحقوق محفوظة © <strong>بقلاتي</strong></span>
+    </footer>
+  </div>
+
+  <script>
+    // Public view-only store data (Replace photos & phones with real details)
+    const STORES = [
+      {
+        id: 1,
+        nameAr: "البقالة 1",
+        nameEn: "Baqala 1",
+        phone: "0500000001",
+        minOrder: 20,
+        image: "https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: 2,
+        nameAr: "البقالة 2",
+        nameEn: "Baqala 2",
+        phone: "0500000002",
+        minOrder: 25,
+        image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: 3,
+        nameAr: "البقالة 3",
+        nameEn: "Baqala 3",
+        phone: "0500000003",
+        minOrder: 30,
+        image: "https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=900&q=80"
+      }
+    ];
+
+    const TEXT = {
+      ar: {
+        dir: "rtl",
+        lang: "ar",
+        title: "بقلاتي | Baqalaati",
+        logo: "ب",
+        brandName: "بقلاتي",
+        brandSub: "تصفح البقالات والتواصل المباشر",
+        langBtn: "English",
+        heroTitle: "اختر البقالة الأقرب إليك",
+        heroDesc: "عرض فقط للزوار • تواصل مباشر مع البقالة عبر الهاتف",
+        badge: "مفتوح",
+        phoneLabel: "رقم الهاتف",
+        minOrderLabel: "الحد الأدنى",
+        currency: "ر.س",
+        callBtn: "اتصال الآن",
+        footer: 'جميع الحقوق محفوظة © <strong>بقلاتي</strong>'
+      },
+      en: {
+        dir: "ltr",
+        lang: "en",
+        title: "Baqalaati | بقلاتي",
+        logo: "B",
+        brandName: "Baqalaati",
+        brandSub: "Browse grocery stores & call directly",
+        langBtn: "عربي",
+        heroTitle: "Choose the Nearest Grocery Store",
+        heroDesc: "View only for visitors • Direct phone contact with the store",
+        badge: "Open",
+        phoneLabel: "Phone",
+        minOrderLabel: "Min Order",
+        currency: "SAR",
+        callBtn: "Call Now",
+        footer: 'All rights reserved © <strong>Baqalaati</strong>'
+      }
+    };
+
+    let currentLang = "ar";
+
+    function render() {
+      const t = TEXT[currentLang];
+      document.documentElement.lang = t.lang;
+      document.documentElement.dir = t.dir;
+      document.title = t.title;
+
+      document.getElementById("logo-letter").textContent = t.logo;
+      document.getElementById("brand-name").textContent = t.brandName;
+      document.getElementById("brand-sub").textContent = t.brandSub;
+      document.getElementById("lang-toggle").textContent = t.langBtn;
+      document.getElementById("hero-title").textContent = t.heroTitle;
+      document.getElementById("hero-desc").textContent = t.heroDesc;
+      document.getElementById("footer-text").innerHTML = t.footer;
+
+      const container = document.getElementById("cards-container");
+      container.innerHTML = STORES.map((store) => {
+        const name = currentLang === "ar" ? store.nameAr : store.nameEn;
+        return `
+          <article class="bakala-card">
+            <div class="card-image-wrap">
+              <img src="${store.image}" alt="${name}" loading="lazy" />
+              <span class="card-badge">${t.badge}</span>
+            </div>
+
+            <div class="card-body">
+              <h3 class="store-name">${name}</h3>
+
+              <div class="info-row">
+                <span class="info-label">${t.phoneLabel}</span>
+                <span class="info-value">${store.phone}</span>
+              </div>
+
+              <div class="info-row">
+                <span class="info-label">${t.minOrderLabel}</span>
+                <span class="price-value">${store.minOrder} ${t.currency}</span>
+              </div>
+
+              <a class="call-btn" href="tel:${store.phone}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                </svg>
+                <span>${t.callBtn}</span>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("lang-toggle").addEventListener("click", () => {
+      currentLang = currentLang === "ar" ? "en" : "ar";
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
+```
