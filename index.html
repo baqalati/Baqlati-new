@@ -2,437 +2,1559 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>بقلاتي | Baqalaati</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بقلاتي — نظام الإقفال اليومي</title>
 
-  <!-- Google Fonts: Tajawal -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
   <style>
     :root {
-      --bg: #09090b;
-      --surface: #141417;
-      --surface-hover: #1c1c21;
-      --gold: #d4af37;
-      --gold-light: #f3d778;
-      --gold-dark: #9c7a19;
-      --border: rgba(212, 175, 55, 0.28);
-      --text: #faf7ef;
-      --muted: #b3aa96;
-      --radius: 20px;
+      --theme-primary: #0f766e;
+      --header-bg: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #15803d 100%);
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --page-bg: #eef5f1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-soft: rgba(15, 23, 42, 0.1);
+      --font-family: "Cairo", "Tajawal", sans-serif;
+      --font-scale: 16px;
+      --shop-1: #16a34a;
+      --shop-2: #2563eb;
+      --shop-3: #d97706;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    body.dark-mode {
+      --card-bg: rgba(17, 24, 39, 0.86);
+      --page-bg: #07110e;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-soft: rgba(255, 255, 255, 0.12);
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: "Tajawal", system-ui, -apple-system, sans-serif;
-      -webkit-tap-highlight-color: transparent;
+      font-family: var(--font-family);
     }
 
     body {
-      background:
-        radial-gradient(circle at top center, rgba(212, 175, 55, 0.14), transparent 45%),
-        var(--bg);
-      color: var(--text);
+      background: var(--page-bg);
+      color: var(--text-main);
+      font-size: var(--font-scale);
       min-height: 100vh;
-      line-height: 1.5;
-      padding: 16px;
+      line-height: 1.6;
     }
+
+    .hidden { display: none !important; }
+
+    /* Banner */
+    #top-banner {
+      padding: 12px 18px;
+      text-align: center;
+      font-weight: 800;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .banner-stars::after {
+      content: "✦ ✧ ✦";
+      margin-inline-start: 10px;
+      opacity: 0.9;
+    }
+
+    .banner-moon::after {
+      content: "🌙 🏮";
+      margin-inline-start: 10px;
+      opacity: 0.95;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--header-bg);
+      color: #fff;
+      padding: 22px 18px;
+      box-shadow: 0 8px 24px rgba(6, 78, 59, 0.25);
+    }
+
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 { font-size: 1.75rem; font-weight: 800; }
+    .brand p { font-size: 0.92rem; opacity: 0.92; }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .container {
-      width: 100%;
-      max-width: 1100px;
-      margin: 0 auto;
+      max-width: 1220px;
+      margin: 22px auto;
+      padding: 0 16px 48px;
     }
 
-    /* Top Bar */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 0 20px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-logo {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
-      color: #09090b;
-      display: grid;
-      place-items: center;
-      font-size: 26px;
-      font-weight: 800;
-      flex-shrink: 0;
-      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.28);
-    }
-
-    .brand-text h1 {
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--gold-light);
-      line-height: 1.1;
-    }
-
-    .brand-text p {
-      font-size: 14px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .lang-btn {
-      background: var(--surface);
-      color: var(--gold-light);
-      border: 1.5px solid var(--gold);
-      border-radius: 14px;
-      padding: 12px 18px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: 0.2s ease;
-    }
-
-    .lang-btn:active {
-      transform: scale(0.96);
-    }
-
-    .lang-btn:hover {
-      background: rgba(212, 175, 55, 0.14);
-    }
-
-    /* Hero Intro */
-    .hero {
-      text-align: center;
-      padding: 10px 8px 24px;
-    }
-
-    .hero h2 {
-      font-size: 26px;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
-    .hero p {
-      font-size: 17px;
-      color: var(--muted);
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    /* Cards Grid: 1 col mobile, 2 col tablet, 3 col desktop */
-    .cards-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-
-    @media (min-width: 680px) {
-      .cards-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .hero h2 {
-        font-size: 32px;
-      }
-    }
-
-    @media (min-width: 980px) {
-      .cards-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    /* Bakala Card */
-    .bakala-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .bakala-card:hover {
-      border-color: var(--gold);
-      transform: translateY(-2px);
-    }
-
-    .card-image-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      background: #101014;
-      overflow: hidden;
-    }
-
-    .card-image-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .card-badge {
-      position: absolute;
-      top: 12px;
-      inset-inline-start: 12px;
-      background: rgba(9, 9, 11, 0.85);
-      color: var(--gold-light);
-      border: 1px solid var(--gold);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 700;
-      backdrop-filter: blur(6px);
-    }
-
-    .card-body {
+    /* Glass Cards */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
       padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      flex: 1;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
     }
 
-    .store-name {
-      font-size: 24px;
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .shop-card {
+      border-top: 5px solid var(--shop-accent, var(--theme-primary));
+    }
+
+    .shop-1 { --shop-accent: var(--shop-1); }
+    .shop-2 { --shop-accent: var(--shop-2); }
+    .shop-3 { --shop-accent: var(--shop-3); }
+
+    .kpi-val {
+      font-size: 1.65rem;
       font-weight: 800;
-      color: var(--gold-light);
-      line-height: 1.25;
+      margin: 6px 0;
     }
 
-    .info-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #0e0e11;
-      border: 1px solid rgba(212, 175, 55, 0.16);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 17px;
-    }
+    .muted { color: var(--text-muted); font-size: 0.92rem; }
 
-    .info-label {
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .info-value {
-      color: var(--text);
+    /* Buttons & Inputs */
+    button, .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
       font-weight: 700;
-      direction: ltr;
-      unicode-bidi: isolate;
+      font-size: 0.95rem;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
-    .price-value {
-      color: var(--gold-light);
-      font-weight: 800;
-    }
+    button:active { transform: scale(0.98); }
 
-    .call-btn {
-      margin-top: auto;
+    .btn-primary { background: var(--theme-primary); color: #fff; }
+    .btn-light { background: rgba(255, 255, 255, 0.18); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border-soft); color: var(--text-main); }
+
+    .tabs {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn.active {
+      background: var(--theme-primary);
+      color: #fff;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 0.92rem; }
+
+    input, select, textarea {
       width: 100%;
-      padding: 16px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.72);
+      color: #0f172a;
+      font-size: 0.98rem;
+    }
+
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea {
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+    }
+
+    .input-group { position: relative; display: flex; align-items: center; }
+    .eye-toggle {
+      position: absolute;
+      inset-inline-end: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px 8px;
+    }
+
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 280px;
+      margin: 10px auto;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(15, 118, 110, 0.14);
+      color: var(--theme-primary);
+    }
+
+    .badge-locked { background: rgba(220, 38, 38, 0.15); color: #dc2626; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border-soft);
+      padding: 9px 8px;
+      text-align: right;
+    }
+
+    th { font-weight: 800; opacity: 0.85; }
+
+    .table-wrap { overflow-x: auto; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      inset-inline-start: 20px;
+      background: #064e3b;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.25);
+      z-index: 999;
+    }
+
+    .masroof-row, .sharika-row {
+      display: grid;
+      grid-template-columns: 1fr 130px auto;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .formula-box {
+      background: rgba(15, 118, 110, 0.08);
+      border: 1px dashed var(--theme-primary);
       border-radius: 14px;
-      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
-      color: #09090b;
-      text-decoration: none;
-      font-size: 19px;
-      font-weight: 800;
-      box-shadow: 0 8px 22px rgba(212, 175, 55, 0.25);
-      transition: transform 0.15s ease;
-    }
-
-    .call-btn:active {
-      transform: scale(0.97);
-    }
-
-    /* Footer */
-    .footer {
-      text-align: center;
-      padding: 28px 12px 12px;
-      color: var(--muted);
-      font-size: 15px;
-    }
-
-    .footer strong {
-      color: var(--gold-light);
+      padding: 14px;
+      margin-top: 12px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- Header -->
-    <header class="topbar">
+  <div id="top-banner" class="hidden"></div>
+
+  <header class="app-header">
+    <div class="header-inner">
       <div class="brand">
-        <div class="brand-logo" id="logo-letter">ب</div>
-        <div class="brand-text">
-          <h1 id="brand-name">بقلاتي</h1>
-          <p id="brand-sub">تصفح البقالات والتواصل المباشر</p>
+        <h1>بقلاتي</h1>
+        <p>نظام الإقفال اليومي للبقالات الثلاث</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-light" onclick="navigate('home')">الرئيسية</button>
+        <button class="btn-light" onclick="navigate('visitor')">الزائر</button>
+        <button class="btn-light" onclick="navigate('cashier-login')">الكاشير</button>
+        <button class="btn-light" onclick="navigate('admin-login')">المدير</button>
+        <button id="btn-logout" class="btn-danger hidden" onclick="logout()">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME / ROLE SELECTION -->
+    <section id="view-home" class="card">
+      <h2 style="margin-bottom: 8px;">اختر نوع الدخول</h2>
+      <p class="muted" style="margin-bottom: 18px;">كل صلاحية تعرض الشاشات المسموحة فقط وفق إعدادات المدير.</p>
+      <div class="grid-3">
+        <div class="card shop-card shop-1">
+          <h3>الزائر</h3>
+          <p class="muted">عرض ملخص إجماليات اليوم فقط دون تعديل.</p>
+          <br />
+          <button class="btn-primary" style="width:100%" onclick="navigate('visitor')">دخول الزائر</button>
+        </div>
+        <div class="card shop-card shop-2">
+          <h3>الكاشير</h3>
+          <p class="muted">دخول برمز PIN من 4 أرقام لإقفال اليوم الخاص ببقالته.</p>
+          <br />
+          <button class="btn-primary" style="width:100%" onclick="navigate('cashier-login')">دخول الكاشير</button>
+        </div>
+        <div class="card shop-card shop-3">
+          <h3>المدير</h3>
+          <p class="muted">إدارة البقالات، الشركات، الشهر، البنرات، الصلاحيات، الدوام، والتحليلات.</p>
+          <br />
+          <button class="btn-primary" style="width:100%" onclick="navigate('admin-login')">دخول المدير</button>
         </div>
       </div>
-
-      <button id="lang-toggle" class="lang-btn" type="button" aria-label="تغيير اللغة">
-        English
-      </button>
-    </header>
-
-    <!-- Intro -->
-    <section class="hero">
-      <h2 id="hero-title">اختر البقالة الأقرب إليك</h2>
-      <p id="hero-desc">عرض فقط للزوار • تواصل مباشر مع البقالة عبر الهاتف</p>
     </section>
 
-    <!-- 3 Bakala Cards (View Only) -->
-    <main id="cards-container" class="cards-grid" aria-live="polite"></main>
+    <!-- VISITOR DASHBOARD -->
+    <section id="view-visitor" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2>ملخص اليوم للزائر</h2>
+          <span class="badge" id="visitor-date"></span>
+        </div>
+        <p class="muted">عرض إجمالي فقط — لا توجد تفاصيل يومية أو تعديل.</p>
+        <div id="visitor-totals-wrap" class="grid-3" style="margin-top:14px;"></div>
+        <div id="visitor-breakdown" class="card" style="margin-top:14px;"></div>
+      </div>
 
-    <!-- Footer -->
-    <footer class="footer">
-      <span id="footer-text">جميع الحقوق محفوظة © <strong>بقلاتي</strong></span>
-    </footer>
-  </div>
+      <div id="visitor-duty-card" class="card hidden">
+        <h3>جدول الدوام اليومي</h3>
+        <div id="visitor-duty-list"></div>
+      </div>
+
+      <div id="visitor-monthly-card" class="card hidden">
+        <h3>التقرير الشهري (مفعل من المدير)</h3>
+        <div id="visitor-monthly-summary"></div>
+      </div>
+
+      <div id="visitor-analytics-card" class="card hidden">
+        <h3>لوحة التحليلات (مفعلة من المدير)</h3>
+        <div id="visitor-analytics-summary"></div>
+      </div>
+    </section>
+
+    <!-- CASHIER LOGIN -->
+    <section id="view-cashier-login" class="card hidden" style="max-width:440px; margin:0 auto;">
+      <h2 style="margin-bottom:10px;">دخول الكاشير</h2>
+      <p class="muted" style="margin-bottom:12px;">أدخل رمز PIN المكون من 4 أرقام (يدعم الأرقام العربية ١٢٣٤).</p>
+      <div class="field">
+        <label>رمز PIN</label>
+        <div class="input-group">
+          <input id="cashier-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+          <button type="button" class="eye-toggle" onclick="toggleEye('cashier-pin-input')">👁</button>
+        </div>
+      </div>
+      <div class="pin-pad" id="pin-pad"></div>
+      <button class="btn-primary" style="width:100%" onclick="loginCashier()">دخول</button>
+    </section>
+
+    <!-- CASHIER DASHBOARD -->
+    <section id="view-cashier" class="hidden">
+      <div class="card" id="cashier-header-card">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2 id="cashier-shop-title">إقفال اليوم</h2>
+            <p class="muted" id="cashier-meta"></p>
+          </div>
+          <div>
+            <span id="cashier-lock-badge" class="badge"></span>
+          </div>
+        </div>
+        <div id="cashier-duty-box" class="formula-box hidden"></div>
+      </div>
+
+      <div class="grid-2">
+        <form id="iqfal-form" class="card" onsubmit="submitIqfal(event)">
+          <h3 style="margin-bottom:12px;">نموذج الإقفال اليومي</h3>
+
+          <div class="field">
+            <label>المبيعات النقدية (ر.س)</label>
+            <input type="number" step="0.01" min="0" id="f-cash" required oninput="recalcCashier()" />
+          </div>
+
+          <div class="field">
+            <label>مبيعات الشبكة (ر.س)</label>
+            <input type="number" step="0.01" min="0" id="f-shabaka" required oninput="recalcCashier()" />
+          </div>
+
+          <div class="field" id="wrap-zubayin">
+            <label>دين زبائن (ر.س)</label>
+            <input type="number" step="0.01" min="0" id="f-zubayin" value="0" oninput="recalcCashier()" />
+          </div>
+
+          <div class="field" id="wrap-sharikat">
+            <label>دين شركات (اختر شركة من القائمة)</label>
+            <div id="sharikat-entries"></div>
+            <button type="button" class="btn-outline" onclick="addSharikaRow()">+ إضافة شركة</button>
+          </div>
+
+          <div class="field" id="wrap-tawseel">
+            <label>توصيل — تكلفة تُخصم من الإجمالي (ر.س)</label>
+            <input type="number" step="0.01" min="0" id="f-tawseel" value="0" oninput="recalcCashier()" />
+          </div>
+
+          <div class="field" id="wrap-masroofat">
+            <label>مصروفات / فواتير (تُخصم من الإجمالي)</label>
+            <div id="masroofat-entries"></div>
+            <button type="button" class="btn-outline" onclick="addMasroofRow()">+ إضافة مصروف</button>
+          </div>
+
+          <div class="field" id="wrap-notes">
+            <label>ملاحظات (اختياري)</label>
+            <textarea id="f-notes" rows="2"></textarea>
+          </div>
+
+          <button id="btn-save-iqfal" type="submit" class="btn-primary" style="width:100%;">حفظ الإقفال</button>
+        </form>
+
+        <div class="card">
+          <h3>الإجمالي التلقائي لليوم</h3>
+          <div class="kpi-val" id="live-total">0 ر.س</div>
+          <p class="muted" id="live-formula-note"></p>
+          <div class="formula-box">
+            <div>قبل التوصيل والمصروفات: <strong id="live-before">0 ر.س</strong></div>
+            <div>التوصيل (مخصوم): <strong id="live-tawseel">0 ر.س</strong></div>
+            <div>المصروفات / الفواتير (مخصومة): <strong id="live-masroofat">0 ر.س</strong></div>
+            <div>بعد التوصيل والمصروفات: <strong id="live-after">0 ر.س</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN LOGIN -->
+    <section id="view-admin-login" class="card hidden" style="max-width:440px; margin:0 auto;">
+      <h2 style="margin-bottom:10px;">دخول المدير</h2>
+      <form onsubmit="loginAdmin(event)">
+        <div class="field">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="admin-email" required />
+        </div>
+        <div class="field">
+          <label>كلمة المرور</label>
+          <div class="input-group">
+            <input type="password" id="admin-password" required />
+            <button type="button" class="eye-toggle" onclick="toggleEye('admin-password')">👁</button>
+          </div>
+        </div>
+        <button class="btn-primary" style="width:100%" type="submit">دخول</button>
+      </form>
+    </section>
+
+    <!-- ADMIN PANEL -->
+    <section id="view-admin" class="hidden">
+      <div class="tabs">
+        <button class="btn-outline tab-btn active" data-tab="analytics" onclick="switchAdminTab('analytics')">لوحة التحليلات</button>
+        <button class="btn-outline tab-btn" data-tab="monthly" onclick="switchAdminTab('monthly')">التقرير الشهري</button>
+        <button class="btn-outline tab-btn" data-tab="sharikat" onclick="switchAdminTab('sharikat')">الشركات</button>
+        <button class="btn-outline tab-btn" data-tab="shops" onclick="switchAdminTab('shops')">البقالات والتوصيل</button>
+        <button class="btn-outline tab-btn" data-tab="cashiers" onclick="switchAdminTab('cashiers')">الكاشير</button>
+        <button class="btn-outline tab-btn" data-tab="months" onclick="switchAdminTab('months')">الأشهر</button>
+        <button class="btn-outline tab-btn" data-tab="permissions" onclick="switchAdminTab('permissions')">إظهار / إخفاء</button>
+        <button class="btn-outline tab-btn" data-tab="banners" onclick="switchAdminTab('banners')">البنرات</button>
+        <button class="btn-outline tab-btn" data-tab="design" onclick="switchAdminTab('design')">الألوان والخطوط</button>
+        <button class="btn-outline tab-btn" data-tab="duty" onclick="switchAdminTab('duty')">الدوام</button>
+        <button class="btn-outline tab-btn" data-tab="account" onclick="switchAdminTab('account')">حساب المدير</button>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div id="admin-tab-analytics" class="card">
+        <h2>لوحة التحليلات</h2>
+        <div id="analytics-kpis" class="grid-3" style="margin:12px 0;"></div>
+        <div class="grid-2">
+          <div class="card"><canvas id="chart-shops"></canvas></div>
+          <div class="card"><canvas id="chart-breakdown"></canvas></div>
+        </div>
+        <div class="card" id="analytics-extras"></div>
+      </div>
+
+      <!-- MONTHLY REPORT -->
+      <div id="admin-tab-monthly" class="card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h2>التقرير الشهري</h2>
+          <select id="report-month-select" style="max-width:220px;" onchange="renderMonthlyReport()"></select>
+        </div>
+        <div id="monthly-report-content"></div>
+      </div>
+
+      <!-- SHARIKAT -->
+      <div id="admin-tab-sharikat" class="card hidden">
+        <h2>إدارة شركات الدين</h2>
+        <div style="display:flex; gap:8px; margin:12px 0;">
+          <input id="new-company-name" placeholder="اسم الشركة الجديدة" />
+          <button class="btn-primary" onclick="addCompany()">إضافة</button>
+        </div>
+        <div id="admin-companies-list"></div>
+        <h3 style="margin-top:18px;">ترتيب الشركات حسب إجمالي الدين</h3>
+        <div id="companies-ranking"></div>
+      </div>
+
+      <!-- SHOPS -->
+      <div id="admin-tab-shops" class="card hidden">
+        <h2>إعدادات البقالات والتوصيل</h2>
+        <div id="admin-shops-form" class="grid-3"></div>
+        <button class="btn-primary" style="margin-top:12px;" onclick="saveShopsSettings()">حفظ إعدادات البقالات</button>
+      </div>
+
+      <!-- CASHIERS -->
+      <div id="admin-tab-cashiers" class="card hidden">
+        <h2>إدارة الكاشير</h2>
+        <div class="grid-3" style="margin:12px 0;">
+          <input id="cashier-name" placeholder="اسم الكاشير" />
+          <select id="cashier-shop-select"></select>
+          <input id="cashier-pin-new" placeholder="رمز PIN (4 أرقام)" maxlength="4" />
+        </div>
+        <button class="btn-primary" onclick="addCashier()">إضافة كاشير</button>
+        <div id="admin-cashiers-list" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- MONTHS -->
+      <div id="admin-tab-months" class="card hidden">
+        <h2>إغلاق وإعادة فتح الأشهر</h2>
+        <div id="admin-months-list"></div>
+      </div>
+
+      <!-- PERMISSIONS -->
+      <div id="admin-tab-permissions" class="card hidden">
+        <h2>صلاحيات الإظهار والإخفاء</h2>
+        <div id="permissions-toggles" class="grid-2"></div>
+        <button class="btn-primary" style="margin-top:12px;" onclick="savePermissions()">حفظ الصلاحيات</button>
+      </div>
+
+      <!-- BANNERS -->
+      <div id="admin-tab-banners" class="card hidden">
+        <h2>بنرات المناسبات</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label>قالب جاهز</label>
+            <select id="banner-template" onchange="applyBannerTemplate()">
+              <option value="custom">مخصص</option>
+              <option value="eid">عيد مبارك</option>
+              <option value="ramadan">رمضان كريم</option>
+              <option value="national">اليوم الوطني</option>
+              <option value="jummah">جمعة مباركة</option>
+            </select>
+          </div>
+          <div class="field"><label>النص</label><input id="banner-text" /></div>
+          <div class="field">
+            <label>اللون</label>
+            <select id="banner-color">
+              <option value="#065f46">أخضر</option>
+              <option value="#b45309">ذهبي</option>
+              <option value="#1d4ed8">أزرق</option>
+              <option value="#b91c1c">أحمر</option>
+              <option value="#6d28d9">بنفسجي</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>النمط</label>
+            <select id="banner-style">
+              <option value="simple">بسيط</option>
+              <option value="stars">نجوم</option>
+              <option value="moon">هلال وفانوس</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>مكان الظهور</label>
+            <select id="banner-where">
+              <option value="all">جميع الصفحات</option>
+              <option value="home">الرئيسية</option>
+              <option value="visitor">صفحة الزائر</option>
+              <option value="cashier">صفحة الكاشير</option>
+            </select>
+          </div>
+          <div class="field"><label>تاريخ البداية</label><input type="date" id="banner-start" /></div>
+          <div class="field"><label>تاريخ النهاية</label><input type="date" id="banner-end" /></div>
+        </div>
+        <button class="btn-primary" onclick="saveBanner()">حفظ البنر</button>
+        <div id="admin-banners-list" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- DESIGN -->
+      <div id="admin-tab-design" class="card hidden">
+        <h2>إعدادات التصميم والخطوط</h2>
+        <div class="grid-2">
+          <div class="field"><label>اللون الرئيسي</label><input type="color" id="design-primary" value="#0f766e" /></div>
+          <div class="field"><label>لون الهيدر</label><input type="text" id="design-header" value="linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #15803d 100%)" /></div>
+          <div class="field">
+            <label>الخط العربي</label>
+            <select id="design-font">
+              <option value='"Cairo", "Tajawal", sans-serif'>Cairo</option>
+              <option value='"Tajawal", "Cairo", sans-serif'>Tajawal</option>
+              <option value='"Amiri", serif'>Amiri</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>حجم الخط</label>
+            <select id="design-size">
+              <option value="14px">صغير</option>
+              <option value="16px" selected>متوسط</option>
+              <option value="18px">كبير</option>
+            </select>
+          </div>
+          <div class="field">
+            <label><input type="checkbox" id="design-dark" style="width:auto;" /> الوضع الليلي</label>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="saveDesign()">تطبيق وحفظ التصميم</button>
+      </div>
+
+      <!-- DUTY -->
+      <div id="admin-tab-duty" class="card hidden">
+        <h2>جدول دوام العمال</h2>
+        <div class="grid-3" style="margin:12px 0;">
+          <input id="duty-name" placeholder="اسم العامل" />
+          <select id="duty-shop"></select>
+          <select id="duty-job">
+            <option value="كاشير">كاشير</option>
+            <option value="مساعد">مساعد</option>
+            <option value="توصيل">توصيل</option>
+          </select>
+          <input type="time" id="duty-start" value="07:00" />
+          <input type="time" id="duty-end" value="15:00" />
+          <input id="duty-off-days" placeholder="أيام الراحة (مثال: الجمعة)" />
+        </div>
+        <button class="btn-primary" onclick="addDuty()">إضافة دوام</button>
+        <div id="admin-duty-list" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- ACCOUNT -->
+      <div id="admin-tab-account" class="card hidden">
+        <h2>تغيير بيانات المدير</h2>
+        <div class="field"><label>البريد الإلكتروني</label><input id="acc-email" type="email" /></div>
+        <div class="field"><label>كلمة المرور الجديدة</label><input id="acc-password" type="password" /></div>
+        <button class="btn-primary" onclick="updateAdminAccount()">تحديث الحساب</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
 
   <script>
-    // Public view-only store data (Replace photos & phones with real details)
-    const STORES = [
-      {
-        id: 1,
-        nameAr: "البقالة 1",
-        nameEn: "Baqala 1",
-        phone: "0500000001",
-        minOrder: 20,
-        image: "https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=900&q=80"
-      },
-      {
-        id: 2,
-        nameAr: "البقالة 2",
-        nameEn: "Baqala 2",
-        phone: "0500000002",
-        minOrder: 25,
-        image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=80"
-      },
-      {
-        id: 3,
-        nameAr: "البقالة 3",
-        nameEn: "Baqala 3",
-        phone: "0500000003",
-        minOrder: 30,
-        image: "https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=900&q=80"
-      }
-    ];
-
-    const TEXT = {
-      ar: {
-        dir: "rtl",
-        lang: "ar",
-        title: "بقلاتي | Baqalaati",
-        logo: "ب",
-        brandName: "بقلاتي",
-        brandSub: "تصفح البقالات والتواصل المباشر",
-        langBtn: "English",
-        heroTitle: "اختر البقالة الأقرب إليك",
-        heroDesc: "عرض فقط للزوار • تواصل مباشر مع البقالة عبر الهاتف",
-        badge: "مفتوح",
-        phoneLabel: "رقم الهاتف",
-        minOrderLabel: "الحد الأدنى",
-        currency: "ر.س",
-        callBtn: "اتصال الآن",
-        footer: 'جميع الحقوق محفوظة © <strong>بقلاتي</strong>'
-      },
-      en: {
-        dir: "ltr",
-        lang: "en",
-        title: "Baqalaati | بقلاتي",
-        logo: "B",
-        brandName: "Baqalaati",
-        brandSub: "Browse grocery stores & call directly",
-        langBtn: "عربي",
-        heroTitle: "Choose the Nearest Grocery Store",
-        heroDesc: "View only for visitors • Direct phone contact with the store",
-        badge: "Open",
-        phoneLabel: "Phone",
-        minOrderLabel: "Min Order",
-        currency: "SAR",
-        callBtn: "Call Now",
-        footer: 'All rights reserved © <strong>Baqalaati</strong>'
-      }
+    // =====================================================
+    // ONE CONFIG BLOCK — Replace with your Supabase keys
+    // =====================================================
+    const SUPABASE_CONFIG = {
+      url: "YOUR_SUPABASE_URL",
+      anonKey: "YOUR_SUPABASE_ANON_KEY"
     };
 
-    let currentLang = "ar";
+    const HAS_SUPABASE =
+      !SUPABASE_CONFIG.url.includes("YOUR_") && !SUPABASE_CONFIG.anonKey.includes("YOUR_");
+    const sb = HAS_SUPABASE ? supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey) : null;
 
-    function render() {
-      const t = TEXT[currentLang];
-      document.documentElement.lang = t.lang;
-      document.documentElement.dir = t.dir;
-      document.title = t.title;
+    const CURRENCY = "ر.س";
+    const STORAGE_KEY = "baqlati_db_v1";
 
-      document.getElementById("logo-letter").textContent = t.logo;
-      document.getElementById("brand-name").textContent = t.brandName;
-      document.getElementById("brand-sub").textContent = t.brandSub;
-      document.getElementById("lang-toggle").textContent = t.langBtn;
-      document.getElementById("hero-title").textContent = t.heroTitle;
-      document.getElementById("hero-desc").textContent = t.heroDesc;
-      document.getElementById("footer-text").innerHTML = t.footer;
+    const DEFAULT_STATE = {
+      shops: [
+        { id: "s1", name: "البقالة 1", colorClass: "shop-1", tawseelEnabled: true },
+        { id: "s2", name: "البقالة 2", colorClass: "shop-2", tawseelEnabled: false },
+        { id: "s3", name: "البقالة 3", colorClass: "shop-3", tawseelEnabled: false }
+      ],
+      companies: [
+        { id: "c1", name: "شركة المراعي" },
+        { id: "c2", name: "شركة نادك" },
+        { id: "c3", name: "شركة الصافي" }
+      ],
+      cashiers: [
+        { id: "k1", name: "أحمد", shopId: "s1", pin: "1111" },
+        { id: "k2", name: "سالم", shopId: "s2", pin: "2222" },
+        { id: "k3", name: "فهد", shopId: "s3", pin: "3333" }
+      ],
+      admin: { email: "admin@baqlati.sa", passwordHash: "admin123" },
+      closedMonths: [],
+      permissions: {
+        cashierZubayin: true,
+        cashierSharikat: true,
+        cashierTawseel: true,
+        cashierMasroofat: true,
+        cashierNotes: true,
+        visitorTotals: true,
+        visitorMonthly: false,
+        visitorAnalytics: false,
+        visitorDuty: false,
+        cashierDuty: true
+      },
+      banners: [
+        {
+          id: "b1",
+          text: "أهلاً بكم في بقلاتي",
+          color: "#065f46",
+          style: "simple",
+          where: "all",
+          start: "",
+          end: "",
+          active: true
+        }
+      ],
+      design: {
+        primary: "#0f766e",
+        header: "linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #15803d 100%)",
+        font: '"Cairo", "Tajawal", sans-serif',
+        fontSize: "16px",
+        darkMode: false
+      },
+      duty: [
+        { id: "d1", name: "أحمد", shopId: "s1", job: "كاشير", start: "07:00", end: "15:00", offDays: "الجمعة" }
+      ],
+      iqfals: [
+        // Seed sample for today's demo comparison
+        {
+          id: "seed-1",
+          shopId: "s1",
+          date: todayKey(),
+          cash: 1000,
+          shabaka: 500,
+          zubayin: 200,
+          sharikat: [{ companyId: "c1", amount: 300 }],
+          tawseel: 400,
+          masroofat: [{ reason: "أكياس", amount: 50 }, { reason: "تنظيف", amount: 100 }],
+          notes: "إقفال تجريبي",
+          lockedAtMidnight: false
+        }
+      ]
+    };
 
-      const container = document.getElementById("cards-container");
-      container.innerHTML = STORES.map((store) => {
-        const name = currentLang === "ar" ? store.nameAr : store.nameEn;
+    let state = loadState();
+    let session = { role: null, cashier: null };
+    let charts = {};
+
+    function todayKey() {
+      const now = new Date();
+      return now.toISOString().slice(0, 10);
+    }
+
+    function monthKey(dateStr = todayKey()) {
+      return dateStr.slice(0, 7);
+    }
+
+    function normalizeDigits(str) {
+      const map = { "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9" };
+      return String(str || "").replace(/[٠-٩]/g, (ch) => map[ch]);
+    }
+
+    function fmt(num) {
+      return `${Number(num || 0).toLocaleString("en-US")} ${CURRENCY}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (HAS_SUPABASE) {
+        sb.from("baqlati_state").upsert({ id: "main", payload: state }).then(() => {});
+      }
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function toggleEye(id) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    // =====================================================
+    // CORRECTED TAWSEEL & MASROOFAT FORMULAS
+    // =====================================================
+    function sumSharikat(arr = []) {
+      return arr.reduce((acc, item) => acc + Number(item.amount || 0), 0);
+    }
+
+    function sumMasroofat(arr = []) {
+      return arr.reduce((acc, item) => acc + Number(item.amount || 0), 0);
+    }
+
+    function computeShopTotals(shop, record) {
+      const cash = Number(record?.cash || 0);
+      const shabaka = Number(record?.shabaka || 0);
+      const zubayin = Number(record?.zubayin || 0);
+      const sharikat = sumSharikat(record?.sharikat);
+      const masroofat = sumMasroofat(record?.masroofat);
+      const tawseelEnabled = Boolean(shop?.tawseelEnabled);
+      const tawseel = tawseelEnabled ? Number(record?.tawseel || 0) : 0;
+
+      const beforeDeductions = cash + shabaka + zubayin + sharikat;
+      // Tawseel is EXPENSE -> SUBTRACTED when ON
+      const total = tawseelEnabled
+        ? beforeDeductions - tawseel - masroofat
+        : beforeDeductions - masroofat;
+
+      return { cash, shabaka, zubayin, sharikat, tawseel, tawseelEnabled, masroofat, beforeDeductions, total };
+    }
+
+    // =====================================================
+    // NAVIGATION & RENDER
+    // =====================================================
+    function navigate(view) {
+      ["view-home", "view-visitor", "view-cashier-login", "view-cashier", "view-admin-login", "view-admin"]
+        .forEach((id) => document.getElementById(id).classList.add("hidden"));
+
+      document.getElementById(`view-${view}`).classList.remove("hidden");
+      renderBanner(view);
+
+      if (view === "visitor") renderVisitor();
+      if (view === "cashier") renderCashierDashboard();
+      if (view === "admin") renderAdmin();
+    }
+
+    function renderBanner(currentView) {
+      const el = document.getElementById("top-banner");
+      const today = todayKey();
+      const active = state.banners.find((b) => {
+        if (!b.active) return false;
+        if (b.start && today < b.start) return false;
+        if (b.end && today > b.end) return false;
+        return b.where === "all" || b.where === currentView || (currentView === "home" && b.where === "home");
+      });
+
+      if (!active) {
+        el.classList.add("hidden");
+        return;
+      }
+
+      el.className = active.style === "stars" ? "banner-stars" : active.style === "moon" ? "banner-moon" : "";
+      el.style.background = active.color;
+      el.textContent = active.text;
+    }
+
+    function applyDesign() {
+      const d = state.design;
+      document.documentElement.style.setProperty("--theme-primary", d.primary);
+      document.documentElement.style.setProperty("--header-bg", d.header);
+      document.documentElement.style.setProperty("--font-family", d.font);
+      document.documentElement.style.setProperty("--font-scale", d.fontSize);
+      document.body.classList.toggle("dark-mode", Boolean(d.darkMode));
+    }
+
+    function logout() {
+      session = { role: null, cashier: null };
+      document.getElementById("btn-logout").classList.add("hidden");
+      navigate("home");
+    }
+
+    // =====================================================
+    // VISITOR
+    // =====================================================
+    function renderVisitor() {
+      const today = todayKey();
+      document.getElementById("visitor-date").textContent = today;
+      const p = state.permissions;
+
+      let grandTotal = 0;
+      let sumCash = 0, sumShabaka = 0, sumZubayin = 0, sumSharikat = 0, sumTawseel = 0, sumMasroofat = 0;
+
+      const shopCardsHtml = state.shops.map((shop) => {
+        const rec = state.iqfals.find((r) => r.shopId === shop.id && r.date === today);
+        const calc = computeShopTotals(shop, rec);
+        grandTotal += calc.total;
+        sumCash += calc.cash;
+        sumShabaka += calc.shabaka;
+        sumZubayin += calc.zubayin;
+        sumSharikat += calc.sharikat;
+        sumTawseel += calc.tawseel;
+        sumMasroofat += calc.masroofat;
+
         return `
-          <article class="bakala-card">
-            <div class="card-image-wrap">
-              <img src="${store.image}" alt="${name}" loading="lazy" />
-              <span class="card-badge">${t.badge}</span>
+          <div class="card shop-card ${shop.colorClass}">
+            <h4>${shop.name}</h4>
+            <div class="kpi-val">${fmt(calc.total)}</div>
+            <span class="muted">إجمالي اليوم</span>
+          </div>
+        `;
+      }).join("");
+
+      const wrap = document.getElementById("visitor-totals-wrap");
+      wrap.innerHTML = p.visitorTotals
+        ? `<div class="card"><h4>الإجمالي العام لليوم</h4><div class="kpi-val">${fmt(grandTotal)}</div></div>` + shopCardsHtml
+        : `<p class="muted">تم إخفاء إجماليات اليوم من قبل المدير.</p>`;
+
+      document.getElementById("visitor-breakdown").innerHTML = p.visitorTotals
+        ? `<strong>إجماليات اليوم (بدون تفاصيل):</strong>
+           نقدي: ${fmt(sumCash)} | شبكة: ${fmt(sumShabaka)} | دين زبائن: ${fmt(sumZubayin)} |
+           دين شركات: ${fmt(sumSharikat)} | توصيل (مخصوم): -${fmt(sumTawseel)} | مصروفات (مخصومة): -${fmt(sumMasroofat)}`
+        : "";
+
+      const dutyCard = document.getElementById("visitor-duty-card");
+      dutyCard.classList.toggle("hidden", !p.visitorDuty);
+      if (p.visitorDuty) {
+        document.getElementById("visitor-duty-list").innerHTML = state.duty
+          .map((d) => `<div>• ${d.name} — ${shopName(d.shopId)} (${d.job}) من ${d.start} إلى ${d.end}</div>`)
+          .join("");
+      }
+
+      const monthlyCard = document.getElementById("visitor-monthly-card");
+      monthlyCard.classList.toggle("hidden", !p.visitorMonthly);
+      if (p.visitorMonthly) {
+        const m = monthKey();
+        const mTotal = state.iqfals
+          .filter((r) => r.date.startsWith(m))
+          .reduce((acc, r) => acc + computeShopTotals(shopById(r.shopId), r).total, 0);
+        document.getElementById("visitor-monthly-summary").textContent = `إجمالي الشهر (${m}): ${fmt(mTotal)}`;
+      }
+
+      const analyticsCard = document.getElementById("visitor-analytics-card");
+      analyticsCard.classList.toggle("hidden", !p.visitorAnalytics);
+      if (p.visitorAnalytics) {
+        document.getElementById("visitor-analytics-summary").textContent = `الإجمالي العام لليوم: ${fmt(grandTotal)}`;
+      }
+    }
+
+    // =====================================================
+    // CASHIER
+    // =====================================================
+    function initPinPad() {
+      const pad = document.getElementById("pin-pad");
+      const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "مسح", "0", "⌫"];
+      pad.innerHTML = keys.map((k) => `<button type="button" class="btn-secondary" onclick="pressPin('${k}')">${k}</button>`).join("");
+    }
+
+    function pressPin(k) {
+      const inp = document.getElementById("cashier-pin-input");
+      if (k === "مسح") { inp.value = ""; return; }
+      if (k === "⌫") { inp.value = inp.value.slice(0, -1); return; }
+      if (inp.value.length < 4) inp.value += k;
+    }
+
+    function loginCashier() {
+      const cleanPin = normalizeDigits(document.getElementById("cashier-pin-input").value).trim();
+      const found = state.cashiers.find((c) => c.pin === cleanPin);
+      if (!found) return toast("رمز PIN غير صحيح");
+      session = { role: "cashier", cashier: found };
+      document.getElementById("btn-logout").classList.remove("hidden");
+      document.getElementById("cashier-pin-input").value = "";
+      navigate("cashier");
+    }
+
+    function shopById(id) {
+      return state.shops.find((s) => s.id === id) || state.shops[0];
+    }
+
+    function shopName(id) {
+      return shopById(id).name;
+    }
+
+    function renderCashierDashboard() {
+      const c = session.cashier;
+      if (!c) return navigate("cashier-login");
+      const shop = shopById(c.shopId);
+      const today = todayKey();
+      const currentMonth = monthKey(today);
+      const monthClosed = state.closedMonths.includes(currentMonth);
+
+      document.getElementById("cashier-shop-title").textContent = `${shop.name} — الإقفال اليومي`;
+      document.getElementById("cashier-meta").textContent = `الكاشير: ${c.name} | التاريخ: ${today}`;
+
+      const existing = state.iqfals.find((r) => r.shopId === shop.id && r.date === today);
+      const badge = document.getElementById("cashier-lock-badge");
+      badge.textContent = existing ? "تم الإقفال (يمكن التعديل حتى منتصف الليل)" : "غير مقفل";
+      badge.className = "badge";
+
+      const dutyBox = document.getElementById("cashier-duty-box");
+      const myDuty = state.duty.find((d) => d.shopId === shop.id && d.name === c.name);
+      if (state.permissions.cashierDuty && myDuty) {
+        dutyBox.classList.remove("hidden");
+        dutyBox.textContent = `دوامك اليوم: من ${myDuty.start} إلى ${myDuty.end} (${myDuty.job})`;
+      } else {
+        dutyBox.classList.add("hidden");
+      }
+
+      const p = state.permissions;
+      document.getElementById("wrap-zubayin").classList.toggle("hidden", !p.cashierZubayin);
+      document.getElementById("wrap-sharikat").classList.toggle("hidden", !p.cashierSharikat);
+      document.getElementById("wrap-tawseel").classList.toggle("hidden", !(shop.tawseelEnabled && p.cashierTawseel));
+      document.getElementById("wrap-masroofat").classList.toggle("hidden", !p.cashierMasroofat);
+      document.getElementById("wrap-notes").classList.toggle("hidden", !p.cashierNotes);
+
+      document.getElementById("f-cash").value = existing?.cash ?? "";
+      document.getElementById("f-shabaka").value = existing?.shabaka ?? "";
+      document.getElementById("f-zubayin").value = existing?.zubayin ?? 0;
+      document.getElementById("f-tawseel").value = shop.tawseelEnabled ? (existing?.tawseel ?? 0) : 0;
+      document.getElementById("f-notes").value = existing?.notes ?? "";
+
+      const shWrap = document.getElementById("sharikat-entries");
+      shWrap.innerHTML = "";
+      (existing?.sharikat?.length ? existing.sharikat : [{ companyId: state.companies[0]?.id || "", amount: 0 }])
+        .forEach((row) => addSharikaRow(row.companyId, row.amount));
+
+      const mWrap = document.getElementById("masroofat-entries");
+      mWrap.innerHTML = "";
+      (existing?.masroofat?.length ? existing.masroofat : [{ reason: "", amount: 0 }])
+        .forEach((row) => addMasroofRow(row.reason, row.amount));
+
+      const btnSave = document.getElementById("btn-save-iqfal");
+      btnSave.disabled = monthClosed;
+      if (monthClosed) toast("الشهر مغلق من المدير ولا يمكن التعديل");
+
+      recalcCashier();
+    }
+
+    function addSharikaRow(companyId = "", amount = 0) {
+      const wrap = document.getElementById("sharikat-entries");
+      const options = state.companies
+        .map((co) => `<option value="${co.id}" ${co.id === companyId ? "selected" : ""}>${co.name}</option>`)
+        .join("");
+      const div = document.createElement("div");
+      div.className = "sharika-row";
+      div.innerHTML = `
+        <select class="sh-company">${options}</select>
+        <input type="number" step="0.01" min="0" class="sh-amount" value="${amount}" oninput="recalcCashier()" />
+        <button type="button" class="btn-danger" onclick="this.parentElement.remove(); recalcCashier();">×</button>
+      `;
+      wrap.appendChild(div);
+    }
+
+    function addMasroofRow(reason = "", amount = 0) {
+      const wrap = document.getElementById("masroofat-entries");
+      const div = document.createElement("div");
+      div.className = "masroof-row";
+      div.innerHTML = `
+        <input type="text" class="ms-reason" placeholder="السبب (كهرباء، أكياس...)" value="${reason}" />
+        <input type="number" step="0.01" min="0" class="ms-amount" value="${amount}" oninput="recalcCashier()" />
+        <button type="button" class="btn-danger" onclick="this.parentElement.remove(); recalcCashier();">×</button>
+      `;
+      wrap.appendChild(div);
+    }
+
+    function collectCashierForm() {
+      const sharikat = [...document.querySelectorAll(".sharika-row")].map((row) => ({
+        companyId: row.querySelector(".sh-company").value,
+        amount: Number(row.querySelector(".sh-amount").value || 0)
+      }));
+      const masroofat = [...document.querySelectorAll(".masroof-row")].map((row) => ({
+        reason: row.querySelector(".ms-reason").value.trim() || "مصروف",
+        amount: Number(row.querySelector(".ms-amount").value || 0)
+      }));
+      return {
+        cash: Number(document.getElementById("f-cash").value || 0),
+        shabaka: Number(document.getElementById("f-shabaka").value || 0),
+        zubayin: Number(document.getElementById("f-zubayin").value || 0),
+        sharikat,
+        tawseel: Number(document.getElementById("f-tawseel").value || 0),
+        masroofat,
+        notes: document.getElementById("f-notes").value.trim()
+      };
+    }
+
+    function recalcCashier() {
+      const shop = shopById(session.cashier.shopId);
+      const form = collectCashierForm();
+      const calc = computeShopTotals(shop, form);
+
+      document.getElementById("live-total").textContent = fmt(calc.total);
+      document.getElementById("live-before").textContent = fmt(calc.beforeDeductions);
+      document.getElementById("live-tawseel").textContent = `-${fmt(calc.tawseel)}`;
+      document.getElementById("live-masroofat").textContent = `-${fmt(calc.masroofat)}`;
+      document.getElementById("live-after").textContent = fmt(calc.total);
+      document.getElementById("live-formula-note").textContent = shop.tawseelEnabled
+        ? "المعادلة: نقدي + شبكة + دين زبائن + دين شركات - توصيل - مصروفات"
+        : "المعادلة: نقدي + شبكة + دين زبائن + دين شركات - مصروفات (التوصيل متوقف)";
+    }
+
+    function submitIqfal(e) {
+      e.preventDefault();
+      const shop = shopById(session.cashier.shopId);
+      const today = todayKey();
+      if (state.closedMonths.includes(monthKey(today))) return toast("الشهر مغلق من المدير");
+
+      const data = collectCashierForm();
+      const idx = state.iqfals.findIndex((r) => r.shopId === shop.id && r.date === today);
+      const record = { id: idx >= 0 ? state.iqfals[idx].id : `iq-${Date.now()}`, shopId: shop.id, date: today, ...data };
+
+      if (idx >= 0) state.iqfals[idx] = record;
+      else state.iqfals.push(record);
+
+      saveState();
+      toast("تم حفظ الإقفال بنجاح");
+      renderCashierDashboard();
+    }
+
+    // =====================================================
+    // ADMIN
+    // =====================================================
+    function loginAdmin(e) {
+      e.preventDefault();
+      const email = document.getElementById("admin-email").value.trim();
+      const pass = document.getElementById("admin-password").value;
+      if (email !== state.admin.email || pass !== state.admin.passwordHash) {
+        return toast("بيانات المدير غير صحيحة");
+      }
+      session = { role: "admin", cashier: null };
+      document.getElementById("btn-logout").classList.remove("hidden");
+      navigate("admin");
+    }
+
+    function switchAdminTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll("[id^='admin-tab-']").forEach((el) => el.classList.add("hidden"));
+      document.getElementById(`admin-tab-${tab}`).classList.remove("hidden");
+      if (tab === "analytics") renderAnalytics();
+      if (tab === "monthly") renderMonthlyReport();
+      if (tab === "sharikat") renderAdminSharikat();
+      if (tab === "shops") renderAdminShops();
+      if (tab === "cashiers") renderAdminCashiers();
+      if (tab === "months") renderAdminMonths();
+      if (tab === "permissions") renderAdminPermissions();
+      if (tab === "banners") renderAdminBanners();
+      if (tab === "design") renderAdminDesign();
+      if (tab === "duty") renderAdminDuty();
+      if (tab === "account") document.getElementById("acc-email").value = state.admin.email;
+    }
+
+    function renderAdmin() {
+      switchAdminTab("analytics");
+    }
+
+    function renderAnalytics() {
+      const today = todayKey();
+      const curMonth = monthKey(today);
+      const prevDate = new Date();
+      prevDate.setMonth(prevDate.getMonth() - 1);
+      const prevMonth = prevDate.toISOString().slice(0, 7);
+
+      let todayGrand = 0, monthGrand = 0, prevMonthGrand = 0;
+      const shopTotals = { s1: 0, s2: 0, s3: 0 };
+      const shopTawseel = { s1: 0, s2: 0, s3: 0 };
+      const shopMasroofat = { s1: 0, s2: 0, s3: 0 };
+      let cashSum = 0, shabakaSum = 0, zubayinSum = 0, sharikatSum = 0, tawseelSum = 0, masroofatSum = 0;
+      const dayDain = {};
+      const reasonTotals = {};
+
+      state.iqfals.forEach((r) => {
+        const shop = shopById(r.shopId);
+        const calc = computeShopTotals(shop, r);
+        const m = r.date.slice(0, 7);
+
+        if (r.date === today) todayGrand += calc.total;
+        if (m === curMonth) {
+          monthGrand += calc.total;
+          shopTotals[r.shopId] = (shopTotals[r.shopId] || 0) + calc.total;
+          shopTawseel[r.shopId] = (shopTawseel[r.shopId] || 0) + calc.tawseel;
+          shopMasroofat[r.shopId] = (shopMasroofat[r.shopId] || 0) + calc.masroofat;
+          cashSum += calc.cash;
+          shabakaSum += calc.shabaka;
+          zubayinSum += calc.zubayin;
+          sharikatSum += calc.sharikat;
+          tawseelSum += calc.tawseel;
+          masroofatSum += calc.masroofat;
+          dayDain[r.date] = (dayDain[r.date] || 0) + calc.zubayin + calc.sharikat;
+          (r.masroofat || []).forEach((ms) => {
+            reasonTotals[ms.reason] = (reasonTotals[ms.reason] || 0) + Number(ms.amount || 0);
+          });
+        }
+        if (m === prevMonth) prevMonthGrand += calc.total;
+      });
+
+      document.getElementById("analytics-kpis").innerHTML = `
+        <div class="card"><h4>إجمالي اليوم</h4><div class="kpi-val">${fmt(todayGrand)}</div></div>
+        <div class="card"><h4>إجمالي الشهر الحالي</h4><div class="kpi-val">${fmt(monthGrand)}</div></div>
+        <div class="card"><h4>إجمالي الشهر الماضي</h4><div class="kpi-val">${fmt(prevMonthGrand)}</div></div>
+      `;
+
+      const peakDay = Object.entries(dayDain).sort((a, b) => b[1] - a[1])[0];
+      const topReasons = Object.entries(reasonTotals).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+      document.getElementById("analytics-extras").innerHTML = `
+        <div><strong>التفاصيل الشهرية:</strong> نقدي ${fmt(cashSum)} | شبكة ${fmt(shabakaSum)} | دين زبائن ${fmt(zubayinSum)} | دين شركات ${fmt(sharikatSum)} | توصيل (مخصوم) -${fmt(tawseelSum)} | مصروفات (مخصومة) -${fmt(masroofatSum)}</div>
+        <div style="margin-top:6px;"><strong>التوصيل حسب البقالة:</strong> ${state.shops.map((s) => `${s.name}: -${fmt(shopTawseel[s.id] || 0)}`).join(" | ")}</div>
+        <div style="margin-top:6px;"><strong>المصروفات حسب البقالة:</strong> ${state.shops.map((s) => `${s.name}: -${fmt(shopMasroofat[s.id] || 0)}`).join(" | ")}</div>
+        <div style="margin-top:6px;"><strong>أعلى يوم دين هذا الشهر:</strong> ${peakDay ? `${peakDay[0]} (${fmt(peakDay[1])})` : "لا يوجد"}</div>
+        <div style="margin-top:6px;"><strong>أبرز بنود المصروفات:</strong> ${topReasons.length ? topReasons.map(([k, v]) => `${k} (${fmt(v)})`).join("، ") : "لا يوجد"}</div>
+      `;
+
+      drawChart("shops", "chart-shops", "bar", state.shops.map((s) => s.name), state.shops.map((s) => shopTotals[s.id] || 0), "إجمالي البقالات");
+      drawChart(
+        "breakdown",
+        "chart-breakdown",
+        "doughnut",
+        ["دين زبائن", "دين شركات", "توصيل (مخصوم)", "مصروفات (مخصومة)"],
+        [zubayinSum, sharikatSum, tawseelSum, masroofatSum],
+        "مقارنة الديون والخصومات"
+      );
+    }
+
+    function drawChart(key, canvasId, type, labels, data, label) {
+      if (charts[key]) charts[key].destroy();
+      const ctx = document.getElementById(canvasId);
+      charts[key] = new Chart(ctx, {
+        type,
+        data: { labels, datasets: [{ label, data, backgroundColor: ["#16a34a", "#2563eb", "#d97706", "#dc2626"] }] },
+        options: { responsive: true }
+      });
+    }
+
+    function renderMonthlyReport() {
+      const months = [...new Set([monthKey(), ...state.iqfals.map((r) => r.date.slice(0, 7))])].sort().reverse();
+      const sel = document.getElementById("report-month-select");
+      if (!sel.options.length) {
+        sel.innerHTML = months.map((m) => `<option value="${m}">${m}</option>`).join("");
+      }
+      const selectedMonth = sel.value || months[0];
+
+      const shopSummaries = state.shops.map((shop) => {
+        const rows = state.iqfals
+          .filter((r) => r.shopId === shop.id && r.date.startsWith(selectedMonth))
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        let cash = 0, shabaka = 0, zubayin = 0, sharikat = 0, tawseel = 0, masroofat = 0, total = 0;
+        let peakDay = null, peakVal = -1;
+
+        const trs = rows.map((r) => {
+          const c = computeShopTotals(shop, r);
+          cash += c.cash; shabaka += c.shabaka; zubayin += c.zubayin;
+          sharikat += c.sharikat; tawseel += c.tawseel; masroofat += c.masroofat; total += c.total;
+          const dVal = c.zubayin + c.sharikat;
+          if (dVal > peakVal) { peakVal = dVal; peakDay = r.date; }
+
+          return `
+            <tr>
+              <td>${r.date}</td>
+              <td>${fmt(c.cash)}</td>
+              <td>${fmt(c.shabaka)}</td>
+              <td>${fmt(c.zubayin)}</td>
+              <td>${fmt(c.sharikat)}</td>
+              ${shop.tawseelEnabled ? `<td>-${fmt(c.tawseel)}</td>` : ""}
+              <td>-${fmt(c.masroofat)}</td>
+              <td><strong>${fmt(c.total)}</strong></td>
+            </tr>
+          `;
+        }).join("");
+
+        return { shop, trs, cash, shabaka, zubayin, sharikat, tawseel, masroofat, total, peakDay };
+      });
+
+      const maxZub = Math.max(...shopSummaries.map((x) => x.zubayin));
+      const minZub = Math.min(...shopSummaries.map((x) => x.zubayin));
+      const maxSha = Math.max(...shopSummaries.map((x) => x.sharikat));
+      const minSha = Math.min(...shopSummaries.map((x) => x.sharikat));
+      const maxTaw = Math.max(...shopSummaries.map((x) => x.tawseel));
+      const maxMas = Math.max(...shopSummaries.map((x) => x.masroofat));
+
+      const html = shopSummaries.map((s) => {
+        const tags = [];
+        if (s.zubayin === maxZub) tags.push("🔺 الأكثر دين زبائن");
+        if (s.zubayin === minZub) tags.push("🔻 الأقل دين زبائن");
+        if (s.sharikat === maxSha) tags.push("🔺 الأكثر دين شركات");
+        if (s.sharikat === minSha) tags.push("🔻 الأقل دين شركات");
+        if (s.tawseel > 0 && s.tawseel === maxTaw) tags.push("🔺 الأكثر توصيل");
+        if (s.masroofat === maxMas) tags.push("🔺 الأكثر مصروفات");
+
+        return `
+          <div class="card shop-card ${s.shop.colorClass}">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <h3>${s.shop.name}</h3>
+              <div>${tags.map((t) => `<span class="badge">${t}</span>`).join(" ")}</div>
             </div>
-
-            <div class="card-body">
-              <h3 class="store-name">${name}</h3>
-
-              <div class="info-row">
-                <span class="info-label">${t.phoneLabel}</span>
-                <span class="info-value">${store.phone}</span>
-              </div>
-
-              <div class="info-row">
-                <span class="info-label">${t.minOrderLabel}</span>
-                <span class="price-value">${store.minOrder} ${t.currency}</span>
-              </div>
-
-              <a class="call-btn" href="tel:${store.phone}">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                </svg>
-                <span>${t.callBtn}</span>
-              </a>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>التاريخ</th><th>نقدي</th><th>شبكة</th><th>دين زبائن</th><th>دين شركات</th>
+                    ${s.shop.tawseelEnabled ? "<th>توصيل</th>" : ""}
+                    <th>مصروفات</th><th>الإجمالي</th>
+                  </tr>
+                </thead>
+                <tbody>${s.trs || `<tr><td colspan="8" class="muted">لا توجد بيانات</td></tr>`}</tbody>
+                <tfoot>
+                  <tr>
+                    <th>المجموع</th><th>${fmt(s.cash)}</th><th>${fmt(s.shabaka)}</th>
+                    <th>${fmt(s.zubayin)}</th><th>${fmt(s.sharikat)}</th>
+                    ${s.shop.tawseelEnabled ? `<th>-${fmt(s.tawseel)}</th>` : ""}
+                    <th>-${fmt(s.masroofat)}</th><th>${fmt(s.total)}</th>
+                  </tr>
+                </tfoot>
+              </table>
             </div>
-          </article>
+            <p class="muted" style="margin-top:8px;">أعلى يوم دين: ${s.peakDay || "—"}</p>
+          </div>
+        `;
+      }).join("");
+
+      const grand = shopSummaries.reduce((acc, s) => acc + s.total, 0);
+      document.getElementById("monthly-report-content").innerHTML =
+        html + `<div class="card"><h3>الإجمالي العام لجميع البقالات: ${fmt(grand)}</h3></div>`;
+    }
+
+    function renderAdminSharikat() {
+      document.getElementById("admin-companies-list").innerHTML = state.companies
+        .map((c) => `<div style="display:flex; justify-content:space-between; padding:6px 0;">
+          <span>${c.name}</span>
+          <button class="btn-danger" onclick="deleteCompany('${c.id}')">حذف</button>
+        </div>`).join("");
+
+      const totals = state.companies.map((c) => {
+        let sum = 0;
+        state.iqfals.forEach((r) => (r.sharikat || []).forEach((s) => { if (s.companyId === c.id) sum += Number(s.amount || 0); }));
+        return { name: c.name, sum };
+      }).sort((a, b) => b.sum - a.sum);
+
+      const highest = totals[0]?.sum ?? 0;
+      const lowest = totals[totals.length - 1]?.sum ?? 0;
+
+      document.getElementById("companies-ranking").innerHTML = totals
+        .map((t) => {
+          const flag = t.sum === highest ? "🔺 الأكثر" : t.sum === lowest ? "🔻 الأقل" : "";
+          return `<div style="padding:6px 0;">${t.name}: <strong>${fmt(t.sum)}</strong> ${flag}</div>`;
+        }).join("");
+    }
+
+    function addCompany() {
+      const name = document.getElementById("new-company-name").value.trim();
+      if (!name) return;
+      state.companies.push({ id: `c-${Date.now()}`, name });
+      document.getElementById("new-company-name").value = "";
+      saveState();
+      renderAdminSharikat();
+    }
+
+    function deleteCompany(id) {
+      state.companies = state.companies.filter((c) => c.id !== id);
+      saveState();
+      renderAdminSharikat();
+    }
+
+    function renderAdminShops() {
+      document.getElementById("admin-shops-form").innerHTML = state.shops.map((s) => `
+        <div class="card shop-card ${s.colorClass}">
+          <div class="field"><label>اسم البقالة</label><input data-shop-name="${s.id}" value="${s.name}" /></div>
+          <label><input type="checkbox" data-shop-tawseel="${s.id}" ${s.tawseelEnabled ? "checked" : ""} style="width:auto;" /> تفعيل التوصيل (يُخصم من الإجمالي)</label>
+        </div>
+      `).join("");
+    }
+
+    function saveShopsSettings() {
+      state.shops.forEach((s) => {
+        s.name = document.querySelector(`[data-shop-name="${s.id}"]`).value.trim() || s.name;
+        s.tawseelEnabled = document.querySelector(`[data-shop-tawseel="${s.id}"]`).checked;
+      });
+      saveState();
+      toast("تم حفظ إعدادات البقالات");
+    }
+
+    function renderAdminCashiers() {
+      document.getElementById("cashier-shop-select").innerHTML =
+        state.shops.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
+      document.getElementById("admin-cashiers-list").innerHTML = state.cashiers.map((c) => `
+        <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border-soft);">
+          <span>${c.name} — ${shopName(c.shopId)} (PIN: ${c.pin})</span>
+          <button class="btn-danger" onclick="deleteCashier('${c.id}')">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    function addCashier() {
+      const name = document.getElementById("cashier-name").value.trim();
+      const shopId = document.getElementById("cashier-shop-select").value;
+      const pin = normalizeDigits(document.getElementById("cashier-pin-new").value).trim();
+      if (!name || !/^\d{4}$/.test(pin)) return toast("أدخل الاسم ورمز PIN من 4 أرقام");
+      state.cashiers.push({ id: `k-${Date.now()}`, name, shopId, pin });
+      saveState();
+      renderAdminCashiers();
+    }
+
+    function deleteCashier(id) {
+      state.cashiers = state.cashiers.filter((c) => c.id !== id);
+      saveState();
+      renderAdminCashiers();
+    }
+
+    function renderAdminMonths() {
+      const months = [...new Set([monthKey(), ...state.iqfals.map((r) => r.date.slice(0, 7))])].sort().reverse();
+      document.getElementById("admin-months-list").innerHTML = months.map((m) => {
+        const closed = state.closedMonths.includes(m);
+        return `
+          <div style="display:flex; justify-content:space-between; padding:8px 0;">
+            <span>الشهر: <strong>${m}</strong> (${closed ? "مغلق" : "مفتوح"})</span>
+            <button class="${closed ? "btn-primary" : "btn-danger"}" onclick="toggleMonth('${m}')">${closed ? "إعادة فتح" : "إغلاق الشهر"}</button>
+          </div>
         `;
       }).join("");
     }
 
-    document.getElementById("lang-toggle").addEventListener("click", () => {
-      currentLang = currentLang === "ar" ? "en" : "ar";
-      render();
-    });
+    function toggleMonth(m) {
+      if (state.closedMonths.includes(m)) state.closedMonths = state.closedMonths.filter((x) => x !== m);
+      else state.closedMonths.push(m);
+      saveState();
+      renderAdminMonths();
+    }
 
-    render();
+    function renderAdminPermissions() {
+      const labels = [
+        ["cashierZubayin", "إظهار دين زبائن للكاشير"],
+        ["cashierSharikat", "إظهار دين شركات للكاشير"],
+        ["cashierTawseel", "إظهار التوصيل للكاشير"],
+        ["cashierMasroofat", "إظهار المصروفات للكاشير"],
+        ["cashierNotes", "إظهار الملاحظات للكاشير"],
+        ["cashierDuty", "إظهار الدوام للكاشير"],
+        ["visitorTotals", "إظهار إجماليات اليوم للزائر"],
+        ["visitorMonthly", "إظهار التقرير الشهري للزائر"],
+        ["visitorAnalytics", "إظهار التحليلات للزائر"],
+        ["visitorDuty", "إظهار جدول الدوام للزائر"]
+      ];
+      document.getElementById("permissions-toggles").innerHTML = labels.map(([k, lbl]) => `
+        <label><input type="checkbox" data-perm="${k}" ${state.permissions[k] ? "checked" : ""} style="width:auto;" /> ${lbl}</label>
+      `).join("");
+    }
+
+    function savePermissions() {
+      document.querySelectorAll("[data-perm]").forEach((el) => {
+        state.permissions[el.dataset.perm] = el.checked;
+      });
+      saveState();
+      toast("تم حفظ الصلاحيات");
+    }
+
+    function applyBannerTemplate() {
+      const t = document.getElementById("banner-template").value;
+      const presets = {
+        eid: ["عيد مبارك", "#065f46", "stars"],
+        ramadan: ["رمضان كريم", "#1e1b4b", "moon"],
+        national: ["اليوم الوطني", "#15803d", "simple"],
+        jummah: ["جمعة مباركة", "#0f766e", "simple"]
+      };
+      if (!presets[t]) return;
+      document.getElementById("banner-text").value = presets[t][0];
+      document.getElementById("banner-color").value = presets[t][1];
+      document.getElementById("banner-style").value = presets[t][2];
+    }
+
+    function saveBanner() {
+      const text = document.getElementById("banner-text").value.trim();
+      if (!text) return toast("اكتب نص البنر");
+      state.banners.unshift({
+        id: `b-${Date.now()}`,
+        text,
+        color: document.getElementById("banner-color").value,
+        style: document.getElementById("banner-style").value,
+        where: document.getElementById("banner-where").value,
+        start: document.getElementById("banner-start").value,
+        end: document.getElementById("banner-end").value,
+        active: true
+      });
+      saveState();
+      renderAdminBanners();
+      renderBanner("admin");
+    }
+
+    function renderAdminBanners() {
+      document.getElementById("admin-banners-list").innerHTML = state.banners.map((b) => `
+        <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border-soft);">
+          <span>${b.text} (${b.active ? "مفعل" : "متوقف"})</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-outline" onclick="toggleBanner('${b.id}')">تبديل</button>
+            <button class="btn-danger" onclick="deleteBanner('${b.id}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleBanner(id) {
+      const b = state.banners.find((x) => x.id === id);
+      if (b) b.active = !b.active;
+      saveState();
+      renderAdminBanners();
+      renderBanner("admin");
+    }
+
+    function deleteBanner(id) {
+      state.banners = state.banners.filter((x) => x.id !== id);
+      saveState();
+      renderAdminBanners();
+      renderBanner("admin");
+    }
+
+    function renderAdminDesign() {
+      document.getElementById("design-primary").value = state.design.primary;
+      document.getElementById("design-header").value = state.design.header;
+      document.getElementById("design-font").value = state.design.font;
+      document.getElementById("design-size").value = state.design.fontSize;
+      document.getElementById("design-dark").checked = Boolean(state.design.darkMode);
+    }
+
+    function saveDesign() {
+      state.design = {
+        primary: document.getElementById("design-primary").value,
+        header: document.getElementById("design-header").value.trim(),
+        font: document.getElementById("design-font").value,
+        fontSize: document.getElementById("design-size").value,
+        darkMode: document.getElementById("design-dark").checked
+      };
+      applyDesign();
+      saveState();
+      toast("تم تطبيق التصميم");
+    }
+
+    function renderAdminDuty() {
+      document.getElementById("duty-shop").innerHTML =
+        state.shops.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
+      document.getElementById("admin-duty-list").innerHTML = state.duty.map((d) => `
+        <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border-soft);">
+          <span>${d.name} — ${shopName(d.shopId)} (${d.job}) | ${d.start} - ${d.end} | راحة: ${d.offDays || "—"}</span>
+          <button class="btn-danger" onclick="deleteDuty('${d.id}')">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    function addDuty() {
+      const name = document.getElementById("duty-name").value.trim();
+      if (!name) return;
+      state.duty.push({
+        id: `d-${Date.now()}`,
+        name,
+        shopId: document.getElementById("duty-shop").value,
+        job: document.getElementById("duty-job").value,
+        start: document.getElementById("duty-start").value,
+        end: document.getElementById("duty-end").value,
+        offDays: document.getElementById("duty-off-days").value.trim()
+      });
+      saveState();
+      renderAdminDuty();
+    }
+
+    function deleteDuty(id) {
+      state.duty = state.duty.filter((d) => d.id !== id);
+      saveState();
+      renderAdminDuty();
+    }
+
+    function updateAdminAccount() {
+      const email = document.getElementById("acc-email").value.trim();
+      const pass = document.getElementById("acc-password").value;
+      if (email) state.admin.email = email;
+      if (pass) state.admin.passwordHash = pass;
+      saveState();
+      toast("تم تحديث بيانات المدير");
+    }
+
+    // Boot
+    applyDesign();
+    initPinPad();
+    navigate("home");
   </script>
 </body>
 </html>
