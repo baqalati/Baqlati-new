@@ -136,6 +136,12 @@
       overflow: hidden;
     }
 
+    .welcome-banner {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 60%, #15803d 100%);
+      color: #fff;
+      border: none;
+    }
+
     .grid-3, .grid-2 {
       display: grid;
       grid-template-columns: 1fr;
@@ -157,9 +163,55 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 800;
+      white-space: nowrap;
     }
     .status-open { background: rgba(22, 163, 74, 0.14); color: #15803d; }
     .status-closed { background: rgba(220, 38, 38, 0.14); color: #dc2626; }
+
+    /* Duty Progress Bar */
+    .duty-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .duty-item:last-child { border-bottom: none; }
+    .duty-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .duty-progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(15, 23, 42, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+    body.dark-mode .duty-progress-track {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .duty-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .duty-progress-fill.active {
+      background: linear-gradient(90deg, #16a34a, #0f766e);
+    }
+    .duty-progress-fill.off {
+      background: #94a3b8;
+    }
+    .duty-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
 
     .kpi-val { font-size: 1.45rem; font-weight: 800; margin: 4px 0; }
     .muted { color: var(--text-muted); font-size: 0.86rem; }
@@ -293,22 +345,19 @@
     .list-row:last-child { border-bottom: none; }
 
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
-    th, td { border-bottom: 1px solid var(--border-soft); padding: 8px 6px; text-align: right; }
-    th { font-weight: 800; opacity: 0.85; }
+    table { width: 100%; min-width: 460px; border-collapse: collapse; font-size: 0.88rem; margin-top: 8px; }
+    th, td { border-bottom: 1px solid var(--border-soft); padding: 9px 7px; text-align: right; }
+    th { font-weight: 800; opacity: 0.88; }
+    tfoot th { background: rgba(15, 118, 110, 0.08); font-size: 0.92rem; }
 
-    /* Sticky first column on mobile */
     .sticky-table th:first-child,
     .sticky-table td:first-child {
       position: sticky;
       right: 0;
       background: var(--card-bg);
       z-index: 2;
-      box-shadow: -2px 0 6px rgba(15, 23, 42, 0.08);
+      box-shadow: -2px 0 6px rgba(15, 23, 42, 0.06);
     }
-
-    .diff-pos { color: #15803d; font-weight: 800; }
-    .diff-neg { color: #dc2626; font-weight: 800; }
 
     .toast {
       position: fixed;
@@ -340,14 +389,12 @@
         <p id="header-subtitle">حالة البقالات والملخص اليومي</p>
       </div>
 
-      <!-- Public nav: Small Cashier/Kafil key icon (3 clicks) ONLY -->
       <div id="public-nav" class="header-actions">
         <button id="btn-home-icon" class="icon-btn hidden" title="الرئيسية" onclick="navigate('home')">🏠</button>
         <button id="btn-cashier-icon" class="icon-btn" title="دخول" onclick="handleKeyTripleClick()">🔑</button>
         <button id="btn-cashier-logout" class="btn-danger btn-sm hidden" onclick="logoutCashier()">خروج</button>
       </div>
 
-      <!-- Separate /admin nav -->
       <div id="admin-nav" class="header-actions hidden">
         <button id="btn-admin-logout" class="btn-danger btn-sm hidden" onclick="logoutAdmin()">خروج المدير</button>
       </div>
@@ -359,38 +406,36 @@
     <section id="view-home">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <h2 class="section-title" style="margin:0;">حالة البقالات الآن</h2>
+          <h2 class="section-title" style="margin:0;">حالة البقالات</h2>
           <span class="badge" id="visitor-date"></span>
         </div>
         <div id="visitor-shops-grid" class="grid-3"></div>
       </div>
 
       <div id="visitor-totals-card" class="card">
-        <h2 class="section-title">ملخص اليوم الإجمالي</h2>
+        <h2 class="section-title">التقفيل اليومي</h2>
         <div id="visitor-totals-summary"></div>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <h2 class="section-title">إجمالي ديون الزبائن</h2>
+          <h2 class="section-title">ديون الزبائن</h2>
           <div class="kpi-val" id="visitor-zubayin-total">0 ر.س</div>
-          <p class="muted">إجمالي فقط دون تفاصيل الأسماء.</p>
         </div>
 
         <div class="card">
-          <h2 class="section-title">إجمالي ديون الشركات</h2>
+          <h2 class="section-title">ديون الشركات</h2>
           <div class="kpi-val" id="visitor-sharikat-total">0 ر.س</div>
-          <p class="muted">إجمالي فقط دون تفاصيل الأسماء.</p>
         </div>
       </div>
 
       <div id="visitor-duty-card" class="card">
-        <h2 class="section-title">نشط الآن</h2>
+        <h2 class="section-title">الدوام</h2>
         <div id="visitor-duty-list"></div>
       </div>
     </section>
 
-    <!-- PIN LOGIN (4-digit Cashier / 5-digit Kafil Read-Only) -->
+    <!-- PIN LOGIN (4-digit Cashier / 5-digit Kafil) -->
     <section id="view-cashier-login" class="card hidden" style="max-width:400px; margin:16px auto;">
       <h2 class="section-title" style="text-align:center;">تسجيل الدخول</h2>
       <p class="muted" id="pin-lock-msg" style="text-align:center; margin-bottom:10px;"></p>
@@ -404,21 +449,67 @@
       <button id="btn-pin-submit" class="btn-primary" style="width:100%" onclick="loginCashier()">دخول</button>
     </section>
 
-    <!-- CASHIER / KAFIL DASHBOARD -->
+    <!-- KAFIL PROFESSIONAL READ-ONLY VIEW -->
+    <section id="view-kafil" class="hidden">
+      <div class="card welcome-banner">
+        <h2 id="kafil-welcome-title" style="font-size:1.3rem; font-weight:800; margin-bottom:4px;">أهلاً وسهلاً</h2>
+        <p style="opacity:0.92; font-size:0.92rem;" id="kafil-welcome-sub"></p>
+      </div>
+
+      <div id="kafil-kpis" class="grid-3"></div>
+
+      <div class="tabs">
+        <button class="btn-outline tab-btn active" data-ktab="sharikat" onclick="switchKafilTab('sharikat')">ديون الشركات</button>
+        <button class="btn-outline tab-btn" data-ktab="zubayin" onclick="switchKafilTab('zubayin')">ديون الزبائن</button>
+        <button class="btn-outline tab-btn" data-ktab="iqfal" onclick="switchKafilTab('iqfal')">التقفيل اليومي</button>
+        <button class="btn-outline tab-btn" data-ktab="monthly" onclick="switchKafilTab('monthly')">التقرير الشهري</button>
+        <button class="btn-outline tab-btn" data-ktab="duty" onclick="switchKafilTab('duty')">الدوام</button>
+      </div>
+
+      <div id="kafil-tab-sharikat" class="card">
+        <h3 class="section-title">ديون الشركات</h3>
+        <div id="kafil-sharikat-content"></div>
+      </div>
+
+      <div id="kafil-tab-zubayin" class="card hidden">
+        <h3 class="section-title">ديون الزبائن</h3>
+        <div id="kafil-zubayin-content"></div>
+      </div>
+
+      <div id="kafil-tab-iqfal" class="card hidden">
+        <h3 class="section-title">التقفيل اليومي</h3>
+        <div id="kafil-iqfal-content"></div>
+      </div>
+
+      <div id="kafil-tab-monthly" class="card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h3 class="section-title" style="margin:0;">التقرير الشهري</h3>
+          <select id="kafil-month-select" style="max-width:180px;" onchange="renderKafilMonthly()"></select>
+        </div>
+        <div id="kafil-monthly-content"></div>
+      </div>
+
+      <div id="kafil-tab-duty" class="card hidden">
+        <h3 class="section-title">الدوام</h3>
+        <div id="kafil-duty-content"></div>
+      </div>
+    </section>
+
+    <!-- CASHIER DASHBOARD -->
     <section id="view-cashier" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div>
-            <h2 id="cashier-shop-title" class="section-title" style="margin:0;">إقفال اليوم</h2>
+            <h2 id="cashier-shop-title" class="section-title" style="margin:0;">التقفيل اليومي</h2>
             <p class="muted" id="cashier-meta"></p>
           </div>
           <span id="cashier-lock-badge" class="badge"></span>
         </div>
-        <div id="cashier-duty-box" class="formula-box hidden"></div>
+        <div id="cashier-duty-box" class="hidden" style="margin-top:8px;"></div>
       </div>
 
       <div class="tabs">
-        <button class="btn-outline tab-btn active" data-ctab="iqfal" onclick="switchCashierTab('iqfal')">تقفيل يومي</button>
+        <button class="btn-outline tab-btn active" data-ctab="iqfal" onclick="switchCashierTab('iqfal')">التقفيل اليومي</button>
         <button class="btn-outline tab-btn" data-ctab="sharikat" onclick="switchCashierTab('sharikat')">ديون الشركات</button>
         <button class="btn-outline tab-btn" data-ctab="zubayin" onclick="switchCashierTab('zubayin')">ديون الزبائن</button>
       </div>
@@ -427,7 +518,7 @@
       <div id="cashier-tab-iqfal">
         <div class="grid-2">
           <form id="iqfal-form" class="card" onsubmit="submitIqfal(event)">
-            <h3 class="section-title">بيانات المحل (أدخل الإجمالي الكامل)</h3>
+            <h3 class="section-title">التقفيل اليومي</h3>
             <div class="field">
               <label>كاش / نقدي (ر.س)</label>
               <input type="number" step="0.01" min="0" id="f-cash" value="0" required oninput="recalcCashier()" />
@@ -442,49 +533,49 @@
             </div>
 
             <div id="wrap-tawseel" class="tawseel-box hidden">
-              <h3 class="section-title" style="color:#b45309;">توصيل (يُخصم تلقائياً من الأعلى)</h3>
+              <h3 class="section-title" style="color:#b45309;">التوصيل</h3>
               <div class="field">
-                <label>توصيل — كاش / نقدي (ر.س)</label>
+                <label>كاش / نقدي (ر.س)</label>
                 <input type="number" step="0.01" min="0" id="f-taw-cash" value="0" oninput="recalcCashier()" />
               </div>
               <div class="field">
-                <label>توصيل — شبكة (ر.س)</label>
+                <label>شبكة (ر.س)</label>
                 <input type="number" step="0.01" min="0" id="f-taw-shabaka" value="0" oninput="recalcCashier()" />
               </div>
               <div class="field">
-                <label>توصيل — دين (ر.س)</label>
+                <label>دين (ر.س)</label>
                 <input type="number" step="0.01" min="0" id="f-taw-dain" value="0" oninput="recalcCashier()" />
               </div>
             </div>
 
             <div class="field" id="wrap-masroofat" style="margin-top:12px;">
-              <label>فواتير / مصروفات (مفصولة عن الإجمالي)</label>
+              <label>المصروفات</label>
               <div id="masroofat-entries"></div>
-              <button type="button" class="btn-outline btn-sm" onclick="addMasroofRow()">+ إضافة مصروف</button>
+              <button type="button" class="btn-outline btn-sm" onclick="addMasroofRow()">+ إضافة</button>
             </div>
 
             <div class="field" id="wrap-notes">
-              <label>ملاحظات (اختياري)</label>
+              <label>ملاحظات</label>
               <textarea id="f-notes" rows="2"></textarea>
             </div>
 
-            <button id="btn-save-iqfal" type="submit" class="btn-primary" style="width:100%;">حفظ الإقفال</button>
+            <button id="btn-save-iqfal" type="submit" class="btn-primary" style="width:100%;">حفظ</button>
           </form>
 
           <div class="card">
-            <h3 class="section-title">الحساب التلقائي لليوم</h3>
+            <h3 class="section-title">الملخص</h3>
             <div class="formula-box">
-              <div class="formula-row"><span>صافي كاش المحل:</span><strong id="live-net-cash">0 ر.س</strong></div>
-              <div class="formula-row"><span>صافي شبكة المحل:</span><strong id="live-net-shabaka">0 ر.س</strong></div>
-              <div class="formula-row"><span>صافي دين المحل:</span><strong id="live-net-dain">0 ر.س</strong></div>
-              <div class="formula-row" style="font-size:1.05rem;"><span>إجمالي من المحل:</span><strong id="live-shop-total">0 ر.س</strong></div>
+              <div class="formula-row"><span>كاش:</span><strong id="live-net-cash">0 ر.س</strong></div>
+              <div class="formula-row"><span>شبكة:</span><strong id="live-net-shabaka">0 ر.س</strong></div>
+              <div class="formula-row"><span>دين:</span><strong id="live-net-dain">0 ر.س</strong></div>
+              <div class="formula-row" style="font-size:1.05rem;"><span>الإجمالي:</span><strong id="live-shop-total">0 ر.س</strong></div>
               <div id="live-tawseel-wrap" class="hidden">
-                <div class="formula-row" style="color:#b45309;"><span>إجمالي التوصيل:</span><strong id="live-tawseel-total">0 ر.س</strong></div>
+                <div class="formula-row" style="color:#b45309;"><span>التوصيل:</span><strong id="live-tawseel-total">0 ر.س</strong></div>
                 <div class="formula-row" style="font-size:1.08rem;"><span>المجموع الكلي:</span><strong id="live-grand-total">0 ر.س</strong></div>
               </div>
-              <div class="formula-row" style="color:#dc2626;"><span>فواتير / مصروفات:</span><strong id="live-masroofat">0 ر.س</strong></div>
+              <div class="formula-row" style="color:#dc2626;"><span>المصروفات:</span><strong id="live-masroofat">0 ر.س</strong></div>
               <div class="formula-row" style="font-size:1.15rem; color:var(--theme-primary); padding-top:8px;">
-                <span>الفرق (بعد المصروفات):</span>
+                <span>الصافي:</span>
                 <strong id="live-diff">0 ر.س</strong>
               </div>
             </div>
@@ -492,51 +583,47 @@
         </div>
       </div>
 
-      <!-- Cashier Tab: Company Debts (5-Column Table + History) -->
+      <!-- Cashier Tab: Company Debts -->
       <div id="cashier-tab-sharikat" class="card hidden">
-        <h3 class="section-title">ديون الشركات (5 أعمدة + سجل الدفعات)</h3>
+        <h3 class="section-title">ديون الشركات</h3>
         <div id="c-sh-write-box" class="grid-3">
           <div class="field">
             <label>الشركة</label>
             <select id="c-sh-company"></select>
           </div>
           <div class="field">
-            <label>تعديل مبلغ الدين (ر.س)</label>
+            <label>مبلغ الدين (ر.س)</label>
             <input type="number" step="0.01" id="c-sh-amount" placeholder="0" />
           </div>
           <div class="field">
-            <label>قيمة البضاعة الموجودة (اختياري)</label>
-            <input type="number" step="0.01" min="0" id="c-sh-stock" placeholder="غير محدد" />
-          </div>
-          <div class="field">
             <label>ملاحظة</label>
-            <input type="text" id="c-sh-note" placeholder="فاتورة أو دفعة..." />
+            <input type="text" id="c-sh-note" placeholder="" />
           </div>
         </div>
-        <button id="btn-c-sh-save" class="btn-primary" onclick="saveCashierCompanyDebt()">حفظ التحديث</button>
+        <button id="btn-c-sh-save" class="btn-primary" onclick="saveCashierCompanyDebt()">حفظ</button>
         <div id="c-sh-table" style="margin-top:14px;"></div>
       </div>
 
-      <!-- Cashier Tab: Customer Debts (إضافة + تسجيل دفعة + سجل) -->
+      <!-- Cashier Tab: Customer Debts -->
       <div id="cashier-tab-zubayin" class="card hidden">
         <h3 class="section-title">ديون الزبائن</h3>
         <div id="c-zu-write-box" class="grid-3">
           <div class="field">
-            <label>اسم الزبون</label>
-            <input type="text" id="c-zu-name" placeholder="اسم العميل" />
+            <label>الاسم</label>
+            <input type="text" id="c-zu-name" placeholder="" />
           </div>
           <div class="field">
             <label>المبلغ (ر.س)</label>
             <input type="number" step="0.01" min="0" id="c-zu-amount" placeholder="0" />
           </div>
           <div class="field">
-            <label>رقم الجوال (اختياري)</label>
+            <label>الجوال</label>
             <input type="tel" id="c-zu-phone" dir="ltr" placeholder="05xxxxxxxx" />
           </div>
         </div>
-        <button id="btn-c-zu-save" class="btn-primary" onclick="saveCashierCustomerDebt()">حفظ زبون جديد</button>
+        <button id="btn-c-zu-save" class="btn-primary" onclick="saveCashierCustomerDebt()">حفظ</button>
         <div class="formula-box" style="display:flex; justify-content:space-between; align-items:center;">
-          <span>إجمالي ديون الزبائن لهذه البقالة:</span>
+          <span>المجموع:</span>
           <strong id="c-zu-total">0 ر.س</strong>
         </div>
         <div id="c-zu-list" style="margin-top:12px;"></div>
@@ -569,11 +656,11 @@
         <button class="btn-outline tab-btn" data-tab="monthly" onclick="switchAdminTab('monthly')">التقرير الشهري</button>
         <button class="btn-outline tab-btn" data-tab="sharikat" onclick="switchAdminTab('sharikat')">ديون الشركات</button>
         <button class="btn-outline tab-btn" data-tab="zubayin" onclick="switchAdminTab('zubayin')">ديون الزبائن</button>
-        <button class="btn-outline tab-btn" data-tab="shops" onclick="switchAdminTab('shops')">البقالات والأوقات</button>
+        <button class="btn-outline tab-btn" data-tab="shops" onclick="switchAdminTab('shops')">البقالات</button>
         <button class="btn-outline tab-btn" data-tab="cashiers" onclick="switchAdminTab('cashiers')">الكاشير والكفيل</button>
         <button class="btn-outline tab-btn" data-tab="duty" onclick="switchAdminTab('duty')">الدوام</button>
         <button class="btn-outline tab-btn" data-tab="months" onclick="switchAdminTab('months')">الأشهر</button>
-        <button class="btn-outline tab-btn" data-tab="permissions" onclick="switchAdminTab('permissions')">إظهار / إخفاء</button>
+        <button class="btn-outline tab-btn" data-tab="permissions" onclick="switchAdminTab('permissions')">الصلاحيات</button>
         <button class="btn-outline tab-btn" data-tab="banners" onclick="switchAdminTab('banners')">البنرات</button>
         <button class="btn-outline tab-btn" data-tab="design" onclick="switchAdminTab('design')">التصميم</button>
         <button class="btn-outline tab-btn" data-tab="backup" onclick="switchAdminTab('backup')">النسخ الاحتياطي</button>
@@ -581,7 +668,7 @@
       </div>
 
       <div id="admin-tab-analytics" class="card">
-        <h2 class="section-title">لوحة التحليلات</h2>
+        <h2 class="section-title">التحليلات</h2>
         <div id="analytics-kpis" class="grid-3"></div>
         <div class="grid-2" style="margin-top:12px;">
           <div class="card"><canvas id="chart-shops"></canvas></div>
@@ -598,74 +685,74 @@
       </div>
 
       <div id="admin-tab-sharikat" class="card hidden">
-        <h2 class="section-title">إدارة الشركات</h2>
+        <h2 class="section-title">الشركات</h2>
         <div style="display:flex; gap:8px; margin-bottom:12px;">
-          <input id="new-company-name" placeholder="اسم الشركة الجديدة" />
+          <input id="new-company-name" placeholder="اسم الشركة" />
           <button class="btn-primary" onclick="addCompany()">إضافة</button>
         </div>
         <div id="admin-companies-list" style="margin-bottom:16px;"></div>
 
-        <h3 class="section-title">تسجيل / تعديل دين شركة</h3>
+        <h3 class="section-title">ديون الشركات</h3>
         <div class="grid-3">
           <select id="a-sh-shop"></select>
           <select id="a-sh-company"></select>
           <input type="date" id="a-sh-date" />
           <input type="number" step="0.01" id="a-sh-amount" placeholder="المبلغ (ر.س)" />
-          <input type="number" step="0.01" min="0" id="a-sh-stock" placeholder="قيمة البضاعة (اختياري)" />
-          <input type="text" id="a-sh-note" placeholder="ملاحظة (اختياري)" />
+          <input type="text" id="a-sh-note" placeholder="ملاحظة" />
         </div>
-        <button class="btn-primary" style="margin-top:8px;" onclick="saveAdminCompanyDebt()">حفظ الدين</button>
+        <button class="btn-primary" style="margin-top:8px;" onclick="saveAdminCompanyDebt()">حفظ</button>
         <div id="admin-company-debts-list" style="margin-top:14px;"></div>
       </div>
 
       <div id="admin-tab-zubayin" class="card hidden">
-        <h2 class="section-title">إدارة ديون الزبائن</h2>
+        <h2 class="section-title">ديون الزبائن</h2>
         <div class="grid-3">
           <select id="a-zu-shop"></select>
-          <input type="text" id="a-zu-name" placeholder="اسم الزبون" />
+          <input type="text" id="a-zu-name" placeholder="الاسم" />
           <input type="number" step="0.01" min="0" id="a-zu-amount" placeholder="المبلغ (ر.س)" />
-          <input type="tel" id="a-zu-phone" dir="ltr" placeholder="رقم الزبون (اختياري)" />
+          <input type="tel" id="a-zu-phone" dir="ltr" placeholder="الجوال" />
         </div>
-        <button class="btn-primary" style="margin-top:8px;" onclick="saveAdminCustomerDebt()">إضافة دين زبون</button>
+        <button class="btn-primary" style="margin-top:8px;" onclick="saveAdminCustomerDebt()">إضافة</button>
         <div id="admin-customer-debts-list" style="margin-top:14px;"></div>
       </div>
 
       <div id="admin-tab-shops" class="card hidden">
-        <h2 class="section-title">إضافة بقالة جديدة</h2>
+        <h2 class="section-title">البقالات</h2>
         <div class="grid-3">
-          <input id="new-shop-name" placeholder="اسم البقالة الجديدة" />
+          <input id="new-shop-name" placeholder="اسم البقالة" />
           <input type="color" id="new-shop-color" value="#16a34a" />
-          <label class="check-row"><input type="checkbox" id="new-shop-tawseel" /> تفعيل التوصيل</label>
-          <label class="check-row"><input type="checkbox" id="new-shop-24h" /> مفتوح 24 ساعة</label>
-          <div class="field"><label>وقت الفتح</label><input type="time" id="new-shop-open" value="07:00" /></div>
-          <div class="field"><label>وقت الإغلاق</label><input type="time" id="new-shop-close" value="23:59" /></div>
+          <label class="check-row"><input type="checkbox" id="new-shop-tawseel" /> التوصيل</label>
+          <label class="check-row"><input type="checkbox" id="new-shop-24h" /> 24 ساعة</label>
+          <div class="field"><label>الفتح</label><input type="time" id="new-shop-open" value="07:00" /></div>
+          <div class="field"><label>الإغلاق</label><input type="time" id="new-shop-close" value="23:59" /></div>
         </div>
         <button class="btn-primary" onclick="addNewShop()">+ إضافة بقالة</button>
 
         <h3 class="section-title" style="margin-top:18px;">البقالات الحالية</h3>
         <div id="admin-shops-form" class="grid-2"></div>
-        <button class="btn-primary" style="margin-top:10px;" onclick="saveShopsSettings()">حفظ جميع إعدادات البقالات</button>
+        <button class="btn-primary" style="margin-top:10px;" onclick="saveShopsSettings()">حفظ</button>
       </div>
 
       <div id="admin-tab-cashiers" class="card hidden">
-        <h2 class="section-title">إدارة الكاشير</h2>
+        <h2 class="section-title">الكاشير</h2>
         <div class="grid-3">
-          <input id="cashier-name" placeholder="اسم الكاشير" />
+          <input id="cashier-name" placeholder="الاسم" />
           <select id="cashier-shop-select"></select>
           <input id="cashier-pin-new" inputmode="numeric" maxlength="4" placeholder="رمز PIN (4 أرقام)" />
         </div>
-        <button class="btn-primary" style="margin-top:8px;" onclick="addCashier()">إضافة كاشير</button>
+        <button class="btn-primary" style="margin-top:8px;" onclick="addCashier()">إضافة</button>
         <div id="admin-cashiers-list" style="margin-top:14px;"></div>
 
-        <h3 class="section-title" style="margin-top:18px;">رمز الكفيل (قراءة فقط — 5 أرقام)</h3>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input id="kafil-pin-new" inputmode="numeric" maxlength="5" placeholder="أدخل 5 أرقام للكفيل" style="max-width:240px;" />
-          <button class="btn-primary" onclick="saveKafilPin()">حفظ رمز الكفيل</button>
+        <h3 class="section-title" style="margin-top:18px;">حساب الكفيل</h3>
+        <div class="grid-3">
+          <input id="kafil-name-new" placeholder="اسم الكفيل" />
+          <input id="kafil-pin-new" inputmode="numeric" maxlength="5" placeholder="رمز PIN (5 أرقام)" />
         </div>
+        <button class="btn-primary" style="margin-top:8px;" onclick="saveKafilPin()">حفظ</button>
       </div>
 
       <div id="admin-tab-duty" class="card hidden">
-        <h2 class="section-title">جدول دوام العمال</h2>
+        <h2 class="section-title">الدوام</h2>
         <div class="grid-3">
           <input id="duty-name" placeholder="اسم العامل" />
           <select id="duty-shop"></select>
@@ -674,30 +761,30 @@
             <option value="مساعد">مساعد</option>
             <option value="توصيل">توصيل</option>
           </select>
-          <div class="field"><label>بداية الدوام</label><input type="time" id="duty-start" value="07:00" /></div>
-          <div class="field"><label>نهاية الدوام</label><input type="time" id="duty-end" value="15:00" /></div>
-          <div class="field"><label>أيام الراحة</label><input id="duty-off-days" placeholder="مثال: الجمعة" /></div>
+          <div class="field"><label>بداية الدوام</label><input type="time" id="duty-start" value="06:00" /></div>
+          <div class="field"><label>نهاية الدوام</label><input type="time" id="duty-end" value="18:00" /></div>
+          <div class="field"><label>أيام الراحة</label><input id="duty-off-days" placeholder="الجمعة" /></div>
         </div>
-        <button class="btn-primary" onclick="addDuty()">إضافة دوام</button>
+        <button class="btn-primary" onclick="addDuty()">إضافة</button>
         <div id="admin-duty-list" style="margin-top:14px;"></div>
       </div>
 
       <div id="admin-tab-months" class="card hidden">
-        <h2 class="section-title">إغلاق وإعادة فتح الأشهر</h2>
+        <h2 class="section-title">الأشهر</h2>
         <div id="admin-months-list"></div>
       </div>
 
       <div id="admin-tab-permissions" class="card hidden">
-        <h2 class="section-title">صلاحيات الإظهار والإخفاء</h2>
+        <h2 class="section-title">الصلاحيات</h2>
         <div id="permissions-toggles" class="grid-2"></div>
-        <button class="btn-primary" style="margin-top:10px;" onclick="savePermissions()">حفظ الصلاحيات</button>
+        <button class="btn-primary" style="margin-top:10px;" onclick="savePermissions()">حفظ</button>
       </div>
 
       <div id="admin-tab-banners" class="card hidden">
-        <h2 class="section-title">بنرات المناسبات</h2>
+        <h2 class="section-title">البنرات</h2>
         <div class="grid-2">
           <div class="field">
-            <label>قالب جاهز</label>
+            <label>القالب</label>
             <select id="banner-template" onchange="applyBannerTemplate()">
               <option value="custom">مخصص</option>
               <option value="eid">عيد مبارك</option>
@@ -725,15 +812,15 @@
               <option value="moon">هلال وفانوس</option>
             </select>
           </div>
-          <div class="field"><label>تاريخ البداية</label><input type="date" id="banner-start" /></div>
-          <div class="field"><label>تاريخ النهاية</label><input type="date" id="banner-end" /></div>
+          <div class="field"><label>البداية</label><input type="date" id="banner-start" /></div>
+          <div class="field"><label>النهاية</label><input type="date" id="banner-end" /></div>
         </div>
-        <button class="btn-primary" onclick="saveBanner()">حفظ البنر</button>
+        <button class="btn-primary" onclick="saveBanner()">حفظ</button>
         <div id="admin-banners-list" style="margin-top:14px;"></div>
       </div>
 
       <div id="admin-tab-design" class="card hidden">
-        <h2 class="section-title">إعدادات التصميم والخطوط</h2>
+        <h2 class="section-title">التصميم</h2>
         <div class="grid-2">
           <div class="field"><label>اللون الرئيسي</label><input type="color" id="design-primary" value="#0f766e" /></div>
           <div class="field">
@@ -746,7 +833,7 @@
             </select>
           </div>
           <div class="field">
-            <label>الخط العربي</label>
+            <label>الخط</label>
             <select id="design-font">
               <option value='"Cairo", "Tajawal", sans-serif'>Cairo</option>
               <option value='"Tajawal", "Cairo", sans-serif'>Tajawal</option>
@@ -763,14 +850,14 @@
           </div>
           <label class="check-row"><input type="checkbox" id="design-dark" /> الوضع الليلي</label>
         </div>
-        <button class="btn-primary" style="width:100%;" onclick="saveDesign()">تطبيق وحفظ التصميم</button>
+        <button class="btn-primary" style="width:100%;" onclick="saveDesign()">حفظ</button>
       </div>
 
       <div id="admin-tab-backup" class="card hidden">
-        <h2 class="section-title">النسخ الاحتياطي (JSON / CSV)</h2>
+        <h2 class="section-title">النسخ الاحتياطي</h2>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
           <button class="btn-primary" onclick="exportBackupJSON()">تصدير JSON</button>
-          <button class="btn-secondary" onclick="exportDebtsCSV()">تصدير الديون CSV</button>
+          <button class="btn-secondary" onclick="exportDebtsCSV()">تصدير CSV</button>
           <label class="btn-outline" style="cursor:pointer;">
             استيراد JSON
             <input type="file" accept="application/json" style="display:none;" onchange="importBackupJSON(event)" />
@@ -780,9 +867,8 @@
 
       <div id="admin-tab-account" class="card hidden">
         <h2 class="section-title">حساب المدير</h2>
-        <div class="field"><label>البريد الإلكتروني الجديد</label><input id="acc-email" type="email" dir="ltr" /></div>
-        <button class="btn-primary" onclick="updateAdminEmail()">تحديث البريد</button>
-        <p class="muted" style="margin-top:8px;">لتغيير كلمة المرور بأمان استخدم خيار إعادة التعيين من Firebase Auth.</p>
+        <div class="field"><label>البريد الإلكتروني</label><input id="acc-email" type="email" dir="ltr" /></div>
+        <button class="btn-primary" onclick="updateAdminEmail()">تحديث</button>
       </div>
     </section>
   </main>
@@ -823,6 +909,7 @@
       ],
       closedMonths: [],
       kafilPinHash: "",
+      kafilName: "الكفيل",
       permissions: {
         visitorTotals: true,
         visitorDuty: true,
@@ -851,7 +938,8 @@
     };
 
     let sessionCashier = null;
-    let isReadOnlyRole = false;
+    let sessionKafil = null;
+    let currentView = "home";
     let charts = {};
 
     // 3-click key trigger + 4 failed attempts -> 5-minute lock
@@ -892,19 +980,13 @@
         const sec = Math.ceil((st.until - now) / 1000);
         const mm = String(Math.floor(sec / 60)).padStart(2, "0");
         const ss = String(sec % 60).padStart(2, "0");
-        msgEl.textContent = `تم إيقاف المحاولات مؤقتاً لمدة ${mm}:${ss}`;
+        msgEl.textContent = `مغلق مؤقتاً لمدة ${mm}:${ss}`;
         btnEl.disabled = true;
       } else {
         msgEl.textContent = "أدخل رمز الدخول";
         btnEl.disabled = false;
       }
     }
-
-    setInterval(() => {
-      if (!document.getElementById("view-cashier-login").classList.contains("hidden")) {
-        refreshLockUI();
-      }
-    }, 1000);
 
     function isAdminRoute() {
       const path = window.location.pathname.replace(/\/+$/, "");
@@ -944,8 +1026,94 @@
     function companyName(id) { return state.companies.find((c) => c.id === id)?.name || "شركة"; }
 
     function timeToMinutes(t = "00:00") {
-      const [h, m] = t.split(":").map(Number);
+      const [h, m] = String(t || "00:00").split(":").map(Number);
       return (h || 0) * 60 + (m || 0);
+    }
+
+    function formatDuration(mins) {
+      const total = Math.max(0, Math.round(mins));
+      const h = Math.floor(total / 60);
+      const m = total % 60;
+      if (h > 0 && m > 0) return `${h} س ${m} د`;
+      if (h > 0) return `${h} س`;
+      return `${m} د`;
+    }
+
+    // Individual worker duty status, elapsed, remaining, progress %
+    function getWorkerDutyStatus(duty) {
+      if (!duty || !duty.start || !duty.end) {
+        return { active: false, label: "خارج الدوام", elapsedText: "0 د", remainingText: "0 د", percent: 0 };
+      }
+      const startM = timeToMinutes(duty.start);
+      const endM = timeToMinutes(duty.end);
+      const now = new Date();
+      const curM = now.getHours() * 60 + now.getMinutes();
+
+      if (startM === endM) {
+        return { active: false, label: "خارج الدوام", elapsedText: "0 د", remainingText: "0 د", percent: 0 };
+      }
+
+      let active = false;
+      let total = 0;
+      let elapsed = 0;
+
+      if (startM < endM) {
+        // Normal same-day shift e.g. 06:00 -> 18:00
+        total = endM - startM;
+        if (curM >= startM && curM < endM) {
+          active = true;
+          elapsed = curM - startM;
+        }
+      } else {
+        // Overnight shift e.g. 18:00 -> 06:00
+        total = (1440 - startM) + endM;
+        if (curM >= startM || curM < endM) {
+          active = true;
+          elapsed = curM >= startM ? (curM - startM) : ((1440 - startM) + curM);
+        }
+      }
+
+      if (!active) {
+        return { active: false, label: "خارج الدوام", elapsedText: "", remainingText: "", percent: 0 };
+      }
+
+      const remaining = Math.max(0, total - elapsed);
+      const percent = Math.min(100, Math.max(0, (elapsed / total) * 100));
+      return {
+        active: true,
+        label: "نشط الآن",
+        elapsedText: `مضى: ${formatDuration(elapsed)}`,
+        remainingText: `المتبقي: ${formatDuration(remaining)}`,
+        percent
+      };
+    }
+
+    function renderDutyItemsHTML(dutyArr) {
+      if (!dutyArr || !dutyArr.length) {
+        return `<p class="muted">لا يوجد جدول دوام حالياً.</p>`;
+      }
+      return dutyArr.map((d) => {
+        const st = getWorkerDutyStatus(d);
+        return `
+          <div class="duty-item">
+            <div class="duty-top">
+              <div>
+                <strong>${d.name}</strong>
+                <span class="muted"> — ${shopName(d.shopId)} (${d.job || ""})</span>
+              </div>
+              <span class="status-badge ${st.active ? "status-open" : "status-closed"}">
+                ${st.active ? "● نشط الآن" : "● خارج الدوام"}
+              </span>
+            </div>
+            <div class="duty-progress-track">
+              <div class="duty-progress-fill ${st.active ? "active" : "off"}" style="width:${st.percent.toFixed(1)}%;"></div>
+            </div>
+            <div class="duty-meta">
+              <span>${d.start} - ${d.end}</span>
+              <span>${st.active ? `${st.elapsedText} | ${st.remainingText}` : "خارج الدوام"}</span>
+            </div>
+          </div>`;
+      }).join("");
     }
 
     function getShopStatus(shop) {
@@ -992,6 +1160,7 @@
           state.shops = Array.isArray(d.shops) && d.shops.length ? d.shops : DEFAULT_SETTINGS.shops;
           state.closedMonths = d.closedMonths || [];
           state.kafilPinHash = d.kafilPinHash || "";
+          state.kafilName = d.kafilName || "الكفيل";
           state.permissions = { ...DEFAULT_SETTINGS.permissions, ...(d.permissions || {}) };
           state.design = { ...DEFAULT_SETTINGS.design, ...(d.design || {}) };
         }
@@ -1024,26 +1193,29 @@
         shops: state.shops,
         closedMonths: state.closedMonths,
         kafilPinHash: state.kafilPinHash,
+        kafilName: state.kafilName,
         permissions: state.permissions,
         design: state.design
       }, { merge: true });
     }
 
     function navigate(view) {
+      currentView = view;
       const adminMode = isAdminRoute();
       document.body.classList.toggle("admin-route", adminMode);
       document.getElementById("public-nav").classList.toggle("hidden", adminMode);
       document.getElementById("admin-nav").classList.toggle("hidden", !adminMode);
       document.getElementById("btn-home-icon").classList.toggle("hidden", view === "home" || adminMode);
-      document.getElementById("btn-cashier-icon").classList.toggle("hidden", view === "cashier" || adminMode);
+      document.getElementById("btn-cashier-icon").classList.toggle("hidden", view === "cashier" || view === "kafil" || adminMode);
 
-      ["view-home", "view-cashier-login", "view-cashier", "view-admin-login", "view-admin"]
+      ["view-home", "view-cashier-login", "view-kafil", "view-cashier", "view-admin-login", "view-admin"]
         .forEach((id) => document.getElementById(id).classList.add("hidden"));
       document.getElementById(`view-${view}`).classList.remove("hidden");
 
       renderBanner();
       if (view === "home") renderHomeVisitor();
       if (view === "cashier-login") refreshLockUI();
+      if (view === "kafil") renderKafilView();
       if (view === "cashier") renderCashierDashboard();
       if (view === "admin") renderAdmin();
     }
@@ -1067,6 +1239,42 @@
       el.textContent = active.text;
     }
 
+    // Company Debts 3-column table ONLY: الشركة | مبلغ الدين | تاريخ الدفعة الأخيرة + auto total
+    function renderCompany3ColTable(rows) {
+      let sumDebt = 0;
+      const body = rows.map((d) => {
+        const debt = Number(d.amount || 0);
+        sumDebt += debt;
+        return `
+          <tr>
+            <td><strong>${companyName(d.companyId)}</strong></td>
+            <td>${fmt(debt)}</td>
+            <td>${d.lastPaymentDate || d.date || "-"}</td>
+          </tr>`;
+      }).join("");
+
+      return `
+        <div class="table-wrap">
+          <table class="sticky-table">
+            <thead>
+              <tr>
+                <th>الشركة</th>
+                <th>مبلغ الدين</th>
+                <th>تاريخ الدفعة الأخيرة</th>
+              </tr>
+            </thead>
+            <tbody>${body || `<tr><td colspan="3" class="muted">لا توجد بيانات</td></tr>`}</tbody>
+            <tfoot>
+              <tr>
+                <th>المجموع</th>
+                <th>${fmt(sumDebt)}</th>
+                <th>-</th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>`;
+    }
+
     function renderHomeVisitor() {
       const today = todayKey();
       document.getElementById("visitor-date").textContent = today;
@@ -1086,7 +1294,7 @@
             <div class="muted" style="margin-top:6px;">${st.rangeText} • ${st.hoursText}</div>
             ${state.permissions.visitorTotals ? `
               <div style="margin-top:10px; border-top:1px dashed var(--border-soft); padding-top:8px;">
-                <div class="muted">إجمالي اليوم (بعد المصروفات)</div>
+                <div class="muted">التقفيل اليومي</div>
                 <div class="kpi-val">${fmt(calc.diff)}</div>
               </div>` : ""}
           </div>`;
@@ -1105,12 +1313,11 @@
 
       document.getElementById("visitor-duty-card").classList.toggle("hidden", !state.permissions.visitorDuty);
       if (state.permissions.visitorDuty) {
-        document.getElementById("visitor-duty-list").innerHTML = state.duty.length
-          ? state.duty.map((d) => `<div class="list-row"><span><strong>${d.name}</strong> — ${shopName(d.shopId)} (${d.job})</span><span class="badge">نشط الآن • ${d.start} - ${d.end}</span></div>`).join("")
-          : `<p class="muted">لا يوجد مناوبون نشطون حالياً.</p>`;
+        document.getElementById("visitor-duty-list").innerHTML = renderDutyItemsHTML(state.duty);
       }
     }
 
+    // PIN PAD & LOGIN
     function initPinPad() {
       const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "مسح", "0", "⌫"];
       document.getElementById("pin-pad").innerHTML = keys.map((k) => `<button type="button" class="btn-secondary" onclick="pressPin('${k}')">${k}</button>`).join("");
@@ -1131,22 +1338,22 @@
       if (!/^\d{4,5}$/.test(pin)) return toast("أدخل رمز الدخول");
       const pinHash = await sha256Hex(pin);
 
-      // 5-digit Kafil (Read-Only)
+      // 5-digit Kafil -> Separate Professional Read-Only View
       if (pin.length === 5 && state.kafilPinHash && pinHash === state.kafilPinHash) {
         setLockState({ fails: 0, until: 0 });
-        isReadOnlyRole = true;
-        sessionCashier = { id: "kafil", name: "الكفيل (قراءة فقط)", shopId: state.shops[0]?.id || "s1" };
+        sessionCashier = null;
+        sessionKafil = { name: state.kafilName || "الكفيل" };
         document.getElementById("cashier-pin-input").value = "";
         document.getElementById("btn-cashier-logout").classList.remove("hidden");
-        return navigate("cashier");
+        return navigate("kafil");
       }
 
-      // 4-digit Cashier (Full access)
+      // 4-digit Cashier
       if (pin.length === 4) {
         const snap = await db.collection(COL.CASHIERS).where("pinHash", "==", pinHash).limit(1).get();
         if (!snap.empty) {
           setLockState({ fails: 0, until: 0 });
-          isReadOnlyRole = false;
+          sessionKafil = null;
           sessionCashier = { id: snap.docs[0].id, ...snap.docs[0].data() };
           document.getElementById("cashier-pin-input").value = "";
           document.getElementById("btn-cashier-logout").classList.remove("hidden");
@@ -1155,22 +1362,132 @@
       }
 
       const fails = (lock.fails || 0) + 1;
-      if (fails >= MAX_FAILS) {
-        setLockState({ fails: 0, until: Date.now() + LOCK_MS });
-      } else {
-        setLockState({ fails, until: 0 });
-      }
+      if (fails >= MAX_FAILS) setLockState({ fails: 0, until: Date.now() + LOCK_MS });
+      else setLockState({ fails, until: 0 });
       refreshLockUI();
       toast("رمز الدخول غير صحيح");
     }
 
     function logoutCashier() {
       sessionCashier = null;
-      isReadOnlyRole = false;
+      sessionKafil = null;
       document.getElementById("btn-cashier-logout").classList.add("hidden");
       navigate("home");
     }
 
+    // =====================================================
+    // KAFIL PROFESSIONAL READ-ONLY VIEW
+    // =====================================================
+    function switchKafilTab(tab) {
+      document.querySelectorAll("[data-ktab]").forEach((b) => b.classList.toggle("active", b.dataset.ktab === tab));
+      ["sharikat", "zubayin", "iqfal", "monthly", "duty"].forEach((t) => document.getElementById(`kafil-tab-${t}`).classList.add("hidden"));
+      document.getElementById(`kafil-tab-${tab}`).classList.remove("hidden");
+      if (tab === "sharikat") document.getElementById("kafil-sharikat-content").innerHTML = renderCompany3ColTable(state.companyDebts);
+      if (tab === "zubayin") renderKafilZubayin();
+      if (tab === "iqfal") renderKafilIqfal();
+      if (tab === "monthly") renderKafilMonthly();
+      if (tab === "duty") document.getElementById("kafil-duty-content").innerHTML = renderDutyItemsHTML(state.duty);
+    }
+
+    function renderKafilView() {
+      if (!sessionKafil) return navigate("cashier-login");
+      const today = todayKey();
+      const coTotal = state.companyDebts.reduce((a, b) => a + Number(b.amount || 0), 0);
+      const zuTotal = state.customerDebts.reduce((a, b) => a + Number(b.amount || 0), 0);
+      let todayTotal = 0;
+      state.iqfals.filter((r) => r.date === today).forEach((r) => {
+        todayTotal += computeIqfal(shopById(r.shopId), r).diff;
+      });
+
+      document.getElementById("kafil-welcome-title").textContent = `أهلاً وسهلاً بك يا ${sessionKafil.name}، شرّفت ونوّرت`;
+      document.getElementById("kafil-welcome-sub").textContent = `ملخص الحسابات اليوم — ${today}`;
+
+      document.getElementById("kafil-kpis").innerHTML = `
+        <div class="card" style="margin:0;">
+          <div class="muted">ديون الشركات</div>
+          <div class="kpi-val">${fmt(coTotal)}</div>
+        </div>
+        <div class="card" style="margin:0;">
+          <div class="muted">ديون الزبائن</div>
+          <div class="kpi-val">${fmt(zuTotal)}</div>
+        </div>
+        <div class="card" style="margin:0;">
+          <div class="muted">التقفيل اليومي</div>
+          <div class="kpi-val">${fmt(todayTotal)}</div>
+        </div>`;
+
+      switchKafilTab("sharikat");
+    }
+
+    function renderKafilZubayin() {
+      let sum = 0;
+      const body = state.customerDebts.map((d) => {
+        sum += Number(d.amount || 0);
+        return `
+          <tr>
+            <td><strong>${d.name}</strong></td>
+            <td>${shopName(d.shopId)}</td>
+            <td>${fmt(d.amount)}</td>
+            <td>${d.date || "-"}</td>
+          </tr>`;
+      }).join("");
+      document.getElementById("kafil-zubayin-content").innerHTML = `
+        <div class="table-wrap">
+          <table class="sticky-table">
+            <thead>
+              <tr><th>الاسم</th><th>البقالة</th><th>المبلغ</th><th>التاريخ</th></tr>
+            </thead>
+            <tbody>${body || `<tr><td colspan="4" class="muted">لا توجد بيانات</td></tr>`}</tbody>
+            <tfoot>
+              <tr><th colspan="2">المجموع</th><th>${fmt(sum)}</th><th>-</th></tr>
+            </tfoot>
+          </table>
+        </div>`;
+    }
+
+    function renderKafilIqfal() {
+      const today = todayKey();
+      let grandSum = 0;
+      const html = state.shops.map((shop) => {
+        const rec = state.iqfals.find((r) => r.shopId === shop.id && r.date === today);
+        const c = computeIqfal(shop, rec);
+        grandSum += c.diff;
+        return `
+          <div class="card shop-card" style="--shop-accent:${shop.color || "#0f766e"};">
+            <h4 class="section-title">${shop.name}</h4>
+            <div class="formula-row"><span>كاش:</span><strong>${fmt(c.netCash)}</strong></div>
+            <div class="formula-row"><span>شبكة:</span><strong>${fmt(c.netShabaka)}</strong></div>
+            <div class="formula-row"><span>دين:</span><strong>${fmt(c.netDain)}</strong></div>
+            ${shop.tawseelEnabled ? `<div class="formula-row"><span>التوصيل:</span><strong>${fmt(c.tawseelTotal)}</strong></div>` : ""}
+            <div class="formula-row" style="color:#dc2626;"><span>المصروفات:</span><strong>-${fmt(c.masroofat)}</strong></div>
+            <div class="formula-row" style="color:var(--theme-primary);"><strong>الصافي:</strong><strong>${fmt(c.diff)}</strong></div>
+          </div>`;
+      }).join("");
+      document.getElementById("kafil-iqfal-content").innerHTML =
+        `<div class="grid-2">${html}</div>` +
+        `<div class="formula-box" style="display:flex; justify-content:space-between; font-size:1.05rem;"><strong>المجموع</strong><strong>${fmt(grandSum)}</strong></div>`;
+    }
+
+    function renderKafilMonthly() {
+      const months = [...new Set([monthKey(), ...state.iqfals.map((r) => (r.date || "").slice(0, 7)).filter(Boolean)])].sort().reverse();
+      const sel = document.getElementById("kafil-month-select");
+      if (!sel.options.length) sel.innerHTML = months.map((m) => `<option value="${m}">${m}</option>`).join("");
+      const m = sel.value || months[0];
+      document.getElementById("kafil-monthly-content").innerHTML = state.shops.map((shop) => {
+        const rows = state.iqfals.filter((r) => r.shopId === shop.id && (r.date || "").startsWith(m)).sort((a, b) => a.date.localeCompare(b.date));
+        let sumShop = 0, sumTaw = 0, sumMas = 0, sumDiff = 0;
+        const trs = rows.map((r) => {
+          const c = computeIqfal(shop, r);
+          sumShop += c.shopTotal; sumTaw += c.tawseelTotal; sumMas += c.masroofat; sumDiff += c.diff;
+          return `<tr><td>${r.date}</td><td>${fmt(c.netCash)}</td><td>${fmt(c.netShabaka)}</td><td>${fmt(c.netDain)}</td><td>${fmt(c.shopTotal)}</td>${shop.tawseelEnabled ? `<td>${fmt(c.tawseelTotal)}</td>` : ""}<td>-${fmt(c.masroofat)}</td><td><strong>${fmt(c.diff)}</strong></td></tr>`;
+        }).join("");
+        return `<div class="card shop-card" style="--shop-accent:${shop.color || "#0f766e"};"><h3>${shop.name}</h3><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>كاش</th><th>شبكة</th><th>دين</th><th>الإجمالي</th>${shop.tawseelEnabled ? "<th>التوصيل</th>" : ""}<th>المصروفات</th><th>الصافي</th></tr></thead><tbody>${trs || `<tr><td colspan="8" class="muted">لا توجد بيانات</td></tr>`}</tbody><tfoot><tr><th colspan="4">المجموع</th><th>${fmt(sumShop)}</th>${shop.tawseelEnabled ? `<th>${fmt(sumTaw)}</th>` : ""}<th>-${fmt(sumMas)}</th><th>${fmt(sumDiff)}</th></tr></tfoot></table></div></div>`;
+      }).join("");
+    }
+
+    // =====================================================
+    // CASHIER DASHBOARD
+    // =====================================================
     function switchCashierTab(tab) {
       document.querySelectorAll("[data-ctab]").forEach((b) => b.classList.toggle("active", b.dataset.ctab === tab));
       ["iqfal", "sharikat", "zubayin"].forEach((t) => document.getElementById(`cashier-tab-${t}`).classList.add("hidden"));
@@ -1185,11 +1502,20 @@
       const today = todayKey();
       const closed = state.closedMonths.includes(monthKey(today));
 
-      document.getElementById("cashier-shop-title").textContent = `${shop.name} — الإقفال اليومي`;
+      document.getElementById("cashier-shop-title").textContent = `${shop.name} — التقفيل اليومي`;
       document.getElementById("cashier-meta").textContent = `${sessionCashier.name} | ${today}`;
 
       const existing = state.iqfals.find((r) => r.shopId === shop.id && r.date === today);
-      document.getElementById("cashier-lock-badge").textContent = isReadOnlyRole ? "قراءة فقط" : (existing ? "تم الحفظ" : "جديد");
+      document.getElementById("cashier-lock-badge").textContent = existing ? "تم الحفظ" : "جديد";
+
+      const myDuty = state.duty.filter((d) => d.shopId === shop.id && d.name === sessionCashier.name);
+      const dutyBox = document.getElementById("cashier-duty-box");
+      if (state.permissions.cashierDuty && myDuty.length) {
+        dutyBox.classList.remove("hidden");
+        dutyBox.innerHTML = renderDutyItemsHTML(myDuty);
+      } else {
+        dutyBox.classList.add("hidden");
+      }
 
       document.getElementById("wrap-tawseel").classList.toggle("hidden", !shop.tawseelEnabled);
       document.getElementById("live-tawseel-wrap").classList.toggle("hidden", !shop.tawseelEnabled);
@@ -1209,14 +1535,7 @@
       (existing?.masroofat?.length ? existing.masroofat : [{ reason: "", amount: 0 }])
         .forEach((m) => addMasroofRow(m.reason, m.amount));
 
-      document.querySelectorAll("#iqfal-form input, #iqfal-form textarea, #iqfal-form button").forEach((el) => {
-        el.disabled = isReadOnlyRole || (el.id === "btn-save-iqfal" && closed);
-      });
-      document.getElementById("c-sh-write-box").classList.toggle("hidden", isReadOnlyRole);
-      document.getElementById("btn-c-sh-save").classList.toggle("hidden", isReadOnlyRole);
-      document.getElementById("c-zu-write-box").classList.toggle("hidden", isReadOnlyRole);
-      document.getElementById("btn-c-zu-save").classList.toggle("hidden", isReadOnlyRole);
-
+      document.getElementById("btn-save-iqfal").disabled = closed;
       recalcCashier();
     }
 
@@ -1262,7 +1581,6 @@
 
     async function submitIqfal(e) {
       e.preventDefault();
-      if (isReadOnlyRole) return;
       const shop = shopById(sessionCashier.shopId);
       const today = todayKey();
       if (state.closedMonths.includes(monthKey(today))) return toast("الشهر مغلق");
@@ -1272,74 +1590,22 @@
       const idx = state.iqfals.findIndex((r) => r.id === docId || (r.shopId === shop.id && r.date === today));
       if (idx >= 0) state.iqfals[idx] = { id: docId, ...record };
       else state.iqfals.push({ id: docId, ...record });
-      toast("تم حفظ الإقفال اليومي");
+      toast("تم الحفظ");
       renderCashierDashboard();
-    }
-
-    function renderCompany5ColTable(rows) {
-      let sumDebt = 0, sumStock = 0, hasStock = false;
-      const body = rows.map((d) => {
-        const debt = Number(d.amount || 0);
-        const stockRaw = d.stockValue;
-        const hasVal = stockRaw !== undefined && stockRaw !== null && stockRaw !== "";
-        const stock = hasVal ? Number(stockRaw) : null;
-        sumDebt += debt;
-        if (hasVal) { sumStock += stock; hasStock = true; }
-        const diff = hasVal ? (stock - debt) : null;
-        const diffHtml = diff === null
-          ? `<span class="muted">غير محدد</span>`
-          : `<span class="${diff >= 0 ? "diff-pos" : "diff-neg"}">${diff < 0 ? "-" : ""}${fmt(Math.abs(diff))}</span>`;
-        return `
-          <tr>
-            <td><strong>${companyName(d.companyId)}</strong></td>
-            <td>${fmt(debt)}</td>
-            <td>${hasVal ? fmt(stock) : `<span class="muted">غير محدد</span>`}</td>
-            <td>${diffHtml}</td>
-            <td>${d.lastPaymentDate || d.date || "-"}</td>
-          </tr>`;
-      }).join("");
-
-      const totalDiff = hasStock ? (sumStock - sumDebt) : null;
-      return `
-        <div class="table-wrap">
-          <table class="sticky-table">
-            <thead>
-              <tr>
-                <th>الاسم</th>
-                <th>الدين</th>
-                <th>قيمة البضاعة الموجودة</th>
-                <th>الفرق</th>
-                <th>تاريخ الدفعة الأخيرة</th>
-              </tr>
-            </thead>
-            <tbody>${body || `<tr><td colspan="5" class="muted">لا توجد بيانات</td></tr>`}</tbody>
-            <tfoot>
-              <tr>
-                <th>الإجمالي</th>
-                <th>${fmt(sumDebt)}</th>
-                <th>${hasStock ? fmt(sumStock) : "غير محدد"}</th>
-                <th>${totalDiff === null ? "غير محدد" : `<span class="${totalDiff >= 0 ? "diff-pos" : "diff-neg"}">${totalDiff < 0 ? "-" : ""}${fmt(Math.abs(totalDiff))}</span>`}</th>
-                <th>-</th>
-              </tr>
-            </tfoot>
-          </table>
-        </div>`;
     }
 
     function renderCashierCompanyDebts() {
       document.getElementById("c-sh-company").innerHTML = state.companies.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
       const rows = state.companyDebts.filter((d) => d.shopId === sessionCashier.shopId);
-      document.getElementById("c-sh-table").innerHTML = renderCompany5ColTable(rows);
+      document.getElementById("c-sh-table").innerHTML = renderCompany3ColTable(rows);
     }
 
     async function saveCashierCompanyDebt() {
-      if (isReadOnlyRole) return;
       const companyId = document.getElementById("c-sh-company").value;
       const delta = Number(document.getElementById("c-sh-amount").value || 0);
-      const stockRaw = document.getElementById("c-sh-stock").value;
       const note = document.getElementById("c-sh-note").value.trim();
       const today = todayKey();
-      if (!companyId) return;
+      if (!companyId || delta === 0) return;
 
       let existing = state.companyDebts.find((d) => d.shopId === sessionCashier.shopId && d.companyId === companyId);
       const entry = { date: today, delta, note };
@@ -1347,31 +1613,18 @@
       if (existing) {
         const nextAmount = Number(existing.amount || 0) + delta;
         const history = [...(existing.history || []), entry];
-        const patch = {
-          amount: nextAmount,
-          history,
-          lastPaymentDate: delta < 0 ? today : (existing.lastPaymentDate || today),
-          ...(stockRaw !== "" ? { stockValue: Number(stockRaw) } : {})
-        };
+        const patch = { amount: nextAmount, history, lastPaymentDate: delta < 0 ? today : (existing.lastPaymentDate || today) };
         await db.collection(COL.COMPANY_DEBTS).doc(existing.id).set(patch, { merge: true });
         Object.assign(existing, patch);
       } else {
-        const payload = {
-          shopId: sessionCashier.shopId,
-          companyId,
-          date: today,
-          lastPaymentDate: today,
-          amount: delta,
-          ...(stockRaw !== "" ? { stockValue: Number(stockRaw) } : {}),
-          history: [entry]
-        };
+        const payload = { shopId: sessionCashier.shopId, companyId, date: today, lastPaymentDate: today, amount: delta, history: [entry] };
         const ref = await db.collection(COL.COMPANY_DEBTS).add(payload);
         state.companyDebts.push({ id: ref.id, ...payload });
       }
       document.getElementById("c-sh-amount").value = "";
       document.getElementById("c-sh-note").value = "";
       renderCashierCompanyDebts();
-      toast("تم تحديث دين الشركة");
+      toast("تم الحفظ");
     }
 
     function renderCashierCustomerDebts() {
@@ -1383,20 +1636,18 @@
           <div class="list-row">
             <div>
               <strong>${d.name}</strong> ${d.phone ? `<span class="muted" dir="ltr">(${d.phone})</span>` : ""}
-              <div class="muted">الرصيد: <strong>${fmt(d.amount)}</strong></div>
+              <div class="muted"><strong>${fmt(d.amount)}</strong></div>
             </div>
-            ${!isReadOnlyRole ? `
-              <div style="display:flex; gap:6px;">
-                <button class="btn-primary btn-sm" onclick="adjustCustomerDebt('${d.id}', 'add')">إضافة</button>
-                <button class="btn-secondary btn-sm" onclick="adjustCustomerDebt('${d.id}', 'pay')">تسجيل دفعة</button>
-              </div>` : ""}
+            <div style="display:flex; gap:6px;">
+              <button class="btn-primary btn-sm" onclick="adjustCustomerDebt('${d.id}', 'add')">إضافة</button>
+              <button class="btn-secondary btn-sm" onclick="adjustCustomerDebt('${d.id}', 'pay')">تسجيل دفعة</button>
+            </div>
           </div>`).join("")
-        : `<p class="muted">لا توجد ديون زبائن.</p>`;
+        : `<p class="muted">لا توجد بيانات.</p>`;
     }
 
     async function adjustCustomerDebt(id, mode) {
-      if (isReadOnlyRole) return;
-      const raw = prompt(mode === "add" ? "أدخل مبلغ الإضافة:" : "أدخل مبلغ الدفعة:");
+      const raw = prompt(mode === "add" ? "مبلغ الإضافة:" : "مبلغ الدفعة:");
       const val = Number(normalizeDigits(raw || 0));
       if (!val || val <= 0) return;
       const rec = state.customerDebts.find((x) => x.id === id);
@@ -1408,11 +1659,10 @@
       rec.amount = nextAmount;
       rec.history = history;
       renderCashierCustomerDebts();
-      toast("تم تحديث حساب الزبون");
+      toast("تم التحديث");
     }
 
     async function saveCashierCustomerDebt() {
-      if (isReadOnlyRole) return;
       const name = document.getElementById("c-zu-name").value.trim();
       const amount = Number(document.getElementById("c-zu-amount").value || 0);
       const phone = document.getElementById("c-zu-phone").value.trim();
@@ -1424,21 +1674,12 @@
       document.getElementById("c-zu-amount").value = "";
       document.getElementById("c-zu-phone").value = "";
       renderCashierCustomerDebts();
-      toast("تم حفظ دين الزبون");
+      toast("تم الحفظ");
     }
 
-    async function deleteCompanyDebt(id) {
-      await db.collection(COL.COMPANY_DEBTS).doc(id).delete();
-      state.companyDebts = state.companyDebts.filter((x) => x.id !== id);
-      renderAdminSharikat();
-    }
-
-    async function deleteCustomerDebt(id) {
-      await db.collection(COL.CUSTOMER_DEBTS).doc(id).delete();
-      state.customerDebts = state.customerDebts.filter((x) => x.id !== id);
-      renderAdminZubayin();
-    }
-
+    // =====================================================
+    // ADMIN AUTH & PANEL
+    // =====================================================
     async function loginAdmin(e) {
       e.preventDefault();
       try {
@@ -1497,9 +1738,9 @@
       const coTotal = state.companyDebts.reduce((a, b) => a + Number(b.amount || 0), 0);
       const zuTotal = state.customerDebts.reduce((a, b) => a + Number(b.amount || 0), 0);
       document.getElementById("analytics-kpis").innerHTML = `
-        <div class="card"><h4>صافي اليوم</h4><div class="kpi-val">${fmt(todayTotal)}</div></div>
+        <div class="card"><h4>التقفيل اليومي</h4><div class="kpi-val">${fmt(todayTotal)}</div></div>
         <div class="card"><h4>صافي الشهر</h4><div class="kpi-val">${fmt(monthTotal)}</div></div>
-        <div class="card"><h4>ديون الشركات / الزبائن</h4><div class="kpi-val">${fmt(coTotal + zuTotal)}</div></div>`;
+        <div class="card"><h4>إجمالي الديون</h4><div class="kpi-val">${fmt(coTotal + zuTotal)}</div></div>`;
       if (charts.shops) charts.shops.destroy();
       charts.shops = new Chart(document.getElementById("chart-shops"), {
         type: "bar",
@@ -1527,7 +1768,7 @@
           sumShop += c.shopTotal; sumTaw += c.tawseelTotal; sumMas += c.masroofat; sumDiff += c.diff;
           return `<tr><td>${r.date}</td><td>${fmt(c.netCash)}</td><td>${fmt(c.netShabaka)}</td><td>${fmt(c.netDain)}</td><td>${fmt(c.shopTotal)}</td>${shop.tawseelEnabled ? `<td>${fmt(c.tawseelTotal)}</td>` : ""}<td>-${fmt(c.masroofat)}</td><td><strong>${fmt(c.diff)}</strong></td></tr>`;
         }).join("");
-        return `<div class="card shop-card" style="--shop-accent:${shop.color || "#0f766e"};"><h3>${shop.name}</h3><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>كاش</th><th>شبكة</th><th>دين</th><th>إجمالي المحل</th>${shop.tawseelEnabled ? "<th>توصيل</th>" : ""}<th>مصروفات</th><th>الفرق</th></tr></thead><tbody>${trs || `<tr><td colspan="8" class="muted">لا توجد بيانات</td></tr>`}</tbody><tfoot><tr><th colspan="4">المجموع</th><th>${fmt(sumShop)}</th>${shop.tawseelEnabled ? `<th>${fmt(sumTaw)}</th>` : ""}<th>-${fmt(sumMas)}</th><th>${fmt(sumDiff)}</th></tr></tfoot></table></div></div>`;
+        return `<div class="card shop-card" style="--shop-accent:${shop.color || "#0f766e"};"><h3>${shop.name}</h3><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>كاش</th><th>شبكة</th><th>دين</th><th>الإجمالي</th>${shop.tawseelEnabled ? "<th>التوصيل</th>" : ""}<th>المصروفات</th><th>الصافي</th></tr></thead><tbody>${trs || `<tr><td colspan="8" class="muted">لا توجد بيانات</td></tr>`}</tbody><tfoot><tr><th colspan="4">المجموع</th><th>${fmt(sumShop)}</th>${shop.tawseelEnabled ? `<th>${fmt(sumTaw)}</th>` : ""}<th>-${fmt(sumMas)}</th><th>${fmt(sumDiff)}</th></tr></tfoot></table></div></div>`;
       }).join("");
     }
 
@@ -1536,7 +1777,7 @@
       document.getElementById("a-sh-shop").innerHTML = state.shops.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
       document.getElementById("a-sh-company").innerHTML = state.companies.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
       if (!document.getElementById("a-sh-date").value) document.getElementById("a-sh-date").value = todayKey();
-      document.getElementById("admin-company-debts-list").innerHTML = renderCompany5ColTable(state.companyDebts);
+      document.getElementById("admin-company-debts-list").innerHTML = renderCompany3ColTable(state.companyDebts);
     }
 
     async function addCompany() {
@@ -1555,7 +1796,6 @@
     }
 
     async function saveAdminCompanyDebt() {
-      const stockRaw = document.getElementById("a-sh-stock").value;
       const date = document.getElementById("a-sh-date").value || todayKey();
       const payload = {
         shopId: document.getElementById("a-sh-shop").value,
@@ -1563,7 +1803,6 @@
         date,
         lastPaymentDate: date,
         amount: Number(document.getElementById("a-sh-amount").value || 0),
-        ...(stockRaw !== "" ? { stockValue: Number(stockRaw) } : {}),
         note: document.getElementById("a-sh-note").value.trim()
       };
       if (!payload.companyId || payload.amount === 0) return toast("أدخل البيانات صحيحة");
@@ -1571,14 +1810,17 @@
       state.companyDebts.push({ id: ref.id, ...payload });
       document.getElementById("a-sh-amount").value = "";
       renderAdminSharikat();
-      toast("تم حفظ دين الشركة");
+      toast("تم الحفظ");
     }
 
     function renderAdminZubayin() {
       document.getElementById("a-zu-shop").innerHTML = state.shops.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
-      document.getElementById("admin-customer-debts-list").innerHTML = state.customerDebts.length
-        ? state.customerDebts.map((d) => `<div class="list-row"><div><strong>${d.name}</strong> — ${shopName(d.shopId)}</div><div style="display:flex; align-items:center; gap:8px;"><strong>${fmt(d.amount)}</strong><button class="btn-danger btn-sm" onclick="deleteCustomerDebt('${d.id}')">حذف</button></div></div>`).join("")
-        : `<p class="muted">لا توجد ديون زبائن.</p>`;
+      const sum = state.customerDebts.reduce((a, b) => a + Number(b.amount || 0), 0);
+      document.getElementById("admin-customer-debts-list").innerHTML =
+        (state.customerDebts.length
+          ? state.customerDebts.map((d) => `<div class="list-row"><div><strong>${d.name}</strong> — ${shopName(d.shopId)}</div><div style="display:flex; align-items:center; gap:8px;"><strong>${fmt(d.amount)}</strong><button class="btn-danger btn-sm" onclick="deleteCustomerDebt('${d.id}')">حذف</button></div></div>`).join("")
+          : `<p class="muted">لا توجد بيانات.</p>`) +
+        `<div class="formula-box" style="display:flex; justify-content:space-between;"><strong>المجموع</strong><strong>${fmt(sum)}</strong></div>`;
     }
 
     async function saveAdminCustomerDebt() {
@@ -1596,7 +1838,13 @@
       document.getElementById("a-zu-amount").value = "";
       document.getElementById("a-zu-phone").value = "";
       renderAdminZubayin();
-      toast("تم إضافة دين الزبون");
+      toast("تم الحفظ");
+    }
+
+    async function deleteCustomerDebt(id) {
+      await db.collection(COL.CUSTOMER_DEBTS).doc(id).delete();
+      state.customerDebts = state.customerDebts.filter((x) => x.id !== id);
+      renderAdminZubayin();
     }
 
     function renderAdminShops() {
@@ -1604,13 +1852,13 @@
         <div class="card shop-card" style="--shop-accent:${s.color || "#0f766e"}; margin:0;">
           <div class="field"><label>اسم البقالة</label><input data-sh-name="${s.id}" value="${s.name}" /></div>
           <div class="field"><label>اللون</label><input type="color" data-sh-color="${s.id}" value="${s.color || "#16a34a"}" /></div>
-          <label class="check-row"><input type="checkbox" data-sh-tawseel="${s.id}" ${s.tawseelEnabled ? "checked" : ""} /> تفعيل التوصيل</label>
-          <label class="check-row"><input type="checkbox" data-sh-24h="${s.id}" ${s.is24h ? "checked" : ""} /> مفتوح 24 ساعة</label>
+          <label class="check-row"><input type="checkbox" data-sh-tawseel="${s.id}" ${s.tawseelEnabled ? "checked" : ""} /> التوصيل</label>
+          <label class="check-row"><input type="checkbox" data-sh-24h="${s.id}" ${s.is24h ? "checked" : ""} /> 24 ساعة</label>
           <div class="grid-2">
             <div class="field"><label>الفتح</label><input type="time" data-sh-open="${s.id}" value="${s.openTime || "07:00"}" /></div>
             <div class="field"><label>الإغلاق</label><input type="time" data-sh-close="${s.id}" value="${s.closeTime || "23:59"}" /></div>
           </div>
-          <button class="btn-danger btn-sm" style="width:100%;" onclick="removeShop('${s.id}')">حذف البقالة</button>
+          <button class="btn-danger btn-sm" style="width:100%;" onclick="removeShop('${s.id}')">حذف</button>
         </div>`).join("");
     }
 
@@ -1628,16 +1876,16 @@
       await saveSettingsDoc();
       document.getElementById("new-shop-name").value = "";
       renderAdminShops();
-      toast("تمت إضافة البقالة");
+      toast("تمت الإضافة");
     }
 
     async function removeShop(id) {
       if (state.shops.length <= 1) return toast("يجب بقاء بقالة واحدة على الأقل");
-      if (!confirm("هل أنت متأكد من حذف هذه البقالة؟")) return;
+      if (!confirm("تأكيد الحذف؟")) return;
       state.shops = state.shops.filter((s) => s.id !== id);
       await saveSettingsDoc();
       renderAdminShops();
-      toast("تم حذف البقالة");
+      toast("تم الحذف");
     }
 
     async function saveShopsSettings() {
@@ -1650,12 +1898,13 @@
         s.closeTime = document.querySelector(`[data-sh-close="${s.id}"]`).value;
       });
       await saveSettingsDoc();
-      toast("تم حفظ إعدادات البقالات");
+      toast("تم الحفظ");
     }
 
     function renderAdminCashiers() {
       document.getElementById("cashier-shop-select").innerHTML = state.shops.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
       document.getElementById("admin-cashiers-list").innerHTML = state.cashiers.map((c) => `<div class="list-row"><span><strong>${c.name}</strong> — ${shopName(c.shopId)}</span><button class="btn-danger btn-sm" onclick="deleteCashier('${c.id}')">حذف</button></div>`).join("");
+      document.getElementById("kafil-name-new").value = state.kafilName || "الكفيل";
     }
 
     async function addCashier() {
@@ -1668,16 +1917,20 @@
       state.cashiers.push({ id: ref.id, name, shopId, pinHash });
       document.getElementById("cashier-pin-new").value = "";
       renderAdminCashiers();
-      toast("تم حفظ الكاشير");
+      toast("تم الحفظ");
     }
 
     async function saveKafilPin() {
+      const name = document.getElementById("kafil-name-new").value.trim() || "الكفيل";
       const pin = normalizeDigits(document.getElementById("kafil-pin-new").value).trim();
-      if (!/^\d{5}$/.test(pin)) return toast("رمز الكفيل يجب أن يكون 5 أرقام");
-      state.kafilPinHash = await sha256Hex(pin);
+      state.kafilName = name;
+      if (pin) {
+        if (!/^\d{5}$/.test(pin)) return toast("رمز الكفيل 5 أرقام");
+        state.kafilPinHash = await sha256Hex(pin);
+      }
       await saveSettingsDoc();
       document.getElementById("kafil-pin-new").value = "";
-      toast("تم حفظ رمز الكفيل");
+      toast("تم الحفظ");
     }
 
     async function deleteCashier(id) {
@@ -1688,7 +1941,17 @@
 
     function renderAdminDuty() {
       document.getElementById("duty-shop").innerHTML = state.shops.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
-      document.getElementById("admin-duty-list").innerHTML = state.duty.map((d) => `<div class="list-row"><span><strong>${d.name}</strong> — ${shopName(d.shopId)} (${d.job}) | ${d.start} - ${d.end}</span><button class="btn-danger btn-sm" onclick="deleteDuty('${d.id}')">حذف</button></div>`).join("");
+      document.getElementById("admin-duty-list").innerHTML = state.duty.map((d) => {
+        const st = getWorkerDutyStatus(d);
+        return `
+          <div class="list-row">
+            <span><strong>${d.name}</strong> — ${shopName(d.shopId)} (${d.job}) | ${d.start} - ${d.end}</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="status-badge ${st.active ? "status-open" : "status-closed"}">${st.label}</span>
+              <button class="btn-danger btn-sm" onclick="deleteDuty('${d.id}')">حذف</button>
+            </div>
+          </div>`;
+      }).join("");
     }
 
     async function addDuty() {
@@ -1711,7 +1974,7 @@
       const months = [...new Set([monthKey(), ...state.iqfals.map((r) => (r.date || "").slice(0, 7)).filter(Boolean)])].sort().reverse();
       document.getElementById("admin-months-list").innerHTML = months.map((m) => {
         const closed = state.closedMonths.includes(m);
-        return `<div class="list-row"><span>الشهر: <strong>${m}</strong> (${closed ? "مغلق" : "مفتوح"})</span><button class="${closed ? "btn-primary" : "btn-danger"} btn-sm" onclick="toggleMonth('${m}')">${closed ? "إعادة فتح" : "إغلاق"}</button></div>`;
+        return `<div class="list-row"><span><strong>${m}</strong> (${closed ? "مغلق" : "مفتوح"})</span><button class="${closed ? "btn-primary" : "btn-danger"} btn-sm" onclick="toggleMonth('${m}')">${closed ? "فتح" : "إغلاق"}</button></div>`;
       }).join("");
     }
 
@@ -1724,8 +1987,8 @@
 
     function renderAdminPermissions() {
       const labels = [
-        ["visitorTotals", "إظهار ملخص اليوم للزائر"],
-        ["visitorDuty", "إظهار جدول الدوام للزائر"],
+        ["visitorTotals", "إظهار التقفيل اليومي للزائر"],
+        ["visitorDuty", "إظهار الدوام للزائر"],
         ["cashierMasroofat", "إظهار المصروفات للكاشير"],
         ["cashierNotes", "إظهار الملاحظات للكاشير"],
         ["cashierDuty", "إظهار الدوام للكاشير"]
@@ -1736,7 +1999,7 @@
     async function savePermissions() {
       document.querySelectorAll("[data-perm]").forEach((el) => { state.permissions[el.dataset.perm] = el.checked; });
       await saveSettingsDoc();
-      toast("تم حفظ الصلاحيات");
+      toast("تم الحفظ");
     }
 
     function applyBannerTemplate() {
@@ -1801,7 +2064,7 @@
       };
       applyDesign();
       await saveSettingsDoc();
-      toast("تم تطبيق التصميم");
+      toast("تم الحفظ");
     }
 
     function downloadFile(filename, content, mime) {
@@ -1833,9 +2096,9 @@
         if (data.design) state.design = data.design;
         await saveSettingsDoc();
         applyDesign();
-        toast("تم استيراد الإعدادات");
+        toast("تم الاستيراد");
       } catch {
-        toast("ملف JSON غير صالح");
+        toast("ملف غير صالح");
       }
     }
 
@@ -1844,11 +2107,27 @@
       if (!auth.currentUser || !email) return;
       try {
         await auth.currentUser.updateEmail(email);
-        toast("تم تحديث البريد الإلكتروني");
+        toast("تم التحديث");
       } catch {
         toast("أعد تسجيل الدخول لتحديث البريد");
       }
     }
+
+    // Live auto-refresh every 30s for duty progress bars & clock, and every 1s for PIN lock countdown
+    setInterval(() => {
+      if (currentView === "home" && state.permissions.visitorDuty) {
+        document.getElementById("visitor-duty-list").innerHTML = renderDutyItemsHTML(state.duty);
+      } else if (currentView === "kafil" && !document.getElementById("kafil-tab-duty").classList.contains("hidden")) {
+        document.getElementById("kafil-duty-content").innerHTML = renderDutyItemsHTML(state.duty);
+      } else if (currentView === "cashier" && sessionCashier && state.permissions.cashierDuty) {
+        const myDuty = state.duty.filter((d) => d.shopId === sessionCashier.shopId && d.name === sessionCashier.name);
+        if (myDuty.length) document.getElementById("cashier-duty-box").innerHTML = renderDutyItemsHTML(myDuty);
+      }
+    }, 30000);
+
+    setInterval(() => {
+      if (currentView === "cashier-login") refreshLockUI();
+    }, 1000);
 
     initPinPad();
     (async function boot() {
