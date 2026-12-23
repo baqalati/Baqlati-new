@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>بقلاتي — نظام إدارة البقالات والإقفال اليومي</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --theme-primary: #0f766e;
+      --gold: #eab308;
+      --header-bg: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #15803d 100%);
+      --card-bg: #ffffff;
+      --page-bg: #eef5f1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-soft: rgba(15, 23, 42, 0.12);
+      --font-family: "Cairo", "Tajawal", sans-serif;
+      --font-scale: 15px;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ROLE 1: OWNER (Dark Green & Gold Art Deco) */
+    body.role-owner {
+      --page-bg: radial-gradient(circle at top, #0f3d2e 0%, #062118 75%);
+      --card-bg: rgba(7, 38, 28, 0.88);
+      --text-main: #fef08a;
+      --text-muted: #d4af37;
+      --border-soft: rgba(234, 179, 8, 0.45);
+      --header-bg: linear-gradient(135deg, #041d15 0%, #0b3b2c 100%);
+      --theme-primary: #d4af37;
+    }
+
+    /* ROLE 2: ADMIN (Cream & Emerald with Gold Frame) */
+    body.role-admin, body.admin-route {
+      --page-bg: #faf6ee;
+      --card-bg: #ffffff;
+      --text-main: #064e3b;
+      --text-muted: #4b5563;
+      --border-soft: rgba(212, 175, 55, 0.55);
+      --header-bg: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+      --theme-primary: #059669;
+    }
+
+    /* ROLE 3: CASHIER (Blue Aquarium Glass) */
+    body.role-cashier {
+      --page-bg: radial-gradient(circle at top, #0284c7 0%, #0c4a6e 55%, #082f49 100%);
+      --card-bg: rgba(15, 23, 42, 0.52);
+      --text-main: #ffffff;
+      --text-muted: #bae6fd;
+      --border-soft: rgba(125, 211, 252, 0.35);
+      --header-bg: linear-gradient(135deg, #0369a1 0%, #0f766e 100%);
+      --theme-primary: #0ea5e9;
+    }
+
+    body.dark-mode:not(.role-owner):not(.role-cashier) {
+      --card-bg: #111827;
+      --page-bg: #07110e;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-soft: rgba(255, 255, 255, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-family); }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--page-bg); color: var(--text-main);
+      font-size: var(--font-scale); min-height: 100vh; line-height: 1.55;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hidden { display: none !important; }
+
+    #top-banner { padding: 10px 14px; text-align: center; font-weight: 800; font-size: 0.92rem; color: #fff; }
+    .banner-stars::after { content: " ✦ ✧"; }
+    .banner-moon::after { content: " 🌙 🏮"; }
+
+    .app-header {
+      background: var(--header-bg); color: #fff; padding: 14px;
+      border-bottom: 2px solid rgba(234, 179, 8, 0.35);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .header-inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand h1 { font-size: 1.28rem; font-weight: 800; line-height: 1.2; }
+    .brand p { font-size: 0.78rem; opacity: 0.92; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .icon-btn {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: rgba(255,255,255,0.16); color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer;
+    }
+
+    .container { width: 100%; max-width: 1120px; margin: 14px auto; padding: 0 12px 24px; }
+
+    .card {
+      background: var(--card-bg); border: 1px solid var(--border-soft);
+      border-radius: 18px; padding: 14px; box-shadow: var(--shadow); margin-bottom: 12px;
+      backdrop-filter: blur(8px);
+    }
+    body.role-owner .card, body.role-admin .card { outline: 1px solid rgba(212, 175, 55, 0.25); outline-offset: -4px; }
+
+    .role-banner {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 14px; border-radius: 18px; border: 1px solid var(--border-soft);
+      background: rgba(255,255,255,0.08); margin-bottom: 12px;
+    }
+    .role-badge { padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+    .badge-view { background: rgba(234,179,8,0.2); color: #fde047; border: 1px solid rgba(234,179,8,0.5); }
+    .badge-full { background: #059669; color: #fff; }
+    .badge-cashier { background: rgba(14,165,233,0.28); color: #e0f2fe; border: 1px solid rgba(125,211,252,0.5); }
+
+    .top-3-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .top-tab {
+      padding: 10px 6px; border-radius: 12px; font-weight: 800; font-size: 0.86rem;
+      background: rgba(255,255,255,0.1); color: var(--text-main); border: 1px solid var(--border-soft); cursor: pointer;
+    }
+    .top-tab.active { background: var(--theme-primary); color: #fff; border-color: transparent; }
+    body.role-owner .top-tab.active { background: #d4af37; color: #052017; }
+
+    .shop-switch { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .shop-btn {
+      padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 0.86rem;
+      background: rgba(255,255,255,0.1); color: var(--text-main); border: 1px solid var(--border-soft); cursor: pointer;
+    }
+    .shop-btn.active { background: var(--theme-primary); color: #fff; }
+    body.role-owner .shop-btn.active { background: #d4af37; color: #052017; }
+
+    .total-box {
+      background: rgba(16, 185, 129, 0.14); border: 1px solid var(--border-soft);
+      border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+      font-weight: 800; font-size: 1.08rem; margin-bottom: 10px;
+    }
+    .total-grand {
+      background: rgba(234, 179, 8, 0.16); border: 2px dashed rgba(234, 179, 8, 0.65);
+      border-radius: 14px; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center;
+      font-weight: 800; font-size: 1.15rem; margin-bottom: 12px;
+    }
+
+    .item-card {
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border-soft);
+      border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    }
+    body.role-admin .item-card { background: #fafaf9; }
+    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .item-amt { font-size: 1.18rem; font-weight: 800; }
+    .btn-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .btn-row-1 { margin-top: 10px; }
+
+    .iqfal-line {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 4px; border-bottom: 1px dashed var(--border-soft); font-weight: 700;
+    }
+    .iqfal-line:last-child { border-bottom: none; }
+    .diff-pos { background: rgba(16,185,129,0.18); color: #10b981; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; font-weight: 800; font-size: 1.15rem; margin-top: 8px; }
+    .diff-neg { background: rgba(239,68,68,0.18); color: #ef4444; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; font-weight: 800; font-size: 1.15rem; margin-top: 8px; }
+
+    .grid-2, .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 700px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    }
+
+    button { cursor: pointer; border: none; border-radius: 11px; padding: 9px 12px; font-weight: 700; font-size: 0.88rem; }
+    .btn-primary { background: var(--theme-primary); color: #fff; }
+    body.role-owner .btn-primary { background: #d4af37; color: #052017; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border-soft); color: var(--text-main); }
+    .btn-sm { padding: 6px 9px; font-size: 0.8rem; }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 0.86rem; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border-soft);
+      background: rgba(255,255,255,0.92); color: #0f172a; font-size: 0.95rem;
+    }
+    .input-group { position: relative; display: flex; align-items: center; }
+    .eye-toggle { position: absolute; inset-inline-end: 8px; background: transparent; color: #475569; }
+    .pin-pad { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; max-width: 260px; margin: 12px auto; }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .tab-btn { white-space: nowrap; }
+    .tab-btn.active { background: var(--theme-primary); color: #fff; }
+    .list-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border-soft); flex-wrap: wrap; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 14px;
+    }
+    .modal-box {
+      background: var(--card-bg); color: var(--text-main); border: 1px solid var(--border-soft);
+      border-radius: 18px; padding: 16px; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 8px; }
+    th, td { border-bottom: 1px solid var(--border-soft); padding: 8px 6px; text-align: right; }
+
+    .toast {
+      position: fixed; bottom: 52px; inset-inline-start: 14px; inset-inline-end: 14px;
+      max-width: 420px; margin: 0 auto; text-align: center;
+      background: #064e3b; color: #fff; padding: 10px 14px; border-radius: 12px; font-weight: 700; z-index: 1100;
+    }
+    .app-footer { text-align: center; padding: 16px 10px 26px; font-weight: 800; font-size: 1rem; opacity: 0.92; }
+    .muted { opacity: 0.78; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div id="top-banner" class="hidden"></div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" onclick="if(!isAdminRoute()) navigate('home')" style="cursor:pointer;">
+        <h1 id="header-title">بقلاتي</h1>
+        <p id="header-subtitle">حالة البقالات والملخص اليومي</p>
+      </div>
+      <div id="public-nav" class="header-actions">
+        <button id="btn-home-icon" class="icon-btn hidden" title="الرئيسية" onclick="navigate('home')">🏠</button>
+        <button id="btn-heart-icon" class="icon-btn" title="دخول" onclick="handleHeartTripleClick()">♥️</button>
+        <button id="btn-role-logout" class="btn-danger btn-sm hidden" onclick="logoutRole()">خروج</button>
+      </div>
+      <div id="admin-nav" class="header-actions hidden">
+        <button id="btn-admin-logout" class="btn-danger btn-sm hidden" onclick="logoutAdmin()">خروج المدير</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VISITOR HOME -->
+    <section id="view-home">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 style="font-weight:800;">حالة البقالات</h2>
+          <span id="visitor-date" class="muted"></span>
+        </div>
+        <div id="visitor-shops-grid" class="grid-2"></div>
+      </div>
+      <div id="visitor-totals-card" class="card">
+        <h3 style="font-weight:800; margin-bottom:8px;">المجموع الكلي</h3>
+        <div id="visitor-totals-summary" class="grid-3"></div>
+      </div>
+      <div id="visitor-duty-card" class="card">
+        <h3 style="font-weight:800; margin-bottom:8px;">الدوام</h3>
+        <div id="visitor-duty-list"></div>
+      </div>
+    </section>
+
+    <!-- PIN LOGIN (Unchanged) -->
+    <section id="view-pin-login" class="card hidden" style="max-width:400px; margin:20px auto;">
+      <h2 style="text-align:center; font-weight:800;">تسجيل الدخول</h2>
+      <p class="muted" id="pin-lock-msg" style="text-align:center; margin:6px 0 10px;"></p>
+      <div class="input-group">
+        <input id="pin-input" type="password" inputmode="numeric" maxlength="5" placeholder="••••" style="text-align:center; letter-spacing:8px; font-size:1.3rem;" />
+        <button type="button" class="eye-toggle" onclick="toggleEye('pin-input')">👁</button>
+      </div>
+      <div class="pin-pad" id="pin-pad"></div>
+      <button id="btn-pin-submit" class="btn-primary" style="width:100%" onclick="loginByPin()">دخول</button>
+    </section>
+
+    <!-- UNIFIED ROLE WORKSPACE (OWNER / ADMIN / CASHIER) -->
+    <section id="view-workspace" class="hidden">
+      <div class="role-banner">
+        <div>
+          <h2 id="ws-title" style="font-size:1.25rem; font-weight:800;"></h2>
+          <p id="ws-sub" class="muted"></p>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <span id="ws-badge" class="role-badge"></span>
+          <button id="btn-ws-cashiers" class="btn-outline btn-sm hidden" onclick="openAdminExtra('cashiers')">إدارة الكاشير</button>
+          <button id="btn-ws-audit" class="btn-outline btn-sm hidden" onclick="openAdminExtra('audit')">سجل التعديلات</button>
+          <button id="btn-ws-admin-full" class="btn-primary btn-sm hidden" onclick="openAdminExtra('settings')">إعدادات المدير</button>
+        </div>
+      </div>
+
+      <div class="top-3-tabs">
+        <button class="top-tab" data-wtab="zubayin" onclick="switchWorkspaceTab('zubayin')">ديون الزبائن</button>
+        <button class="top-tab" data-wtab="sharikat" onclick="switchWorkspaceTab('sharikat')">ديون الشركات</button>
+        <button class="top-tab" data-wtab="iqfal" onclick="switchWorkspaceTab('iqfal')">التقفيل اليومي</button>
+      </div>
+
+      <div id="ws-dashboard-summary" class="card"></div>
+      <div id="ws-section-content"></div>
+    </section>
+
+    <!-- ADMIN LOGIN -->
+    <section id="view-admin-login" class="card hidden" style="max-width:400px; margin:28px auto;">
+      <h2 style="text-align:center; font-weight:800; margin-bottom:10px;">دخول المدير</h2>
+      <form onsubmit="loginAdmin(event)">
+        <div class="field"><label>البريد الإلكتروني</label><input type="email" id="admin-email" dir="ltr" required /></div>
+        <div class="field">
+          <label>كلمة المرور</label>
+          <div class="input-group">
+            <input type="password" id="admin-password" required />
+            <button type="button" class="eye-toggle" onclick="toggleEye('admin-password')">👁</button>
+          </div>
+        </div>
+        <button class="btn-primary" style="width:100%" type="submit">دخول</button>
+      </form>
+    </section>
+
+    <!-- ADMIN FULL SETTINGS PANEL -->
+    <section id="view-admin-extra" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="font-weight:800;">صفحة المدير — الإعدادات والسجلات</h2>
+        <button class="btn-outline btn-sm" onclick="navigate('workspace')">العودة للوحة المدير</button>
+      </div>
+      <div class="tabs">
+        <button class="btn-outline tab-btn active" data-atab="audit" onclick="switchAdminExtraTab('audit')">سجل التعديلات</button>
+        <button class="btn-outline tab-btn" data-atab="cashiers" onclick="switchAdminExtraTab('cashiers')">إدارة الكاشير والكفيل</button>
+        <button class="btn-outline tab-btn" data-atab="shops" onclick="switchAdminExtraTab('shops')">البقالات</button>
+        <button class="btn-outline tab-btn" data-atab="duty" onclick="switchAdminExtraTab('duty')">الدوام</button>
+        <button class="btn-outline tab-btn" data-atab="months" onclick="switchAdminExtraTab('months')">الأشهر</button>
+        <button class="btn-outline tab-btn" data-atab="banners" onclick="switchAdminExtraTab('banners')">البنرات</button>
+        <button class="btn-outline tab-btn" data-atab="backup" onclick="switchAdminExtraTab('backup')">النسخ الاحتياطي</button>
+      </div>
+      <div id="aextra-audit" class="card"></div>
+      <div id="aextra-cashiers" class="card hidden"></div>
+      <div id="aextra-shops" class="card hidden"></div>
+      <div id="aextra-duty" class="card hidden"></div>
+      <div id="aextra-months" class="card hidden"></div>
+      <div id="aextra-banners" class="card hidden"></div>
+      <div id="aextra-backup" class="card hidden"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">بقلاتي</footer>
+
+  <!-- HISTORY MODAL (Edit/Delete only for Admin & Cashier; View-Only for Owner) -->
+  <div id="history-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('history-modal')">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="history-title" style="font-weight:800;">السجل</h3>
+        <button class="btn-outline btn-sm" onclick="closeModal('history-modal')">إغلاق</button>
+      </div>
+      <div id="history-body"></div>
+    </div>
+  </div>
+
+  <!-- ACTION MODAL (Add Entity / Add Debt / Pay) -->
+  <div id="action-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('action-modal')">
+    <div class="modal-box">
+      <h3 id="action-title" style="font-weight:800; margin-bottom:10px;"></h3>
+      <div id="action-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyA8eKD5pgfepBo54mYvIJEegTbYLrubJTQ",
+      authDomain: "my-stores-3dfaa.firebaseapp.com",
+      projectId: "my-stores-3dfaa",
+      storageBucket: "my-stores-3dfaa.firebasestorage.app",
+      messagingSenderId: "286611022906",
+      appId: "1:286611022906:web:4fabef9c4b8bcfb6840103"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const CURRENCY = "ر.س";
+    const COL = {
+      SETTINGS: "baqlati_settings",
+      IQFALS: "baqlati_iqfals",
+      CASHIERS: "baqlati_cashiers",
+      COMPANIES: "baqlati_companies",
+      COMPANY_DEBTS: "baqlati_company_debts",
+      CUSTOMER_DEBTS: "baqlati_customer_debts",
+      BANNERS: "baqlati_banners",
+      DUTY: "baqlati_duty",
+      AUDIT: "baqlati_audit_logs"
+    };
+
+    const DEFAULT_SETTINGS = {
+      shops: [
+        { id: "s1", name: "تلال العالية", color: "#16a34a", tawseelEnabled: true, is24h: false, openTime: "07:00", closeTime: "23:59" },
+        { id: "s2", name: "سلة العالية", color: "#2563eb", tawseelEnabled: false, is24h: false, openTime: "08:00", closeTime: "23:00" }
+      ],
+      closedMonths: [],
+      kafilPinHash: "",
+      kafilName: "صاحب المحلات",
+      permissions: { visitorTotals: true, visitorDuty: true, cashierMasroofat: true, cashierNotes: true, cashierDuty: true },
+      design: { primary: "#0f766e", header: "linear-gradient(135deg,#064e3b 0%,#0f766e 55%,#15803d 100%)", font: '"Cairo","Tajawal",sans-serif', fontSize: "15px", darkMode: false }
+    };
+
+    let state = {
+      ...structuredClone(DEFAULT_SETTINGS),
+      companies: [], companyDebts: [], customerDebts: [], cashiers: [], banners: [], duty: [], iqfals: [], auditLogs: []
+    };
+
+    let currentRole = "visitor"; // visitor | owner | cashier | admin
+    let sessionCashier = null;
+    let activeWorkspaceTab = "zubayin";
+    let activeShopId = "s1";
+    let customerSearch = "";
+    let iqfalDate = todayKey();
+    let heartClicks = 0, heartTimer = null;
+
+    const LOCK_KEY = "baqlati_pin_lock_v1";
+    function todayKey() { return new Date().toISOString().slice(0, 10); }
+    function monthKey(d = todayKey()) { return d.slice(0, 7); }
+    function fmt(n) { return `${Number(n || 0).toLocaleString("en-US")} ${CURRENCY}`; }
+    function isAdminRoute() { return window.location.pathname.replace(/\/+$/, "").endsWith("/admin") || new URLSearchParams(location.search).get("admin") === "1" || location.hash === "#admin"; }
+    function shopById(id) { return state.shops.find((s) => s.id === id) || state.shops[0]; }
+    function shopName(id) { return shopById(id)?.name || "بقالة"; }
+    function companyName(id) { return state.companies.find((c) => c.id === id)?.name || "شركة"; }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+    function toggleEye(id) { const el = document.getElementById(id); el.type = el.type === "password" ? "text" : "password"; }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.remove("hidden");
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function normalizeDigits(str) {
+      const map = { "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
+      return String(str || "").replace(/[٠-٩]/g, (c) => map[c]);
+    }
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function applyRoleBodyClass() {
+      document.body.classList.remove("role-owner", "role-admin", "role-cashier", "admin-route");
+      if (currentRole === "owner") document.body.classList.add("role-owner");
+      else if (currentRole === "admin") document.body.classList.add("role-admin", "admin-route");
+      else if (currentRole === "cashier") document.body.classList.add("role-cashier");
+    }
+
+    function navigate(view) {
+      applyRoleBodyClass();
+      const isAdmin = currentRole === "admin";
+      document.getElementById("public-nav").classList.toggle("hidden", isAdmin);
+      document.getElementById("admin-nav").classList.toggle("hidden", !isAdmin);
+      document.getElementById("btn-home-icon").classList.toggle("hidden", view === "home" || currentRole !== "visitor");
+      document.getElementById("btn-heart-icon").classList.toggle("hidden", currentRole !== "visitor");
+      document.getElementById("btn-role-logout").classList.toggle("hidden", !(currentRole === "owner" || currentRole === "cashier"));
+
+      ["view-home", "view-pin-login", "view-workspace", "view-admin-login", "view-admin-extra"].forEach((id) => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(`view-${view}`).classList.remove("hidden");
+
+      if (view === "home") renderHome();
+      if (view === "pin-login") refreshLockUI();
+      if (view === "workspace") renderWorkspace();
+    }
+
+    function handleHeartTripleClick() {
+      heartClicks += 1; clearTimeout(heartTimer);
+      heartTimer = setTimeout(() => { heartClicks = 0; }, 900);
+      if (heartClicks >= 3) { heartClicks = 0; navigate("pin-login"); }
+    }
+
+    function getLockState() { try { return JSON.parse(localStorage.getItem(LOCK_KEY) || '{"fails":0,"until":0}'); } catch { return { fails: 0, until: 0 }; } }
+    function setLockState(v) { localStorage.setItem(LOCK_KEY, JSON.stringify(v)); }
+    function refreshLockUI() {
+      const st = getLockState(), now = Date.now();
+      const msg = document.getElementById("pin-lock-msg"), btn = document.getElementById("btn-pin-submit");
+      if (st.until > now) { msg.textContent = "مغلق مؤقتاً"; btn.disabled = true; }
+      else { msg.textContent = "أدخل رمز الدخول"; btn.disabled = false; }
+    }
+
+    function initPinPad() {
+      const keys = ["1","2","3","4","5","6","7","8","9","مسح","0","⌫"];
+      document.getElementById("pin-pad").innerHTML = keys.map((k) => `<button type="button" class="btn-secondary" onclick="pressPin('${k}')">${k}</button>`).join("");
+    }
+    function pressPin(k) {
+      const el = document.getElementById("pin-input");
+      if (k === "مسح") el.value = "";
+      else if (k === "⌫") el.value = el.value.slice(0, -1);
+      else if (el.value.length < 5) el.value += k;
+    }
+
+    async function loginByPin() {
+      const st = getLockState(); if (st.until > Date.now()) return refreshLockUI();
+      const pin = normalizeDigits(document.getElementById("pin-input").value).trim();
+      if (!/^\d{4,5}$/.test(pin)) return toast("أدخل رمز الدخول");
+      const hash = await sha256Hex(pin);
+
+      if (pin.length === 5 && state.kafilPinHash && hash === state.kafilPinHash) {
+        setLockState({ fails: 0, until: 0 });
+        currentRole = "owner"; sessionCashier = null; activeShopId = state.shops[0]?.id || "s1";
+        document.getElementById("pin-input").value = "";
+        return navigate("workspace");
+      }
+      if (pin.length === 4) {
+        const snap = await db.collection(COL.CASHIERS).where("pinHash", "==", hash).limit(1).get();
+        if (!snap.empty) {
+          setLockState({ fails: 0, until: 0 });
+          sessionCashier = { id: snap.docs[0].id, ...snap.docs[0].data() };
+          currentRole = "cashier"; activeShopId = sessionCashier.shopId;
+          document.getElementById("pin-input").value = "";
+          return navigate("workspace");
+        }
+      }
+      const fails = (st.fails || 0) + 1;
+      setLockState(fails >= 4 ? { fails: 0, until: Date.now() + 300000 } : { fails, until: 0 });
+      refreshLockUI(); toast("رمز الدخول غير صحيح");
+    }
+
+    function logoutRole() { currentRole = "visitor"; sessionCashier = null; navigate("home"); }
+
+    async function loginAdmin(e) {
+      e.preventDefault();
+      try {
+        await auth.signInWithEmailAndPassword(document.getElementById("admin-email").value.trim(), document.getElementById("admin-password").value);
+        await loadFirestoreState();
+        currentRole = "admin"; activeShopId = state.shops[0]?.id || "s1";
+        document.getElementById("btn-admin-logout").classList.remove("hidden");
+        navigate("workspace");
+      } catch { toast("بيانات الدخول غير صحيحة"); }
+    }
+    async function logoutAdmin() { await auth.signOut(); currentRole = "visitor"; document.getElementById("btn-admin-logout").classList.add("hidden"); navigate("admin-login"); }
+
+    // SYSTEM-LEVEL PERMISSION GUARDS
+    function canEditShop(shopId) {
+      if (currentRole === "admin") return true;
+      if (currentRole === "cashier") return sessionCashier && shopId === sessionCashier.shopId;
+      return false; // Owner & Visitor strictly blocked
+    }
+    function isDayLockedForCashier(shopId, dateStr) {
+      if (currentRole !== "cashier") return false;
+      return state.iqfals.some((r) => r.shopId === shopId && r.date === dateStr && r.locked);
+    }
+
+    async function writeAuditLog(action, shopId, details) {
+      const actor = currentRole === "admin" ? (auth.currentUser?.email || "المدير") : (sessionCashier?.name || "الكاشير");
+      const entry = { actor, role: currentRole, shopId, action, details, createdAt: new Date().toISOString() };
+      state.auditLogs.unshift(entry);
+      try { await db.collection(COL.AUDIT).add(entry); } catch {}
+    }
+
+    // DATA LOAD
+    async function loadFirestoreState() {
+      try {
+        const sDoc = await db.collection(COL.SETTINGS).doc("main").get();
+        if (sDoc.exists) {
+          const d = sDoc.data();
+          state.shops = Array.isArray(d.shops) && d.shops.length ? d.shops : DEFAULT_SETTINGS.shops;
+          state.closedMonths = d.closedMonths || [];
+          state.kafilPinHash = d.kafilPinHash || "";
+          state.kafilName = d.kafilName || "صاحب المحلات";
+          state.permissions = { ...DEFAULT_SETTINGS.permissions, ...(d.permissions || {}) };
+        }
+        const [coS, cdS, cuS, baS, duS, iqS] = await Promise.all([
+          db.collection(COL.COMPANIES).get(), db.collection(COL.COMPANY_DEBTS).get(),
+          db.collection(COL.CUSTOMER_DEBTS).get(), db.collection(COL.BANNERS).get(),
+          db.collection(COL.DUTY).get(), db.collection(COL.IQFALS).get()
+        ]);
+        state.companies = coS.docs.map((x) => ({ id: x.id, ...x.data() }));
+        state.companyDebts = cdS.docs.map((x) => ({ id: x.id, history: [], ...x.data() }));
+        state.customerDebts = cuS.docs.map((x) => ({ id: x.id, history: [], ...x.data() }));
+        state.banners = baS.docs.map((x) => ({ id: x.id, ...x.data() }));
+        state.duty = duS.docs.map((x) => ({ id: x.id, ...x.data() }));
+        state.iqfals = iqS.docs.map((x) => ({ id: x.id, ...x.data() }));
+        if (auth.currentUser) {
+          const [caS, auS] = await Promise.all([
+            db.collection(COL.CASHIERS).get(),
+            db.collection(COL.AUDIT).orderBy("createdAt", "desc").limit(100).get().catch(() => ({ docs: [] }))
+          ]);
+          state.cashiers = caS.docs.map((x) => ({ id: x.id, ...x.data() }));
+          state.auditLogs = auS.docs.map((x) => ({ id: x.id, ...x.data() }));
+        }
+      } catch { toast("تحقق من الاتصال بـ Firebase"); }
+    }
+
+    // VISITOR HOME
+    function renderHome() {
+      const today = todayKey();
+      document.getElementById("visitor-date").textContent = today;
+      let gIq = 0, gZu = 0, gCo = 0;
+      document.getElementById("visitor-shops-grid").innerHTML = state.shops.map((s) => {
+        const rec = state.iqfals.find((r) => r.shopId === s.id && r.date === today);
+        const calc = computeIqfal(s, rec);
+        const zu = state.customerDebts.filter((d) => d.shopId === s.id).reduce((a, b) => a + Number(b.amount || 0), 0);
+        const co = state.companyDebts.filter((d) => d.shopId === s.id).reduce((a, b) => a + Number(b.amount || 0), 0);
+        gIq += calc.diff; gZu += zu; gCo += co;
+        return `<div class="item-card"><strong>${s.name}</strong><div class="iqfal-line"><span>التقفيل اليومي</span><strong>${fmt(calc.diff)}</strong></div><div class="iqfal-line"><span>ديون الزبائن</span><strong>${fmt(zu)}</strong></div><div class="iqfal-line"><span>ديون الشركات</span><strong>${fmt(co)}</strong></div></div>`;
+      }).join("");
+      document.getElementById("visitor-totals-summary").innerHTML = `<div class="total-box"><span>التقفيل</span><strong>${fmt(gIq)}</strong></div><div class="total-box"><span>الزبائن</span><strong>${fmt(gZu)}</strong></div><div class="total-box"><span>الشركات</span><strong>${fmt(gCo)}</strong></div>`;
+      document.getElementById("visitor-duty-list").innerHTML = state.duty.map((d) => `<div class="list-row"><span><strong>${d.name}</strong> — ${shopName(d.shopId)}</span><span class="muted">${d.start} - ${d.end}</span></div>`).join("") || `<p class="muted">لا يوجد دوام</p>`;
+    }
+
+    // WORKSPACE (OWNER / ADMIN / CASHIER)
+    function renderWorkspace() {
+      const titleEl = document.getElementById("ws-title"), subEl = document.getElementById("ws-sub"), badgeEl = document.getElementById("ws-badge");
+      const isOwner = currentRole === "owner", isAdmin = currentRole === "admin", isCashier = currentRole === "cashier";
+
+      if (isOwner) {
+        titleEl.textContent = "صفحة صاحب المحلات";
+        subEl.textContent = "عرض جميع المحلات والحسابات";
+        badgeEl.textContent = "للعرض فقط"; badgeEl.className = "role-badge badge-view";
+      } else if (isAdmin) {
+        titleEl.textContent = "صفحة المدير";
+        subEl.textContent = "إدارة كاملة لجميع البقالات";
+        badgeEl.textContent = "صلاحية كاملة"; badgeEl.className = "role-badge badge-full";
+      } else {
+        const shop = shopById(sessionCashier.shopId);
+        activeShopId = shop.id;
+        titleEl.textContent = shop.name;
+        subEl.textContent = `الكاشير: ${sessionCashier.name}`;
+        badgeEl.textContent = "صفحة الكاشير"; badgeEl.className = "role-badge badge-cashier";
+      }
+
+      document.getElementById("btn-ws-cashiers").classList.toggle("hidden", !isAdmin);
+      document.getElementById("btn-ws-audit").classList.toggle("hidden", !isAdmin);
+      document.getElementById("btn-ws-admin-full").classList.toggle("hidden", !isAdmin);
+
+      switchWorkspaceTab(activeWorkspaceTab);
+    }
+
+    function switchWorkspaceTab(tab) {
+      activeWorkspaceTab = tab;
+      document.querySelectorAll(".top-tab").forEach((b) => b.classList.toggle("active", b.dataset.wtab === tab));
+      renderWorkspaceSummary();
+      if (tab === "zubayin") renderWorkspaceZubayin();
+      if (tab === "sharikat") renderWorkspaceSharikat();
+      if (tab === "iqfal") renderWorkspaceIqfal();
+    }
+
+    function renderWorkspaceSummary() {
+      const box = document.getElementById("ws-dashboard-summary");
+      const today = todayKey();
+
+      if (currentRole === "cashier") {
+        const sid = sessionCashier.shopId;
+        const zu = state.customerDebts.filter((d) => d.shopId === sid).reduce((a, b) => a + Number(b.amount || 0), 0);
+        const co = state.companyDebts.filter((d) => d.shopId === sid).reduce((a, b) => a + Number(b.amount || 0), 0);
+        const closed = state.iqfals.some((r) => r.shopId === sid && r.date === today && r.locked);
+        box.innerHTML = `<div class="grid-3"><div class="total-box"><span>ديون الزبائن</span><strong>${fmt(zu)}</strong></div><div class="total-box"><span>ديون الشركات</span><strong>${fmt(co)}</strong></div><div class="total-box"><span>تقفيل اليوم</span><strong>${closed ? "تم التقفيل" : "لم يتم بعد"}</strong></div></div>`;
+        return;
+      }
+
+      const cards = state.shops.map((s) => {
+        const zu = state.customerDebts.filter((d) => d.shopId === s.id).reduce((a, b) => a + Number(b.amount || 0), 0);
+        const co = state.companyDebts.filter((d) => d.shopId === s.id).reduce((a, b) => a + Number(b.amount || 0), 0);
+        return `<div class="item-card"><strong>${s.name}</strong><div class="iqfal-line"><span>ديون الشركات:</span><strong>${fmt(co)}</strong></div><div class="iqfal-line"><span>ديون الزبائن:</span><strong>${fmt(zu)}</strong></div></div>`;
+      }).join("");
+      const grand = state.customerDebts.reduce((a, b) => a + Number(b.amount || 0), 0) + state.companyDebts.reduce((a, b) => a + Number(b.amount || 0), 0);
+      box.innerHTML = `<div class="grid-2">${cards}</div><div class="total-grand"><span>المجموع الكلي</span><strong>${fmt(grand)}</strong></div>`;
+    }
+
+    function shopSwitchHTML() {
+      if (currentRole === "cashier") return "";
+      return `<div class="shop-switch">${state.shops.map((s) => `<button class="shop-btn ${s.id === activeShopId ? "active" : ""}" onclick="activeShopId='${s.id}'; switchWorkspaceTab(activeWorkspaceTab);">${s.name}</button>`).join("")}</div>`;
+    }
+
+    // ZUBAYIN
+    function renderWorkspaceZubayin() {
+      const canWrite = currentRole === "admin" || currentRole === "cashier";
+      const sid = currentRole === "cashier" ? sessionCashier.shopId : activeShopId;
+      const allZu = state.customerDebts;
+      const grandZu = allZu.reduce((a, b) => a + Number(b.amount || 0), 0);
+      const shopRows = allZu.filter((d) => d.shopId === sid && (!customerSearch || (d.name || "").includes(customerSearch)));
+      const shopTotal = allZu.filter((d) => d.shopId === sid).reduce((a, b) => a + Number(b.amount || 0), 0);
+
+      let totalsHtml = currentRole === "cashier"
+        ? `<div class="total-box"><span>إجمالي الديون (${shopName(sid)})</span><strong>${fmt(shopTotal)}</strong></div>`
+        : `<div class="total-grand"><span>المجموع الكلي</span><strong>${fmt(grandZu)}</strong></div>` + state.shops.map((s) => {
+            const t = allZu.filter((d) => d.shopId === s.id).reduce((a, b) => a + Number(b.amount || 0), 0);
+            return `<div class="total-box"><span>${s.name}</span><strong>${fmt(t)}</strong></div>`;
+          }).join("");
+
+      const listHtml = shopRows.map((d) => {
+        const locked = isDayLockedForCashier(d.shopId, d.date || todayKey());
+        const buttons = canWrite
+          ? `<div class="btn-row-4">
+              <button class="btn-primary btn-sm" ${locked ? "disabled" : ""} onclick="openDebtAdjustModal('customer','${d.id}','add')">إضافة دين +</button>
+              <button class="btn-secondary btn-sm" ${locked ? "disabled" : ""} onclick="openDebtAdjustModal('customer','${d.id}','pay')">سداد -</button>
+              <button class="btn-outline btn-sm" onclick="openHistoryModal('customer','${d.id}')">السجل</button>
+              <button class="btn-danger btn-sm" ${locked ? "disabled" : ""} onclick="confirmDeleteRecord('customer','${d.id}')">حذف</button>
+            </div>`
+          : `<div class="btn-row-1"><button class="btn-outline btn-sm" style="width:100%" onclick="openHistoryModal('customer','${d.id}')">السجل</button></div>`;
+        return `<div class="item-card"><div class="item-top"><strong>${d.name}</strong><span class="item-amt">${fmt(d.amount)}</span></div>${buttons}</div>`;
+      }).join("") || `<p class="muted">لا توجد سجلات</p>`;
+
+      document.getElementById("ws-section-content").innerHTML = `
+        <div class="card">
+          <h3 style="font-weight:800; margin-bottom:8px;">ديون الزبائن</h3>
+          <input placeholder="ابحث عن زبون..." value="${customerSearch}" oninput="customerSearch=this.value.trim(); renderWorkspaceZubayin();" style="margin-bottom:10px;" />
+          ${totalsHtml}
+          ${shopSwitchHTML()}
+          ${canWrite ? `<button class="btn-primary" style="width:100%; margin-bottom:10px;" onclick="openAddEntityModal('customer','${sid}')">+ إضافة زبون جديد</button>` : ""}
+          ${listHtml}
+          <div class="total-box" style="margin-top:10px;"><span>إجمالي ${shopName(sid)}</span><strong>${fmt(shopTotal)}</strong></div>
+        </div>`;
+    }
+
+    // SHARIKAT
+    function renderWorkspaceSharikat() {
+      const canWrite = currentRole === "admin" || currentRole === "cashier";
+      const sid = currentRole === "cashier" ? sessionCashier.shopId : activeShopId;
+      const allCo = state.companyDebts;
+      const grandCo = allCo.reduce((a, b) => a + Number(b.amount || 0), 0);
+      const shopRows = allCo.filter((d) => d.shopId === sid);
+      const shopTotal = shopRows.reduce((a, b) => a + Number(b.amount || 0), 0);
+
+      let totalsHtml = currentRole === "cashier"
+        ? `<div class="total-box"><span>إجمالي الديون (${shopName(sid)})</span><strong>${fmt(shopTotal)}</strong></div>`
+        : `<div class="total-grand"><span>المجموع الكلي</span><strong>${fmt(grandCo)}</strong></div>` + state.shops.map((s) => {
+            const t = allCo.filter((d) => d.shopId === s.id).reduce((a, b) => a + Number(b.amount || 0), 0);
+            return `<div class="total-box"><span>${s.name}</span><strong>${fmt(t)}</strong></div>`;
+          }).join("");
+
+      const listHtml = shopRows.map((d) => {
+        const locked = isDayLockedForCashier(d.shopId, d.date || todayKey());
+        const buttons = canWrite
+          ? `<div class="btn-row-4">
+              <button class="btn-primary btn-sm" ${locked ? "disabled" : ""} onclick="openDebtAdjustModal('company','${d.id}','add')">إضافة دين +</button>
+              <button class="btn-secondary btn-sm" ${locked ? "disabled" : ""} onclick="openDebtAdjustModal('company','${d.id}','pay')">سداد -</button>
+              <button class="btn-outline btn-sm" onclick="openHistoryModal('company','${d.id}')">السجل</button>
+              <button class="btn-danger btn-sm" ${locked ? "disabled" : ""} onclick="confirmDeleteRecord('company','${d.id}')">حذف</button>
+            </div>`
+          : `<div class="btn-row-1"><button class="btn-outline btn-sm" style="width:100%" onclick="openHistoryModal('company','${d.id}')">السجل</button></div>`;
+        return `<div class="item-card"><div class="item-top"><strong>${companyName(d.companyId)}</strong><span class="item-amt">${fmt(d.amount)}</span></div>${buttons}</div>`;
+      }).join("") || `<p class="muted">لا توجد سجلات</p>`;
+
+      document.getElementById("ws-section-content").innerHTML = `
+        <div class="card">
+          <h3 style="font-weight:800; margin-bottom:8px;">ديون الشركات</h3>
+          ${totalsHtml}
+          ${shopSwitchHTML()}
+          ${canWrite ? `<button class="btn-primary" style="width:100%; margin-bottom:10px;" onclick="openAddEntityModal('company','${sid}')">+ إضافة شركة جديدة</button>` : ""}
+          ${listHtml}
+          <div class="total-box" style="margin-top:10px;"><span>إجمالي ${shopName(sid)}</span><strong>${fmt(shopTotal)}</strong></div>
+        </div>`;
+    }
+
+    // IQFAL
+    function computeIqfal(shop, rec) {
+      const cash = Number(rec?.cash || 0), shabaka = Number(rec?.shabaka || 0), dain = Number(rec?.dain || 0);
+      const tawseel = shop?.tawseelEnabled ? Number(rec?.tawseel || 0) : 0;
+      const masroofat = Number(rec?.masroofat || 0);
+      const salesTotal = cash + shabaka + dain + tawseel;
+      return { salesTotal, cash, shabaka, dain, tawseel, masroofat, diff: salesTotal - masroofat };
+    }
+
+    function renderWorkspaceIqfal() {
+      const sid = currentRole === "cashier" ? sessionCashier.shopId : activeShopId;
+      const shop = shopById(sid);
+      const rec = state.iqfals.find((r) => r.shopId === sid && r.date === iqfalDate) || {};
+      const c = computeIqfal(shop, rec);
+      const isLocked = Boolean(rec.locked);
+
+      if (currentRole === "owner") {
+        document.getElementById("ws-section-content").innerHTML = `
+          <div class="card">
+            <h3 style="font-weight:800; margin-bottom:8px;">التقفيل اليومي</h3>
+            ${shopSwitchHTML()}
+            <div class="item-card">
+              <div class="item-top"><strong>${shop.name}</strong><span>${isLocked ? "تم التقفيل" : "لم يتم بعد"}</span></div>
+              <div class="iqfal-line"><span>مجموع المبيعات</span><strong>${fmt(c.salesTotal)}</strong></div>
+              <div class="iqfal-line"><span>كاش</span><strong>${fmt(c.cash)}</strong></div>
+              <div class="iqfal-line"><span>شبكة</span><strong>${fmt(c.shabaka)}</strong></div>
+              <div class="iqfal-line"><span>دين</span><strong>${fmt(c.dain)}</strong></div>
+              ${shop.tawseelEnabled ? `<div class="iqfal-line"><span>التوصيل</span><strong>${fmt(c.tawseel)}</strong></div>` : ""}
+              <div class="iqfal-line"><span>المصروفات</span><strong>${fmt(c.masroofat)}</strong></div>
+              <div class="${c.diff < 0 ? "diff-neg" : "diff-pos"}"><span>الفرق</span><strong>${fmt(c.diff)}</strong></div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const disabledAttr = (currentRole === "cashier" && isLocked) ? "disabled" : "";
+      document.getElementById("ws-section-content").innerHTML = `
+        <div class="card">
+          <h3 style="font-weight:800; margin-bottom:8px;">التقفيل اليومي — ${shop.name}</h3>
+          ${shopSwitchHTML()}
+          <div class="field"><label>التاريخ</label><input type="date" id="iq-date" value="${iqfalDate}" ${currentRole === "cashier" ? "readonly" : ""} onchange="iqfalDate=this.value; renderWorkspaceIqfal();" /></div>
+          <div class="field"><label>كاش</label><input type="number" step="0.01" id="iq-cash" value="${rec.cash || 0}" ${disabledAttr} oninput="recalcIqfalBox()" /></div>
+          <div class="field"><label>شبكة</label><input type="number" step="0.01" id="iq-shabaka" value="${rec.shabaka || 0}" ${disabledAttr} oninput="recalcIqfalBox()" /></div>
+          <div class="field"><label>دين</label><input type="number" step="0.01" id="iq-dain" value="${rec.dain || 0}" ${disabledAttr} oninput="recalcIqfalBox()" /></div>
+          ${shop.tawseelEnabled ? `<div class="field"><label>التوصيل</label><input type="number" step="0.01" id="iq-tawseel" value="${rec.tawseel || 0}" ${disabledAttr} oninput="recalcIqfalBox()" /></div>` : ""}
+          <div class="field"><label>المصروفات</label><input type="number" step="0.01" id="iq-masroofat" value="${rec.masroofat || 0}" ${disabledAttr} oninput="recalcIqfalBox()" /></div>
+          <div id="iq-summary-box"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button class="btn-primary" style="flex:1;" ${disabledAttr} onclick="saveIqfal('${sid}')">حفظ التقفيل</button>
+            ${currentRole === "admin" && isLocked ? `<button class="btn-danger" onclick="reopenIqfal('${sid}')">فتح التقفيل</button>` : ""}
+          </div>
+          ${currentRole === "cashier" ? `<p class="muted" style="text-align:center; margin-top:6px;">بعد الحفظ لا يمكن التعديل</p>` : ""}
+        </div>`;
+      recalcIqfalBox();
+    }
+
+    function recalcIqfalBox() {
+      const sid = currentRole === "cashier" ? sessionCashier.shopId : activeShopId;
+      const shop = shopById(sid);
+      const rec = {
+        cash: Number(document.getElementById("iq-cash")?.value || 0),
+        shabaka: Number(document.getElementById("iq-shabaka")?.value || 0),
+        dain: Number(document.getElementById("iq-dain")?.value || 0),
+        tawseel: Number(document.getElementById("iq-tawseel")?.value || 0),
+        masroofat: Number(document.getElementById("iq-masroofat")?.value || 0)
+      };
+      const c = computeIqfal(shop, rec);
+      document.getElementById("iq-summary-box").innerHTML = `
+        <div class="iqfal-line"><span>مجموع المبيعات</span><strong>${fmt(c.salesTotal)}</strong></div>
+        <div class="${c.diff < 0 ? "diff-neg" : "diff-pos"}"><span>الفرق</span><strong>${fmt(c.diff)}</strong></div>`;
+    }
+
+    async function saveIqfal(shopId) {
+      if (!canEditShop(shopId)) return toast("غير مسموح");
+      const date = document.getElementById("iq-date")?.value || iqfalDate;
+      if (currentRole === "cashier" && isDayLockedForCashier(shopId, date)) return toast("اليوم مقفل");
+      const payload = {
+        shopId, date, locked: true,
+        cash: Number(document.getElementById("iq-cash").value || 0),
+        shabaka: Number(document.getElementById("iq-shabaka").value || 0),
+        dain: Number(document.getElementById("iq-dain").value || 0),
+        tawseel: Number(document.getElementById("iq-tawseel")?.value || 0),
+        masroofat: Number(document.getElementById("iq-masroofat").value || 0)
+      };
+      const docId = `${shopId}_${date}`;
+      await db.collection(COL.IQFALS).doc(docId).set(payload, { merge: true });
+      const idx = state.iqfals.findIndex((r) => r.id === docId || (r.shopId === shopId && r.date === date));
+      if (idx >= 0) state.iqfals[idx] = { id: docId, ...payload }; else state.iqfals.push({ id: docId, ...payload });
+      await writeAuditLog("حفظ التقفيل", shopId, `تاريخ ${date}`);
+      toast("تم حفظ التقفيل");
+      renderWorkspace();
+    }
+
+    async function reopenIqfal(shopId) {
+      if (currentRole !== "admin") return;
+      const docId = `${shopId}_${iqfalDate}`;
+      await db.collection(COL.IQFALS).doc(docId).set({ locked: false }, { merge: true });
+      const rec = state.iqfals.find((r) => r.shopId === shopId && r.date === iqfalDate);
+      if (rec) rec.locked = false;
+      await writeAuditLog("فتح التقفيل", shopId, `تاريخ ${iqfalDate}`);
+      toast("تم فتح التقفيل");
+      renderWorkspace();
+    }
+
+    // MODALS FOR ADD / ADJUST / HISTORY / DELETE
+    function openAddEntityModal(type, shopId) {
+      if (!canEditShop(shopId)) return toast("غير مسموح");
+      document.getElementById("action-title").textContent = type === "customer" ? "+ إضافة زبون جديد" : "+ إضافة شركة جديدة";
+      const coOpts = state.companies.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+      document.getElementById("action-body").innerHTML = `
+        ${type === "customer"
+          ? `<div class="field"><label>اسم الزبون</label><input id="act-name" /></div>`
+          : `<div class="field"><label>الشركة</label><select id="act-co">${coOpts}</select></div>`}
+        <div class="field"><label>المبلغ</label><input type="number" step="0.01" id="act-amt" value="0" /></div>
+        <button class="btn-primary" style="width:100%" onclick="submitAddEntity('${type}','${shopId}')">حفظ</button>`;
+      document.getElementById("action-modal").classList.remove("hidden");
+    }
+
+    async function submitAddEntity(type, shopId) {
+      if (!canEditShop(shopId)) return;
+      const amt = Number(document.getElementById("act-amt").value || 0);
+      const today = todayKey();
+      if (type === "customer") {
+        const name = document.getElementById("act-name").value.trim(); if (!name) return toast("أدخل الاسم");
+        const payload = { shopId, name, amount: amt, date: today, history: [{ date: today, amount: amt, note: "إضافة" }] };
+        const ref = await db.collection(COL.CUSTOMER_DEBTS).add(payload);
+        state.customerDebts.push({ id: ref.id, ...payload });
+        await writeAuditLog("إضافة زبون", shopId, `${name} (${amt})`);
+      } else {
+        const companyId = document.getElementById("act-co").value; if (!companyId) return;
+        const payload = { shopId, companyId, amount: amt, date: today, history: [{ date: today, amount: amt, note: "إضافة" }] };
+        const ref = await db.collection(COL.COMPANY_DEBTS).add(payload);
+        state.companyDebts.push({ id: ref.id, ...payload });
+        await writeAuditLog("إضافة شركة", shopId, `${companyName(companyId)} (${amt})`);
+      }
+      closeModal("action-modal"); renderWorkspace(); toast("تم الحفظ");
+    }
+
+    function openDebtAdjustModal(type, id, mode) {
+      const rec = (type === "customer" ? state.customerDebts : state.companyDebts).find((x) => x.id === id);
+      if (!rec || !canEditShop(rec.shopId)) return toast("غير مسموح");
+      document.getElementById("action-title").textContent = mode === "add" ? "إضافة دين +" : "سداد -";
+      document.getElementById("action-body").innerHTML = `
+        <div class="field"><label>المبلغ</label><input type="number" step="0.01" min="0" id="adj-amt" /></div>
+        <button class="btn-primary" style="width:100%" onclick="submitDebtAdjust('${type}','${id}','${mode}')">تأكيد</button>`;
+      document.getElementById("action-modal").classList.remove("hidden");
+    }
+
+    async function submitDebtAdjust(type, id, mode) {
+      const col = type === "customer" ? COL.CUSTOMER_DEBTS : COL.COMPANY_DEBTS;
+      const arr = type === "customer" ? state.customerDebts : state.companyDebts;
+      const rec = arr.find((x) => x.id === id); if (!rec || !canEditShop(rec.shopId)) return;
+      const amt = Number(document.getElementById("adj-amt").value || 0); if (amt <= 0) return;
+      const delta = mode === "add" ? amt : -amt;
+      const today = todayKey();
+      const nextAmt = Number(rec.amount || 0) + delta;
+      const history = [...(rec.history || []), { date: today, amount: delta, note: mode === "add" ? "إضافة دين" : "سداد" }];
+      await db.collection(col).doc(id).set({ amount: nextAmt, history, date: today }, { merge: true });
+      rec.amount = nextAmt; rec.history = history; rec.date = today;
+      await writeAuditLog(mode === "add" ? "إضافة دين" : "سداد", rec.shopId, `${type === "customer" ? rec.name : companyName(rec.companyId)} (${delta})`);
+      closeModal("action-modal"); renderWorkspace(); toast("تم التحديث");
+    }
+
+    function openHistoryModal(type, id) {
+      const rec = (type === "customer" ? state.customerDebts : state.companyDebts).find((x) => x.id === id);
+      if (!rec) return;
+      const canEdit = canEditShop(rec.shopId) && !isDayLockedForCashier(rec.shopId, rec.date || todayKey());
+      document.getElementById("history-title").textContent = `السجل: ${type === "customer" ? rec.name : companyName(rec.companyId)}`;
+      const hist = Array.isArray(rec.history) ? rec.history : [];
+      const rows = hist.map((h, i) => `
+        <tr>
+          <td>${h.date || "-"}</td>
+          <td>${fmt(h.amount)}</td>
+          <td>${canEdit ? `<button class="btn-outline btn-sm" onclick="editHistoryRow('${type}','${id}',${i})">تعديل</button> <button class="btn-danger btn-sm" onclick="deleteHistoryRow('${type}','${id}',${i})">حذف</button>` : `<span class="muted">عرض فقط</span>`}</td>
+        </tr>`).join("");
+      document.getElementById("history-body").innerHTML = `<table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>إجراء</th></tr></thead><tbody>${rows || `<tr><td colspan="3" class="muted">لا يوجد سجل</td></tr>`}</tbody></table>`;
+      document.getElementById("history-modal").classList.remove("hidden");
+    }
+
+    async function editHistoryRow(type, id, index) {
+      const col = type === "customer" ? COL.CUSTOMER_DEBTS : COL.COMPANY_DEBTS;
+      const arr = type === "customer" ? state.customerDebts : state.companyDebts;
+      const rec = arr.find((x) => x.id === id); if (!rec || !canEditShop(rec.shopId)) return;
+      const val = prompt("أدخل المبلغ الجديد:", rec.history[index]?.amount ?? 0);
+      if (val === null) return;
+      rec.history[index].amount = Number(val || 0);
+      rec.amount = rec.history.reduce((a, b) => a + Number(b.amount || 0), 0);
+      await db.collection(col).doc(id).set({ amount: rec.amount, history: rec.history }, { merge: true });
+      await writeAuditLog("تعديل سجل", rec.shopId, `${rec.name || companyName(rec.companyId)}`);
+      openHistoryModal(type, id); renderWorkspace();
+    }
+
+    async function deleteHistoryRow(type, id, index) {
+      if (!confirm("هل أنت متأكد من حذف هذا السجل؟")) return;
+      const col = type === "customer" ? COL.CUSTOMER_DEBTS : COL.COMPANY_DEBTS;
+      const arr = type === "customer" ? state.customerDebts : state.companyDebts;
+      const rec = arr.find((x) => x.id === id); if (!rec || !canEditShop(rec.shopId)) return;
+      rec.history.splice(index, 1);
+      rec.amount = rec.history.reduce((a, b) => a + Number(b.amount || 0), 0);
+      await db.collection(col).doc(id).set({ amount: rec.amount, history: rec.history }, { merge: true });
+      await writeAuditLog("حذف سجل", rec.shopId, `${rec.name || companyName(rec.companyId)}`);
+      openHistoryModal(type, id); renderWorkspace();
+    }
+
+    async function confirmDeleteRecord(type, id) {
+      if (!confirm("هل أنت متأكد من الحذف؟")) return;
+      const col = type === "customer" ? COL.CUSTOMER_DEBTS : COL.COMPANY_DEBTS;
+      const arr = type === "customer" ? state.customerDebts : state.companyDebts;
+      const rec = arr.find((x) => x.id === id); if (!rec || !canEditShop(rec.shopId)) return;
+      await db.collection(col).doc(id).delete();
+      if (type === "customer") state.customerDebts = state.customerDebts.filter((x) => x.id !== id);
+      else state.companyDebts = state.companyDebts.filter((x) => x.id !== id);
+      await writeAuditLog("حذف حساب", rec.shopId, rec.name || companyName(rec.companyId));
+      renderWorkspace(); toast("تم الحذف");
+    }
+
+    // ADMIN EXTRA PAGES
+    function openAdminExtra(tab) {
+      if (currentRole !== "admin") return;
+      navigate("admin-extra");
+      switchAdminExtraTab(tab);
+    }
+    function switchAdminExtraTab(tab) {
+      document.querySelectorAll("[data-atab]").forEach((b) => b.classList.toggle("active", b.dataset.atab === tab));
+      ["audit","cashiers","shops","duty","months","banners","backup"].forEach((t) => document.getElementById(`aextra-${t}`).classList.add("hidden"));
+      document.getElementById(`aextra-${tab}`).classList.remove("hidden");
+      if (tab === "audit") {
+        document.getElementById("aextra-audit").innerHTML = `<h3 style="font-weight:800; margin-bottom:8px;">سجل التعديلات</h3>` + (state.auditLogs.map((l) => `<div class="list-row"><div><strong>${l.actor}</strong> — ${l.action} (${shopName(l.shopId)})<div class="muted">${l.details || ""}</div></div><span class="muted">${(l.createdAt || "").slice(0,16).replace("T"," ")}</span></div>`).join("") || `<p class="muted">لا توجد تعديلات</p>`);
+      }
+      if (tab === "cashiers") {
+        document.getElementById("aextra-cashiers").innerHTML = `<h3 style="font-weight:800;">إدارة الكاشير</h3><div class="grid-3" style="margin:8px 0;"><input id="nc-name" placeholder="الاسم" /><select id="nc-shop">${state.shops.map((s) => `<option value="${s.id}">${s.name}</option>`).join("")}</select><input id="nc-pin" maxlength="4" placeholder="PIN 4 أرقام" /></div><button class="btn-primary" onclick="addCashierAdmin()">إضافة كاشير</button><div id="nc-list" style="margin-top:10px;">${state.cashiers.map((c) => `<div class="list-row"><span>${c.name} — ${shopName(c.shopId)}</span><button class="btn-danger btn-sm" onclick="delCashierAdmin('${c.id}')">حذف</button></div>`).join("")}</div>`;
+      }
+      if (tab === "backup") {
+        document.getElementById("aextra-backup").innerHTML = `<h3 style="font-weight:800; margin-bottom:8px;">النسخ الاحتياطي</h3><button class="btn-primary" onclick="exportBackup()">تصدير JSON</button>`;
+      }
+    }
+
+    async function addCashierAdmin() {
+      const name = document.getElementById("nc-name").value.trim(), shopId = document.getElementById("nc-shop").value, pin = normalizeDigits(document.getElementById("nc-pin").value).trim();
+      if (!name || !/^\d{4}$/.test(pin)) return toast("أدخل الاسم و4 أرقام");
+      const pinHash = await sha256Hex(pin);
+      const ref = await db.collection(COL.CASHIERS).add({ name, shopId, pinHash });
+      state.cashiers.push({ id: ref.id, name, shopId, pinHash });
+      switchAdminExtraTab("cashiers"); toast("تمت الإضافة");
+    }
+    async function delCashierAdmin(id) {
+      if (!confirm("تأكيد الحذف؟")) return;
+      await db.collection(COL.CASHIERS).doc(id).delete();
+      state.cashiers = state.cashiers.filter((c) => c.id !== id);
+      switchAdminExtraTab("cashiers");
+    }
+    function exportBackup() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = `baqlati-backup-${todayKey()}.json`; a.click();
+    }
+
+    // BOOT
+    initPinPad();
+    (async function boot() {
+      await loadFirestoreState();
+      if (isAdminRoute()) {
+        auth.onAuthStateChanged(async (user) => {
+          if (user) {
+            await loadFirestoreState();
+            currentRole = "admin"; activeShopId = state.shops[0]?.id || "s1";
+            document.getElementById("btn-admin-logout").classList.remove("hidden");
+            navigate("workspace");
+          } else {
+            currentRole = "visitor";
+            document.getElementById("btn-admin-logout").classList.add("hidden");
+            navigate("admin-login");
+          }
+        });
+      } else {
+        currentRole = "visitor";
+        navigate("home");
+      }
+    })();
+  </script>
+</body>
+</html>
