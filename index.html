@@ -18,60 +18,61 @@
   <style>
     :root {
       --theme-primary: #0f766e;
-      --green-solid: #10a368;
+      --green-solid: #059669;
+      --gold-accent: #d4af37;
       --header-bg: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #15803d 100%);
       --card-bg: #ffffff;
-      --page-bg: #eef5f1;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --border-soft: rgba(15, 23, 42, 0.12);
+      --page-bg: #faf6ee;
+      --text-main: #064e3b;
+      --text-muted: #4b5563;
+      --border-soft: rgba(212, 175, 55, 0.45);
       --font-family: "Cairo", "Tajawal", sans-serif;
       --font-scale: 15px;
-      --shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+      --shadow: 0 10px 24px rgba(6, 78, 59, 0.08);
     }
 
     /* ROLE 1: OWNER (Dark Green & Gold Art Deco) */
     body.role-owner {
-      --page-bg: linear-gradient(180deg, #0b3628 0%, #051e16 100%);
-      --card-bg: #08291e;
+      --page-bg: linear-gradient(180deg, #0c3b2c 0%, #041d15 100%);
+      --card-bg: #07281d;
       --text-main: #fef08a;
       --text-muted: #d4af37;
-      --border-soft: rgba(234, 179, 8, 0.45);
-      --header-bg: linear-gradient(135deg, #041d15 0%, #0b3b2c 100%);
+      --border-soft: rgba(212, 175, 55, 0.55);
+      --header-bg: linear-gradient(135deg, #031a12 0%, #0b3b2c 100%);
       --theme-primary: #d4af37;
       --green-solid: #d4af37;
     }
 
-    /* ROLE 2: ADMIN (Cream & Emerald with Gold Frame) */
+    /* ROLE 2: ADMIN (Cream & Emerald with Art Deco Gold Frame) */
     body.role-admin, body.admin-route {
-      --page-bg: #faf6ee;
-      --card-bg: #ffffff;
-      --text-main: #064e3b;
+      --page-bg: var(--admin-custom-bg, #faf6ee);
+      --card-bg: var(--admin-custom-card, #ffffff);
+      --text-main: var(--admin-custom-text, #064e3b);
       --text-muted: #4b5563;
       --border-soft: rgba(212, 175, 55, 0.55);
-      --header-bg: linear-gradient(135deg, #064e3b 0%, #059669 100%);
-      --theme-primary: #059669;
-      --green-solid: #059669;
+      --header-bg: var(--admin-custom-header, linear-gradient(135deg, #064e3b 0%, #059669 100%));
+      --theme-primary: var(--admin-custom-primary, #059669);
+      --green-solid: var(--admin-custom-primary, #059669);
     }
 
-    /* ROLE 3: CASHIER (Blue Aquarium) */
+    /* ROLE 3: CASHIER (Blue Aquarium Glass) */
     body.role-cashier {
-      --page-bg: linear-gradient(180deg, #0369a1 0%, #0c4a6e 55%, #082f49 100%);
-      --card-bg: rgba(8, 47, 73, 0.86);
+      --page-bg: linear-gradient(180deg, #0284c7 0%, #0c4a6e 55%, #082f49 100%);
+      --card-bg: rgba(7, 45, 72, 0.88);
       --text-main: #ffffff;
       --text-muted: #bae6fd;
-      --border-soft: rgba(125, 211, 252, 0.35);
+      --border-soft: rgba(125, 211, 252, 0.42);
       --header-bg: linear-gradient(135deg, #0369a1 0%, #0f766e 100%);
       --theme-primary: #0ea5e9;
       --green-solid: #0ea5e9;
     }
 
     body.dark-mode:not(.role-owner):not(.role-cashier) {
-      --card-bg: #111827;
       --page-bg: #07110e;
+      --card-bg: #111827;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
-      --border-soft: rgba(255, 255, 255, 0.14);
+      --border-soft: rgba(212, 175, 55, 0.35);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-family); }
@@ -89,7 +90,7 @@
 
     .app-header {
       background: var(--header-bg); color: #fff; padding: 14px;
-      border-bottom: 2px solid rgba(234, 179, 8, 0.35);
+      border-bottom: 2px solid rgba(212, 175, 55, 0.5);
       position: sticky; top: 0; z-index: 50;
     }
     .header-inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -99,7 +100,7 @@
     .icon-btn {
       width: 42px; height: 42px; border-radius: 12px;
       background: rgba(255,255,255,0.16); color: #fff;
-      border: 1px solid rgba(255,255,255,0.3);
+      border: 1px solid rgba(255,255,255,0.32);
       display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer;
     }
 
@@ -109,7 +110,10 @@
       background: var(--card-bg); border: 1px solid var(--border-soft);
       border-radius: 18px; padding: 15px; box-shadow: var(--shadow); margin-bottom: 12px;
     }
-    body.role-owner .card, body.role-admin .card { outline: 1px solid rgba(212, 175, 55, 0.28); outline-offset: -4px; }
+    body.role-owner .card, body.role-admin .card, body.admin-route .card {
+      outline: 1px solid rgba(212, 175, 55, 0.25);
+      outline-offset: -4px;
+    }
 
     .role-banner {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
@@ -117,14 +121,14 @@
       background: rgba(255,255,255,0.08); margin-bottom: 12px;
     }
     .role-badge { padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
-    .badge-view { background: rgba(234,179,8,0.2); color: #fde047; border: 1px solid rgba(234,179,8,0.5); }
+    .badge-view { background: rgba(212,175,55,0.22); color: #fef08a; border: 1px solid rgba(212,175,55,0.6); }
     .badge-full { background: #059669; color: #fff; }
-    .badge-cashier { background: rgba(14,165,233,0.28); color: #e0f2fe; border: 1px solid rgba(125,211,252,0.5); }
+    .badge-cashier { background: rgba(14,165,233,0.3); color: #e0f2fe; border: 1px solid rgba(125,211,252,0.55); }
 
     .top-3-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
     .top-tab {
       padding: 10px 6px; border-radius: 12px; font-weight: 800; font-size: 0.86rem;
-      background: rgba(255,255,255,0.1); color: var(--text-main); border: 1px solid var(--border-soft); cursor: pointer;
+      background: rgba(255,255,255,0.12); color: var(--text-main); border: 1px solid var(--border-soft); cursor: pointer;
     }
     .top-tab.active { background: var(--theme-primary); color: #fff; border-color: transparent; }
     body.role-owner .top-tab.active { background: #d4af37; color: #052017; }
@@ -132,7 +136,7 @@
     .shop-switch { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .shop-btn {
       padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 0.86rem;
-      background: rgba(255,255,255,0.1); color: var(--text-main); border: 1px solid var(--border-soft); cursor: pointer;
+      background: rgba(255,255,255,0.12); color: var(--text-main); border: 1px solid var(--border-soft); cursor: pointer;
     }
     .shop-btn.active { background: var(--theme-primary); color: #fff; }
     body.role-owner .shop-btn.active { background: #d4af37; color: #052017; }
@@ -144,7 +148,6 @@
     }
     .kpi-mini .lbl { font-size: 0.74rem; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 3px; }
     .kpi-mini .num { font-size: 1.02rem; font-weight: 800; color: var(--text-main); }
-    .kpi-mini .num.red { color: #dc2626; }
 
     .total-box {
       background: rgba(16, 185, 129, 0.14); border: 1px solid var(--border-soft);
@@ -152,7 +155,7 @@
       font-weight: 800; font-size: 1.08rem; margin-bottom: 10px;
     }
     .total-grand {
-      background: rgba(234, 179, 8, 0.16); border: 2px dashed rgba(234, 179, 8, 0.65);
+      background: rgba(212, 175, 55, 0.16); border: 2px dashed rgba(212, 175, 55, 0.7);
       border-radius: 14px; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center;
       font-weight: 800; font-size: 1.15rem; margin-bottom: 12px;
     }
@@ -172,8 +175,14 @@
       padding: 9px 4px; border-bottom: 1px dashed var(--border-soft); font-weight: 700;
     }
     .iqfal-line:last-child { border-bottom: none; }
-    .diff-pos { background: rgba(16,185,129,0.18); color: #10b981; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; font-weight: 800; font-size: 1.15rem; margin-top: 8px; }
-    .diff-neg { background: rgba(239,68,68,0.18); color: #ef4444; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; font-weight: 800; font-size: 1.15rem; margin-top: 8px; }
+    .diff-pos {
+      background: rgba(16,185,129,0.18); color: #10b981; border: 1px solid rgba(16,185,129,0.45);
+      border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; font-weight: 800; font-size: 1.15rem; margin-top: 8px;
+    }
+    .diff-neg {
+      background: rgba(239,68,68,0.18); color: #ef4444; border: 1px solid rgba(239,68,68,0.45);
+      border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; font-weight: 800; font-size: 1.15rem; margin-top: 8px;
+    }
 
     .status-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
     .status-open { background: rgba(16, 163, 104, 0.16); color: #10b981; }
@@ -205,7 +214,7 @@
     .field label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 0.86rem; }
     input, select, textarea {
       width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border-soft);
-      background: rgba(255,255,255,0.94); color: #0f172a; font-size: 0.95rem;
+      background: rgba(255,255,255,0.95); color: #0f172a; font-size: 0.95rem;
     }
     input[type="color"] { height: 44px; padding: 4px; }
     input[type="checkbox"] { width: 18px; height: 18px; display: inline-block; vertical-align: middle; }
@@ -333,7 +342,7 @@
       </form>
     </section>
 
-    <!-- FULL ADMIN PANEL (Analytics, Monthly, Shops, Cashiers, Duty, Months, Permissions, Banners, Design, Backup, Account, Audit) -->
+    <!-- FULL ADMIN PANEL -->
     <section id="view-admin-extra" class="hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
         <h2 style="font-weight:800;">صفحة المدير — الإعدادات والتحليلات</h2>
@@ -442,7 +451,16 @@
       kafilPinHash: "",
       kafilName: "صاحب المحلات",
       permissions: { visitorTotals: true, visitorDuty: true, cashierMasroofat: true, cashierNotes: true, cashierDuty: true },
-      design: { primary: "#0f766e", header: "linear-gradient(135deg,#064e3b 0%,#0f766e 55%,#15803d 100%)", font: '"Cairo","Tajawal",sans-serif', fontSize: "15px", darkMode: false }
+      design: {
+        primary: "#059669",
+        header: "linear-gradient(135deg,#064e3b 0%,#059669 100%)",
+        pageBg: "#faf6ee",
+        cardBg: "#ffffff",
+        textMain: "#064e3b",
+        font: '"Cairo","Tajawal",sans-serif',
+        fontSize: "15px",
+        darkMode: false
+      }
     };
 
     let state = {
@@ -513,12 +531,21 @@
       }).join("");
     }
 
-    function applyRoleBodyClass() {
+    function applyDesignAndRole() {
+      const d = state.design || DEFAULT_SETTINGS.design;
+      document.documentElement.style.setProperty("--font-family", d.font || '"Cairo","Tajawal",sans-serif');
+      document.documentElement.style.setProperty("--font-scale", d.fontSize || "15px");
+      document.documentElement.style.setProperty("--admin-custom-primary", d.primary || "#059669");
+      document.documentElement.style.setProperty("--admin-custom-header", d.header || "linear-gradient(135deg,#064e3b 0%,#059669 100%)");
+      document.documentElement.style.setProperty("--admin-custom-bg", d.pageBg || "#faf6ee");
+      document.documentElement.style.setProperty("--admin-custom-card", d.cardBg || "#ffffff");
+      document.documentElement.style.setProperty("--admin-custom-text", d.textMain || "#064e3b");
+
       document.body.classList.remove("role-owner", "role-admin", "role-cashier", "admin-route");
       if (currentRole === "owner") document.body.classList.add("role-owner");
       else if (currentRole === "admin") document.body.classList.add("role-admin", "admin-route");
       else if (currentRole === "cashier") document.body.classList.add("role-cashier");
-      document.body.classList.toggle("dark-mode", Boolean(state.design?.darkMode));
+      document.body.classList.toggle("dark-mode", Boolean(d.darkMode));
     }
 
     function renderBanner() {
@@ -532,7 +559,7 @@
     }
 
     function navigate(view) {
-      applyRoleBodyClass();
+      applyDesignAndRole();
       renderBanner();
       const isAdmin = currentRole === "admin";
       document.getElementById("public-nav").classList.toggle("hidden", isAdmin);
@@ -674,6 +701,17 @@
       } catch { toast("تحقق من الاتصال بـ Firebase"); }
     }
 
+    function computeIqfal(shop, rec) {
+      if (!rec || (!rec.cash && !rec.shabaka && !rec.dain && !rec.tawseel && !rec.masroofat)) {
+        return { salesTotal: 0, cash: 0, shabaka: 0, dain: 0, tawseel: 0, masroofat: 0, diff: 0 };
+      }
+      const cash = Number(rec.cash || 0), shabaka = Number(rec.shabaka || 0), dain = Number(rec.dain || 0);
+      const tawseel = shop?.tawseelEnabled ? Number(rec.tawseel || 0) : 0;
+      const masroofat = Number(rec.masroofat || 0);
+      const salesTotal = cash + shabaka + dain + tawseel;
+      return { salesTotal, cash, shabaka, dain, tawseel, masroofat, diff: salesTotal - masroofat };
+    }
+
     function renderHome() {
       const today = todayKey();
       document.getElementById("visitor-date").textContent = today;
@@ -684,10 +722,10 @@
         const zu = state.customerDebts.filter((d) => d.shopId === s.id).reduce((a, b) => a + Number(b.amount || 0), 0);
         const co = state.companyDebts.filter((d) => d.shopId === s.id).reduce((a, b) => a + Number(b.amount || 0), 0);
         gIq += calc.diff; gZu += zu; gCo += co;
-        return `<div class="item-card"><strong>${s.name}</strong><div class="iqfal-line"><span>التقفيل اليومي</span><strong>${fmt(calc.diff)}</strong></div><div class="iqfal-line"><span>ديون الزبائن</span><strong>${fmt(zu)}</strong></div><div class="iqfal-line"><span>ديون الشركات</span><strong>${fmt(co)}</strong></div></div>`;
+        return `<div class="item-card"><strong>${s.name}</strong><div class="iqfal-line"><span>الفرق اليومي</span><strong style="color:${calc.diff < 0 ? "#ef4444" : "#10b981"}">${fmt(calc.diff)}</strong></div><div class="iqfal-line"><span>ديون الزبائن</span><strong>${fmt(zu)}</strong></div><div class="iqfal-line"><span>ديون الشركات</span><strong>${fmt(co)}</strong></div></div>`;
       }).join("");
       document.getElementById("visitor-totals-card").classList.toggle("hidden", !state.permissions.visitorTotals);
-      document.getElementById("visitor-totals-summary").innerHTML = `<div class="kpi-mini"><span class="lbl">التقفيل</span><span class="num">${fmt(gIq)}</span></div><div class="kpi-mini"><span class="lbl">الزبائن</span><span class="num">${fmt(gZu)}</span></div><div class="kpi-mini"><span class="lbl">الشركات</span><span class="num">${fmt(gCo)}</span></div>`;
+      document.getElementById("visitor-totals-summary").innerHTML = `<div class="kpi-mini"><span class="lbl">الفرق اليومي</span><span class="num">${fmt(gIq)}</span></div><div class="kpi-mini"><span class="lbl">الزبائن</span><span class="num">${fmt(gZu)}</span></div><div class="kpi-mini"><span class="lbl">الشركات</span><span class="num">${fmt(gCo)}</span></div>`;
       document.getElementById("visitor-duty-card").classList.toggle("hidden", !state.permissions.visitorDuty);
       document.getElementById("visitor-duty-list").innerHTML = renderDutyItemsHTML(state.duty);
     }
@@ -788,14 +826,6 @@
       document.getElementById("ws-section-content").innerHTML = `<div class="card"><h3 style="font-weight:800; margin-bottom:8px;">ديون الشركات</h3>${totalsHtml}${shopSwitchHTML()}${canWrite ? `<button class="btn-primary" style="width:100%; margin-bottom:10px;" onclick="openAddEntityModal('company','${sid}')">+ إضافة شركة جديدة</button>` : ""}${listHtml}<div class="total-box" style="margin-top:10px;"><span>إجمالي ${shopName(sid)}</span><strong>${fmt(shopTotal)}</strong></div></div>`;
     }
 
-    function computeIqfal(shop, rec) {
-      const cash = Number(rec?.cash || 0), shabaka = Number(rec?.shabaka || 0), dain = Number(rec?.dain || 0);
-      const tawseel = shop?.tawseelEnabled ? Number(rec?.tawseel || 0) : 0;
-      const masroofat = Number(rec?.masroofat || 0);
-      const salesTotal = cash + shabaka + dain + tawseel;
-      return { salesTotal, cash, shabaka, dain, tawseel, masroofat, diff: salesTotal - masroofat };
-    }
-
     function renderWorkspaceIqfal() {
       const sid = currentRole === "cashier" ? sessionCashier.shopId : activeShopId;
       const shop = shopById(sid);
@@ -804,7 +834,7 @@
       const isLocked = Boolean(rec.locked);
 
       if (currentRole === "owner") {
-        document.getElementById("ws-section-content").innerHTML = `<div class="card"><h3 style="font-weight:800; margin-bottom:8px;">التقفيل اليومي</h3>${shopSwitchHTML()}<div class="item-card"><div class="item-top"><strong>${shop.name}</strong><span>${isLocked ? "تم التقفيل" : "لم يتم بعد"}</span></div><div class="iqfal-line"><span>مجموع المبيعات</span><strong>${fmt(c.salesTotal)}</strong></div><div class="iqfal-line"><span>كاش</span><strong>${fmt(c.cash)}</strong></div><div class="iqfal-line"><span>شبكة</span><strong>${fmt(c.shabaka)}</strong></div><div class="iqfal-line"><span>دين</span><strong>${fmt(c.dain)}</strong></div>${shop.tawseelEnabled ? `<div class="iqfal-line"><span>التوصيل</span><strong>${fmt(c.tawseel)}</strong></div>` : ""}<div class="iqfal-line"><span>المصروفات</span><strong>${fmt(c.masroofat)}</strong></div><div class="${c.diff < 0 ? "diff-neg" : "diff-pos"}"><span>الفرق</span><strong>${fmt(c.diff)}</strong></div></div></div>`;
+        document.getElementById("ws-section-content").innerHTML = `<div class="card"><h3 style="font-weight:800; margin-bottom:8px;">التقفيل اليومي</h3>${shopSwitchHTML()}<div class="item-card"><div class="item-top"><strong>${shop.name}</strong><span>${isLocked ? "تم التقفيل" : "لم يتم بعد"}</span></div><div class="iqfal-line"><span>مجموع المبيعات (البكري)</span><strong>${fmt(c.salesTotal)}</strong></div><div class="iqfal-line"><span>كاش</span><strong>${fmt(c.cash)}</strong></div><div class="iqfal-line"><span>شبكة</span><strong>${fmt(c.shabaka)}</strong></div><div class="iqfal-line"><span>دين</span><strong>${fmt(c.dain)}</strong></div>${shop.tawseelEnabled ? `<div class="iqfal-line"><span>التوصيل</span><strong>${fmt(c.tawseel)}</strong></div>` : ""}<div class="iqfal-line"><span>المصروفات</span><strong>${fmt(c.masroofat)}</strong></div><div class="${c.diff < 0 ? "diff-neg" : "diff-pos"}"><span>الفرق (${c.diff < 0 ? "خسارة" : "فائدة"})</span><strong>${fmt(c.diff)}</strong></div></div></div>`;
         return;
       }
 
@@ -823,7 +853,8 @@
         tawseel: Number(document.getElementById("iq-tawseel")?.value || 0),
         masroofat: Number(document.getElementById("iq-masroofat")?.value || 0)
       });
-      document.getElementById("iq-summary-box").innerHTML = `<div class="iqfal-line"><span>مجموع المبيعات</span><strong>${fmt(c.salesTotal)}</strong></div><div class="${c.diff < 0 ? "diff-neg" : "diff-pos"}"><span>الفرق</span><strong>${fmt(c.diff)}</strong></div>`;
+      const label = c.diff < 0 ? "الفرق (خسارة)" : "الفرق (فائدة)";
+      document.getElementById("iq-summary-box").innerHTML = `<div class="iqfal-line"><span>مجموع المبيعات (البكري)</span><strong>${fmt(c.salesTotal)}</strong></div><div class="${c.diff < 0 ? "diff-neg" : "diff-pos"}"><span>${label}</span><strong>${fmt(c.diff)}</strong></div>`;
     }
 
     async function saveIqfal(shopId) {
@@ -975,7 +1006,7 @@
       });
       const coTotal = state.companyDebts.reduce((a, b) => a + Number(b.amount || 0), 0);
       const zuTotal = state.customerDebts.reduce((a, b) => a + Number(b.amount || 0), 0);
-      document.getElementById("analytics-kpis").innerHTML = `<div class="kpi-mini"><span class="lbl">التقفيل اليومي</span><span class="num">${fmt(todayTotal)}</span></div><div class="kpi-mini"><span class="lbl">صافي الشهر</span><span class="num">${fmt(monthTotal)}</span></div><div class="kpi-mini"><span class="lbl">إجمالي الديون</span><span class="num">${fmt(coTotal + zuTotal)}</span></div>`;
+      document.getElementById("analytics-kpis").innerHTML = `<div class="kpi-mini"><span class="lbl">الفرق اليومي</span><span class="num">${fmt(todayTotal)}</span></div><div class="kpi-mini"><span class="lbl">صافي الشهر</span><span class="num">${fmt(monthTotal)}</span></div><div class="kpi-mini"><span class="lbl">إجمالي الديون</span><span class="num">${fmt(coTotal + zuTotal)}</span></div>`;
       if (charts.shops) charts.shops.destroy();
       charts.shops = new Chart(document.getElementById("chart-shops"), { type: "bar", data: { labels: state.shops.map((s) => s.name), datasets: [{ label: "صافي الشهر", data: state.shops.map((s) => byShop[s.id] || 0), backgroundColor: state.shops.map((s) => s.color || "#059669") }] } });
       if (charts.debts) charts.debts.destroy();
@@ -990,8 +1021,8 @@
       document.getElementById("monthly-report-content").innerHTML = state.shops.map((shop) => {
         const rows = state.iqfals.filter((r) => r.shopId === shop.id && (r.date || "").startsWith(m)).sort((a, b) => a.date.localeCompare(b.date));
         let sum = 0;
-        const trs = rows.map((r) => { const c = computeIqfal(shop, r); sum += c.diff; return `<tr><td>${r.date}</td><td>${fmt(c.cash)}</td><td>${fmt(c.shabaka)}</td><td>${fmt(c.dain)}</td><td>${fmt(c.masroofat)}</td><td><strong>${fmt(c.diff)}</strong></td></tr>`; }).join("");
-        return `<div class="item-card"><strong>${shop.name}</strong><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>كاش</th><th>شبكة</th><th>دين</th><th>المصروفات</th><th>الفرق</th></tr></thead><tbody>${trs || `<tr><td colspan="6" class="muted">لا توجد بيانات</td></tr>`}</tbody><tfoot><tr><th colspan="5">المجموع</th><th>${fmt(sum)}</th></tr></tfoot></table></div></div>`;
+        const trs = rows.map((r) => { const c = computeIqfal(shop, r); sum += c.diff; return `<tr><td>${r.date}</td><td>${fmt(c.salesTotal)}</td><td>${fmt(c.masroofat)}</td><td><strong>${fmt(c.diff)}</strong></td></tr>`; }).join("");
+        return `<div class="item-card"><strong>${shop.name}</strong><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البكري</th><th>المصروفات</th><th>الفرق</th></tr></thead><tbody>${trs || `<tr><td colspan="4" class="muted">لا توجد بيانات</td></tr>`}</tbody><tfoot><tr><th colspan="3">المجموع</th><th>${fmt(sum)}</th></tr></tfoot></table></div></div>`;
       }).join("");
     }
 
@@ -1014,7 +1045,14 @@
     }
 
     function renderAdminShopsTab() {
-      document.getElementById("aextra-shops").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">البقالات</h3>` + state.shops.map((s) => `<div class="item-card"><div class="grid-2"><input data-sh-name="${s.id}" value="${s.name}" /><input type="color" data-sh-color="${s.id}" value="${s.color || "#16a34a"}" /></div><label class="check-row"><input type="checkbox" data-sh-taw="${s.id}" ${s.tawseelEnabled ? "checked" : ""} /> التوصيل</label><label class="check-row"><input type="checkbox" data-sh-24="${s.id}" ${s.is24h ? "checked" : ""} /> 24 ساعة</label><div class="grid-2"><input type="time" data-sh-open="${s.id}" value="${s.openTime || "07:00"}" /><input type="time" data-sh-close="${s.id}" value="${s.closeTime || "23:59"}" /></div></div>`).join("") + `<button class="btn-primary" onclick="saveShopsAdmin()">حفظ البقالات</button>`;
+      const addForm = `<div class="card" style="margin-bottom:14px;"><h4 style="font-weight:800;margin-bottom:8px;">+ إضافة بقالة جديدة</h4><div class="grid-3"><input id="new-shop-name" placeholder="اسم البقالة" /><input type="color" id="new-shop-color" value="#16a34a" /><label class="check-row"><input type="checkbox" id="new-shop-taw" /> التوصيل</label><label class="check-row"><input type="checkbox" id="new-shop-24" /> 24 ساعة</label><input type="time" id="new-shop-open" value="07:00" /><input type="time" id="new-shop-close" value="23:59" /></div><button class="btn-primary" style="margin-top:8px;" onclick="addNewShopAdmin()">إضافة بقالة</button></div>`;
+      const cards = state.shops.map((s) => `<div class="item-card"><div class="grid-2"><input data-sh-name="${s.id}" value="${s.name}" /><input type="color" data-sh-color="${s.id}" value="${s.color || "#16a34a"}" /></div><label class="check-row"><input type="checkbox" data-sh-taw="${s.id}" ${s.tawseelEnabled ? "checked" : ""} /> التوصيل</label><label class="check-row"><input type="checkbox" data-sh-24="${s.id}" ${s.is24h ? "checked" : ""} /> 24 ساعة</label><div class="grid-2"><input type="time" data-sh-open="${s.id}" value="${s.openTime || "07:00"}" /><input type="time" data-sh-close="${s.id}" value="${s.closeTime || "23:59"}" /></div></div>`).join("");
+      document.getElementById("aextra-shops").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">البقالات</h3>${addForm}${cards}<button class="btn-primary" onclick="saveShopsAdmin()">حفظ البقالات</button>`;
+    }
+    async function addNewShopAdmin() {
+      const name = document.getElementById("new-shop-name").value.trim(); if (!name) return toast("أدخل اسم البقالة");
+      state.shops.push({ id: "s" + Date.now(), name, color: document.getElementById("new-shop-color").value, tawseelEnabled: document.getElementById("new-shop-taw").checked, is24h: document.getElementById("new-shop-24").checked, openTime: document.getElementById("new-shop-open").value || "07:00", closeTime: document.getElementById("new-shop-close").value || "23:59" });
+      await saveSettingsDoc(); renderAdminShopsTab(); toast("تمت إضافة البقالة");
     }
     async function saveShopsAdmin() {
       state.shops.forEach((s) => { s.name = document.querySelector(`[data-sh-name="${s.id}"]`).value.trim() || s.name; s.color = document.querySelector(`[data-sh-color="${s.id}"]`).value; s.tawseelEnabled = document.querySelector(`[data-sh-taw="${s.id}"]`).checked; s.is24h = document.querySelector(`[data-sh-24="${s.id}"]`).checked; s.openTime = document.querySelector(`[data-sh-open="${s.id}"]`).value; s.closeTime = document.querySelector(`[data-sh-close="${s.id}"]`).value; });
@@ -1049,9 +1087,37 @@
     async function toggleBannerAdmin(id) { const b = state.banners.find((x) => x.id === id); if (!b) return; b.active = !b.active; await db.collection(COL.BANNERS).doc(id).update({ active: b.active }); renderAdminBannersTab(); renderBanner(); }
 
     function renderAdminDesignTab() {
-      document.getElementById("aextra-design").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">التصميم</h3><label class="check-row"><input type="checkbox" id="ds-dark" ${state.design.darkMode ? "checked" : ""} /> الوضع الليلي</label><button class="btn-primary" style="margin-top:8px;" onclick="saveDesignAdmin()">حفظ</button>`;
+      const d = state.design || DEFAULT_SETTINGS.design;
+      document.getElementById("aextra-design").innerHTML = `
+        <h3 style="font-weight:800;margin-bottom:8px;">التصميم (لصفحة المدير)</h3>
+        <div class="grid-2">
+          <div class="field"><label>اللون الرئيسي</label><input type="color" id="ds-primary" value="${d.primary || "#059669"}" /></div>
+          <div class="field"><label>خلفية الصفحة</label><input type="color" id="ds-pagebg" value="${d.pageBg || "#faf6ee"}" /></div>
+          <div class="field"><label>لون البطاقات</label><input type="color" id="ds-cardbg" value="${d.cardBg || "#ffffff"}" /></div>
+          <div class="field"><label>لون النص</label><input type="color" id="ds-text" value="${d.textMain || "#064e3b"}" /></div>
+          <div class="field"><label>ثيم الهيدر</label><select id="ds-header"><option value="linear-gradient(135deg,#064e3b 0%,#059669 100%)">زمردي</option><option value="linear-gradient(135deg,#0f172a 0%,#064e3b 100%)">داكن</option><option value="linear-gradient(135deg,#78350f 0%,#d4af37 100%)">ذهبي</option></select></div>
+          <div class="field"><label>الخط</label><select id="ds-font"><option value='"Cairo","Tajawal",sans-serif'>Cairo</option><option value='"Tajawal","Cairo",sans-serif'>Tajawal</option><option value='"Amiri",serif'>Amiri</option></select></div>
+          <div class="field"><label>حجم الخط</label><select id="ds-size"><option value="14px">صغير</option><option value="15px">متوسط</option><option value="17px">كبير</option></select></div>
+        </div>
+        <label class="check-row"><input type="checkbox" id="ds-dark" ${d.darkMode ? "checked" : ""} /> الوضع الليلي</label>
+        <button class="btn-primary" style="margin-top:8px;" onclick="saveDesignAdmin()">حفظ التصميم</button>`;
+      document.getElementById("ds-font").value = d.font || '"Cairo","Tajawal",sans-serif';
+      document.getElementById("ds-size").value = d.fontSize || "15px";
     }
-    async function saveDesignAdmin() { state.design.darkMode = document.getElementById("ds-dark").checked; applyRoleBodyClass(); await saveSettingsDoc(); toast("تم الحفظ"); }
+    async function saveDesignAdmin() {
+      state.design = {
+        ...state.design,
+        primary: document.getElementById("ds-primary").value,
+        pageBg: document.getElementById("ds-pagebg").value,
+        cardBg: document.getElementById("ds-cardbg").value,
+        textMain: document.getElementById("ds-text").value,
+        header: document.getElementById("ds-header").value,
+        font: document.getElementById("ds-font").value,
+        fontSize: document.getElementById("ds-size").value,
+        darkMode: document.getElementById("ds-dark").checked
+      };
+      applyDesignAndRole(); await saveSettingsDoc(); toast("تم حفظ التصميم");
+    }
 
     function exportBackup() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = `baqlati-backup-${todayKey()}.json`; a.click(); }
     function exportCSV() {
