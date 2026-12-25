@@ -196,7 +196,13 @@
       background: rgba(16,185,129,0.1); border: 1px solid var(--border-soft);
       border-radius: 14px; padding: 11px; text-align: center; margin-bottom: 8px;
     }
-    .duty-hours-hero .big { font-size: 1.7rem; font-weight: 800; color: var(--green-solid); }
+    .duty-hours-hero .big { font-size: 1.7rem; font-weight: 800; color: #10b981; }
+    .duty-green-line {
+      height: 4px; width: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #22c55e 65%, #34d399 100%);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.45);
+      margin-bottom: 8px;
+    }
     .worker-card {
       background: var(--card-bg); border: 1px solid var(--border-soft);
       border-radius: 14px; padding: 12px; margin-bottom: 9px;
@@ -205,7 +211,7 @@
     .worker-hours-big { font-size: 1.28rem; font-weight: 800; }
     .shift-track-wrap { display: flex; align-items: center; gap: 4px; margin: 9px 0 6px; direction: rtl; }
     .shift-seg { flex: 1; height: 9px; background: rgba(148,163,184,0.22); border-radius: 999px; overflow: hidden; }
-    .shift-seg-fill { height: 100%; background: var(--green-solid); border-radius: 999px; }
+    .shift-seg-fill { height: 100%; background: linear-gradient(90deg, #10b981, #22c55e); border-radius: 999px; }
     .shift-break-gap { width: 22px; height: 9px; border-radius: 4px; background: rgba(251,191,36,0.35); border: 1px dashed #fbbf24; flex-shrink: 0; }
     .badge-st { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
     .st-active { background: rgba(16,185,129,0.16); color: #10b981; }
@@ -325,6 +331,7 @@
       </div>
       <div id="visitor-duty-card" class="card">
         <h3 style="font-weight:800;margin-bottom:8px;">العمال (الدوام)</h3>
+        <div class="duty-green-line"></div>
         <div id="visitor-duty-list"></div>
       </div>
     </section>
@@ -367,15 +374,15 @@
       <div id="ws-section-content"></div>
     </section>
 
-    <!-- ADMIN LOGIN -->
+    <!-- ADMIN LOGIN (email hidden from UI/logs) -->
     <section id="view-admin-login" class="card hidden" style="max-width:400px;margin:28px auto;">
       <h2 style="text-align:center;font-weight:800;margin-bottom:10px;">دخول المدير</h2>
       <form onsubmit="loginAdmin(event)">
-        <div class="field"><label>البريد الإلكتروني</label><input type="email" id="admin-email" dir="ltr" required /></div>
+        <div class="field"><label>اسم الحساب</label><input type="password" autocomplete="username" id="admin-email" required /></div>
         <div class="field">
           <label>كلمة المرور</label>
           <div class="input-group">
-            <input type="password" id="admin-password" required />
+            <input type="password" autocomplete="current-password" id="admin-password" required />
             <button type="button" class="eye-toggle" onclick="toggleEye('admin-password')">👁</button>
           </div>
         </div>
@@ -519,7 +526,7 @@
       clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2800);
     }
 
-    /* SMART NUMERIC INPUT BEHAVIOR (auto-clear/select 0, decimal OK, never on phone/iqama/date) */
+    /* SMART NUMERIC INPUT BEHAVIOR */
     document.addEventListener("focusin", (e) => {
       const el = e.target;
       if (el.tagName === "INPUT" && el.type === "number" && !el.dataset.noSmart) {
@@ -596,7 +603,6 @@
             hasP2: true, overnight
           };
         }
-        // Check break between p1.e and p2.s
         const bStart = p1.e % 1440, bEnd = p2.s % 1440;
         const brk = periodSpan(`${String(Math.floor(bStart/60)).padStart(2,"0")}:${String(bStart%60).padStart(2,"0")}`, `${String(Math.floor(bEnd/60)).padStart(2,"0")}:${String(bEnd%60).padStart(2,"0")}`);
         const inBrk = inSpan(brk);
@@ -607,7 +613,6 @@
           };
         }
       }
-      // Off duty -> calculate wait until next start
       let wait = p1.s - nowMin; if (wait <= 0) wait += 1440;
       return {
         status: "off", label: "خارج الدوام", order: 3, totalMins, elapsed: 0,
@@ -647,6 +652,7 @@
 
       return `
         <div class="worker-card">
+          <div class="duty-green-line"></div>
           <div class="worker-top">
             <div>
               <strong>${w.name}</strong>
@@ -785,7 +791,7 @@
     }
 
     async function writeAudit(action, details) {
-      const actor = currentRole === "admin" ? (auth.currentUser?.email || "المدير") : (sessionCashier?.name || "الكاشير");
+      const actor = currentRole === "admin" ? "المدير" : (sessionCashier?.name || "الكاشير");
       try { await db.collection(COL.AUDIT).add({ actor, role: currentRole, action, details, at: new Date().toISOString() }); } catch {}
     }
 
@@ -822,7 +828,6 @@
       } catch { toast("تحقق من الاتصال بـ Firebase"); }
     }
 
-    /* IQFAL COMPUTATION (Sales + Delivery Deduction + Separate Invoices + Sadad) */
     function computeIqfal(shop, rec) {
       const cash = Number(rec?.cash || 0);
       const shabaka = Number(rec?.shabaka || 0);
@@ -839,7 +844,6 @@
 
     function getDaySadad(shopId, dateStr) {
       let cash = 0, shabaka = 0, count = 0;
-      // From named customer payments on that date
       state.customerDebts.filter((c) => c.shopId === shopId).forEach((c) => {
         (c.history || []).forEach((h) => {
           if (h.date === dateStr && Number(h.amount || 0) < 0) {
@@ -849,7 +853,6 @@
           }
         });
       });
-      // From anonymous extra sadad entries
       const extras = state.sadadExtra.filter((x) => x.shopId === shopId && x.date === dateStr);
       extras.forEach((x) => {
         const amt = Number(x.amount || 0);
@@ -960,14 +963,13 @@
       document.getElementById("ws-section-content").innerHTML = `<div class="card"><h3 style="font-weight:800;margin-bottom:8px;">ديون الشركات</h3>${totalsHtml}${shopSwitchHTML()}${canWrite ? `<button class="btn-primary" style="width:100%;margin-bottom:10px;" onclick="openAddEntityModal('company','${sid}')">+ إضافة شركة جديدة</button>` : ""}${listHtml}</div>`;
     }
 
-    /* IQFAL WITH SADAD DEYOUN SEPARATE ROW */
+    /* IQFAL WITH SADAD DEYOUN SEPARATE ROW (NO DRAWER CASH SECTION) */
     function renderWorkspaceIqfal() {
       const sid = currentRole === "cashier" ? sessionCashier.shopId : activeShopId;
       const shop = shopById(sid);
       const rec = state.iqfals.find((r) => r.shopId === sid && r.date === iqfalDate) || {};
       const c = computeIqfal(shop, rec);
       const sadad = getDaySadad(sid, iqfalDate);
-      const drawerCash = c.cash + sadad.cash;
       const isLocked = Boolean(rec.locked);
       const disabledAttr = (currentRole === "owner" || (currentRole === "cashier" && isLocked)) ? "disabled" : "";
 
@@ -986,7 +988,7 @@
 
       const sadadListHtml = sadad.extras.map((x) => `
         <div class="list-row">
-          <span>${x.method === "shabaka" ? "شبكة" : "كاش"} — <strong>${fmt(x.amount)}</strong> <span class="muted">(${x.actor || "عامل"})</span></span>
+          <span>${x.method === "shabaka" ? "شبكة" : "كاش"} — <strong>${fmt(x.amount)}</strong> <span class="muted">(${x.actor === "المدير" ? "المدير" : (x.actor || "عامل")})</span></span>
           ${currentRole === "admin" ? `<button class="btn-danger btn-sm" onclick="deleteSadadExtra('${x.id}')">حذف</button>` : ""}
         </div>`).join("");
 
@@ -1018,7 +1020,6 @@
                 <span>المجموع: <strong>${fmt(sadad.total)}</strong> (${sadad.count} عملاء)</span>
                 <span>كاش: <strong>${fmt(sadad.cash)}</strong> | شبكة: <strong>${fmt(sadad.shabaka)}</strong></span>
               </div>
-              <div class="muted" style="font-size:0.82rem;" id="iq-drawer-line">كاش الدرج: ${fmt(drawerCash)}</div>
               ${sadadListHtml ? `<div style="margin-top:6px;">${sadadListHtml}</div>` : ""}
             </div>
           </div>
@@ -1042,11 +1043,8 @@
         delShabaka: Number(document.getElementById("iq-del-shabaka")?.value || 0),
         delDain: Number(document.getElementById("iq-del-dain")?.value || 0)
       });
-      const sadad = getDaySadad(sid, iqfalDate);
       const mainPill = document.getElementById("iq-main-total-pill");
       if (mainPill) mainPill.textContent = `الإجمالي: ${fmt(c.total)}`;
-      const dr = document.getElementById("iq-drawer-line");
-      if (dr) dr.textContent = `كاش الدرج: ${fmt(c.cash + sadad.cash)}`;
       if (shop.tawseelEnabled) {
         const delPill = document.getElementById("iq-del-total-pill");
         if (delPill) delPill.textContent = `الإجمالي: ${fmt(c.delTotal)}`;
@@ -1069,7 +1067,7 @@
       const amount = Number(document.getElementById("sd-amt").value || 0);
       if (amount <= 0) return toast("أدخل المبلغ");
       const method = document.getElementById("sd-method").value;
-      const actor = currentRole === "admin" ? (auth.currentUser?.email || "المدير") : (sessionCashier?.name || "الكاشير");
+      const actor = currentRole === "admin" ? "المدير" : (sessionCashier?.name || "الكاشير");
       const p = { shopId, date: dateStr, amount, method, actor, createdAt: new Date().toISOString() };
       const ref = await db.collection(COL.SADAD_EXTRA).add(p);
       state.sadadExtra.push({ id: ref.id, ...p });
@@ -1110,7 +1108,7 @@
       toast("تم فتح التقفيل"); renderWorkspace();
     }
 
-    /* WORKERS / DUTY PAGE (EXACT SPECIFICATION) */
+    /* WORKERS / DUTY PAGE */
     function renderWorkspaceDuty() {
       const evaluated = state.duty.map((w) => ({ w, ev: evalWorkerDuty(w) }));
       const activeCnt = evaluated.filter((x) => x.ev.status === "active").length;
@@ -1122,7 +1120,7 @@
       const shopsHtml = state.shops.map((s) => {
         const workers = evaluated.filter((x) => x.w.shopId === s.id).sort((a, b) => a.ev.order - b.ev.order);
         const sAct = workers.filter((x) => x.ev.status === "active").length;
-        return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="font-weight:800;">${s.name}</h3><span class="badge-st st-active">نشط: ${sAct} / ${workers.length}</span></div>${workers.map((x) => renderWorkerCardHTML(x.w, showEdit)).join("") || `<p class="muted">لا يوجد عمال</p>`}</div>`;
+        return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><h3 style="font-weight:800;">${s.name}</h3><span class="badge-st st-active">نشط: ${sAct} / ${workers.length}</span></div><div class="duty-green-line"></div>${workers.map((x) => renderWorkerCardHTML(x.w, showEdit)).join("") || `<p class="muted">لا يوجد عمال</p>`}</div>`;
       }).join("");
 
       const addBtn = showEdit ? `<button class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="openEditWorkerModal('')">+ إضافة عامل جديد</button>` : "";
@@ -1130,6 +1128,7 @@
       document.getElementById("ws-section-content").innerHTML = `
         <div class="card">
           <h3 style="font-weight:800;margin-bottom:8px;">تحليل الدوام</h3>
+          <div class="duty-green-line"></div>
           <div class="duty-hours-hero"><span class="muted">مجموع ساعات اليوم</span><div class="big">${totalHours.toFixed(1)} ساعة</div></div>
           <div class="duty-summary-grid">
             <div class="duty-stat"><span class="lbl">نشط الآن</span><span class="num c-green">${activeCnt}</span></div>
@@ -1194,7 +1193,7 @@
       closeModal("action-modal"); renderWorkspaceDuty();
     }
 
-    /* OBLIGATIONS TAB (Admin & Cashier can enter; totals hidden from Cashier) */
+    /* OBLIGATIONS TAB */
     function renderWorkspaceObligations() {
       const isAdmin = currentRole === "admin";
       const isOwner = currentRole === "owner";
@@ -1202,7 +1201,7 @@
         const monthly = o.cycle === "yearly" ? Number(o.amount || 0) / 12 : Number(o.amount || 0);
         return `<div class="list-row">
           <div><strong>${o.name}</strong> <span class="muted">(${shopName(o.shopId)} • ${o.cycle === "yearly" ? "سنوي" : "شهري"})</span>
-          ${!currentRole === "cashier" ? "" : isAdmin || isOwner ? `<div class="muted">شهرياً: ${fmt(monthly)}</div>` : ""}</div>
+          ${isAdmin || isOwner ? `<div class="muted">شهرياً: ${fmt(monthly)}</div>` : ""}</div>
           <div style="display:flex;align-items:center;gap:6px;">
             <strong>${fmt(o.amount)}</strong>
             ${isAdmin ? `<button class="btn-danger btn-sm" onclick="deleteObligation('${o.id}')">حذف</button>` : ""}
@@ -1232,7 +1231,7 @@
       const shopId = document.getElementById("ob-shop").value;
       const cycle = document.getElementById("ob-cycle").value;
       if (!name || amount <= 0) return toast("أدخل اسم الالتزام والمبلغ");
-      const actor = currentRole === "admin" ? (auth.currentUser?.email || "المدير") : (sessionCashier?.name || "الكاشير");
+      const actor = currentRole === "admin" ? "المدير" : (sessionCashier?.name || "الكاشير");
       const p = { name, amount, shopId, cycle, effectiveMonth: monthKey(), actor, createdAt: new Date().toISOString() };
       const ref = await db.collection(COL.OBLIGATIONS).add(p);
       state.obligations.push({ id: ref.id, ...p });
@@ -1246,7 +1245,7 @@
       renderWorkspaceObligations();
     }
 
-    /* PERFORMANCE DASHBOARD (EXACTLY MATCHING REFERENCE IMAGE FOR OWNER & ADMIN) */
+    /* PERFORMANCE DASHBOARD */
     function renderPerformanceDashboard() {
       if (currentRole === "cashier") return;
       const ind = { ...DEFAULT_INDICATORS, ...(state.indicators || {}) };
@@ -1272,7 +1271,6 @@
       const barPct = Math.min(100, Math.max(0, bePct > 130 ? 100 : (bePct / 130) * 100));
       const beMarkerPct = Math.min(96, (100 / 130) * 100);
 
-      // Indicator values
       const laborCost = state.duty.reduce((a, w) => a + Number(w.salary || 0) + Number(w.gosi || 0) + Number(w.medical || 0) + (Number(w.annualFees || 0) / 12) + Number(w.housing || 0), 0);
       const laborPct = actualMonthSales > 0 ? (laborCost / actualMonthSales) * 100 : 0;
       const rentElecCost = state.obligations.filter((o) => /إيجار|كهرباء/.test(o.name || "")).reduce((a, o) => a + (o.cycle === "yearly" ? Number(o.amount || 0) / 12 : Number(o.amount || 0)), 0);
