@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>بقلاتي — نظام إدارة البقالات ولوحة الأداء</title>
+  <title>بقلاتي</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -86,7 +85,7 @@
     }
     .header-inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .brand h1 { font-size: 1.24rem; font-weight: 800; line-height: 1.2; }
-    .brand p { font-size: 0.76rem; opacity: 0.88; }
+    .brand p { font-size: 0.78rem; opacity: 0.92; }
     .header-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
     .icon-btn {
       width: 38px; height: 38px; border-radius: 11px;
@@ -100,6 +99,19 @@
       background: var(--card-bg); border: 1px solid var(--border-soft);
       border-radius: 16px; padding: 15px; box-shadow: var(--shadow); margin-bottom: 12px;
     }
+
+    .analytics-box {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px; margin-bottom: 12px;
+    }
+    .analytics-cell {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px; padding: 10px;
+    }
+    .analytics-cell .lbl { display: block; font-size: 0.76rem; color: var(--text-muted); font-weight: 700; }
+    .analytics-cell .val { font-size: 1rem; font-weight: 800; margin-top: 2px; }
+    .analytics-cell .sub { font-size: 0.8rem; opacity: 0.88; margin-top: 2px; }
 
     .role-banner {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
@@ -253,7 +265,7 @@
     <div class="header-inner">
       <div class="brand" onclick="if(!isAdminRoute()) navigate('home')" style="cursor:pointer;">
         <h1>بقلاتي</h1>
-        <p id="header-subtitle">نظام إدارة البقالات — توقيت السعودية</p>
+        <p id="header-subtitle"></p>
       </div>
       <div id="public-nav" class="header-actions">
         <button class="icon-btn" title="الوضع الليلي" onclick="toggleHomeDarkMode()">🌙</button>
@@ -269,7 +281,6 @@
   </header>
 
   <main class="container">
-    <!-- VISITOR HOME -->
     <section id="view-home">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -283,13 +294,12 @@
         <div id="visitor-totals-summary" class="duty-summary-grid"></div>
       </div>
       <div id="visitor-duty-card" class="card">
-        <h3 style="font-weight:800;margin-bottom:8px;">العمال (الدوام)</h3>
+        <h3 style="font-weight:800;margin-bottom:8px;">العمال</h3>
         <div class="duty-green-line"></div>
         <div id="visitor-duty-list"></div>
       </div>
     </section>
 
-    <!-- PIN LOGIN -->
     <section id="view-pin-login" class="card hidden" style="max-width:400px;margin:20px auto;">
       <h2 style="text-align:center;font-weight:800;">تسجيل الدخول</h2>
       <p class="muted" id="pin-lock-msg" style="text-align:center;margin:6px 0 10px;"></p>
@@ -301,7 +311,6 @@
       <button id="btn-pin-submit" class="btn-primary" style="width:100%" onclick="loginByPin()">دخول</button>
     </section>
 
-    <!-- UNIFIED WORKSPACE -->
     <section id="view-workspace" class="hidden">
       <div class="role-banner">
         <div>
@@ -311,7 +320,7 @@
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
           <span id="ws-badge" class="role-badge"></span>
-          <button id="btn-ws-admin-full" class="btn-primary btn-sm hidden" onclick="openAdminExtra('indicators')">إعدادات المدير</button>
+          <button id="btn-ws-admin-full" class="btn-primary btn-sm hidden" onclick="openAdminExtra('permissions')">إعدادات المدير</button>
         </div>
       </div>
 
@@ -327,7 +336,6 @@
       <div id="ws-section-content"></div>
     </section>
 
-    <!-- ADMIN LOGIN -->
     <section id="view-admin-login" class="card hidden" style="max-width:400px;margin:28px auto;">
       <h2 style="text-align:center;font-weight:800;margin-bottom:10px;">دخول المدير</h2>
       <form onsubmit="loginAdmin(event)" autocomplete="off">
@@ -346,22 +354,23 @@
       </form>
     </section>
 
-    <!-- ADMIN SETTINGS PANEL -->
     <section id="view-admin-extra" class="hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
         <h2 style="font-weight:800;">إعدادات المدير</h2>
         <button class="btn-outline btn-sm" onclick="navigate('workspace')">العودة للوحة</button>
       </div>
       <div class="tabs">
-        <button class="btn-outline tab-btn active" data-atab="indicators" onclick="switchAdminExtraTab('indicators')">حدود المؤشرات</button>
-        <button class="btn-outline tab-btn" data-atab="kafilCosts" onclick="switchAdminExtraTab('kafilCosts')">تكاليف العمال (الكفيل)</button>
+        <button class="btn-outline tab-btn active" data-atab="permissions" onclick="switchAdminExtraTab('permissions')">الصلاحيات</button>
+        <button class="btn-outline tab-btn" data-atab="indicators" onclick="switchAdminExtraTab('indicators')">حدود المؤشرات</button>
+        <button class="btn-outline tab-btn" data-atab="kafilCosts" onclick="switchAdminExtraTab('kafilCosts')">تكاليف العمال</button>
         <button class="btn-outline tab-btn" data-atab="cashiers" onclick="switchAdminExtraTab('cashiers')">الكاشير والكفيل</button>
         <button class="btn-outline tab-btn" data-atab="shops" onclick="switchAdminExtraTab('shops')">البقالات</button>
         <button class="btn-outline tab-btn" data-atab="banners" onclick="switchAdminExtraTab('banners')">البنرات</button>
         <button class="btn-outline tab-btn" data-atab="months" onclick="switchAdminExtraTab('months')">الأشهر</button>
         <button class="btn-outline tab-btn" data-atab="backup" onclick="switchAdminExtraTab('backup')">تصدير PDF</button>
       </div>
-      <div id="aextra-indicators" class="card"></div>
+      <div id="aextra-permissions" class="card"></div>
+      <div id="aextra-indicators" class="card hidden"></div>
       <div id="aextra-kafilCosts" class="card hidden"></div>
       <div id="aextra-cashiers" class="card hidden"></div>
       <div id="aextra-shops" class="card hidden"></div>
@@ -426,6 +435,72 @@
       laborMin: 8, laborMax: 12, rentElecMin: 3, rentElecMax: 5, wasteMax: 2
     };
 
+    const DEFAULT_PERMISSIONS = {
+      visitorTotals: true,
+      visitorDuty: true,
+      visitorIqfal: true,
+      visitorZubayin: false,
+      visitorSharikat: false,
+      visitorObligations: false,
+      visitorPerformance: false,
+      visitorSadad: false,
+      visitorReopenIqfal: false,
+      visitorExportPdf: false,
+      ownerTotals: true,
+      ownerDuty: true,
+      ownerIqfal: true,
+      ownerZubayin: true,
+      ownerSharikat: true,
+      ownerObligations: true,
+      ownerPerformance: true,
+      ownerSadad: true,
+      ownerExportPdf: true,
+      cashierAddZubayin: true,
+      cashierPayZubayin: true,
+      cashierAddSharikat: true,
+      cashierPaySharikat: true,
+      cashierSaveIqfal: true,
+      cashierAddSadad: true,
+      cashierAddObligation: true,
+      cashierEditIqfalDate: false
+    };
+
+    const PERM_GROUPS = {
+      visitor: [
+        ["visitorTotals", "المجموع الكلي للزائر"],
+        ["visitorDuty", "دوام العمال للزائر"],
+        ["visitorIqfal", "التقفيل اليومي"],
+        ["visitorZubayin", "ديون الزبائن"],
+        ["visitorSharikat", "ديون الشركات"],
+        ["visitorObligations", "الالتزامات"],
+        ["visitorPerformance", "لوحة الأداء"],
+        ["visitorSadad", "سداد الديون"],
+        ["visitorReopenIqfal", "فتح التقفيل"],
+        ["visitorExportPdf", "تصدير PDF"]
+      ],
+      owner: [
+        ["ownerTotals", "المجموع الكلي للكفيل"],
+        ["ownerDuty", "دوام العمال للكفيل"],
+        ["ownerIqfal", "التقفيل اليومي للكفيل"],
+        ["ownerZubayin", "ديون الزبائن للكفيل"],
+        ["ownerSharikat", "ديون الشركات للكفيل"],
+        ["ownerObligations", "الالتزامات للكفيل"],
+        ["ownerPerformance", "لوحة الأداء للكفيل"],
+        ["ownerSadad", "سداد الديون للكفيل"],
+        ["ownerExportPdf", "تصدير PDF للكفيل"]
+      ],
+      cashier: [
+        ["cashierAddZubayin", "إضافة دين الزبائن"],
+        ["cashierPayZubayin", "سداد دين الزبائن"],
+        ["cashierAddSharikat", "إضافة دين الشركات"],
+        ["cashierPaySharikat", "سداد دين الشركات"],
+        ["cashierSaveIqfal", "حفظ التقفيل اليومي"],
+        ["cashierAddSadad", "إضافة سداد الديون"],
+        ["cashierAddObligation", "إضافة التزام"],
+        ["cashierEditIqfalDate", "تعديل تاريخ التقفيل"]
+      ]
+    };
+
     const DEFAULT_SETTINGS = {
       shops: [
         { id: "s1", name: "تلال العالية", color: "#16a34a", tawseelEnabled: true, is24h: false, openTime: "07:00", closeTime: "23:59" },
@@ -436,19 +511,17 @@
       kafilName: "صاحب المحلات",
       kafilGreeting: "أهلاً وسهلاً بك",
       indicators: { ...DEFAULT_INDICATORS },
-      permissions: { visitorTotals: true, visitorDuty: true }
+      permissions: { ...DEFAULT_PERMISSIONS }
     };
 
     function safeClone(obj) {
       if (typeof structuredClone === "function") return structuredClone(obj);
       return JSON.parse(JSON.stringify(obj));
     }
-
     function safeNum(v, fallback = 0) {
       const n = Number(v);
       return Number.isFinite(n) ? n : fallback;
     }
-
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -457,11 +530,9 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
     }
-
     function looksLikeEmail(val) {
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(val || "").trim());
     }
-
     function sanitizeActorLabel(raw, fallbackRole = currentRole) {
       const txt = String(raw || "").trim();
       if (!txt || looksLikeEmail(txt)) {
@@ -483,6 +554,7 @@
     let sessionCashier = null;
     let activeWorkspaceTab = "zubayin";
     let activeShopId = "s1";
+    let activePermSubTab = "visitor";
     let customerSearch = "";
     let iqfalDate = saudiTodayKey();
     let heartClicks = 0, heartTimer = null;
@@ -490,13 +562,14 @@
     function saudiNowParts() {
       const fmtParts = new Intl.DateTimeFormat("en-GB", {
         timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit",
-        hour: "2-digit", minute: "2-digit", hour12: false
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
       }).formatToParts(new Date());
       const get = (t) => fmtParts.find((p) => p.type === t)?.value || "00";
       return {
         date: `${get("year")}-${get("month")}-${get("day")}`,
         hour: Number(get("hour")),
         minute: Number(get("minute")),
+        second: Number(get("second")),
         mins: Number(get("hour")) * 60 + Number(get("minute"))
       };
     }
@@ -506,6 +579,21 @@
       const [y, m] = String(ym || monthKey()).split("-").map(Number);
       return new Date(y || 2026, m || 1, 0).getDate();
     }
+
+    function formatSaudiHeaderDateTime() {
+      const now = new Date();
+      const weekday = new Intl.DateTimeFormat("ar-SA", { timeZone: "Asia/Riyadh", weekday: "long" }).format(now);
+      const gregorian = new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { timeZone: "Asia/Riyadh", year: "numeric", month: "numeric", day: "numeric" }).format(now);
+      const hijri = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { timeZone: "Asia/Riyadh", year: "numeric", month: "numeric", day: "numeric" }).format(now);
+      const time = new Intl.DateTimeFormat("ar-SA", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).format(now);
+      return `${weekday} — ${gregorian} — ${hijri} — ${time}`;
+    }
+
+    function updateHeaderClock() {
+      const el = document.getElementById("header-subtitle");
+      if (el) el.textContent = formatSaudiHeaderDateTime();
+    }
+
     function fmt(n) { return `${safeNum(n).toLocaleString("en-US", { maximumFractionDigits: 2 })} ${CURRENCY}`; }
     function fmtNum(n) { return safeNum(n).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
     function isAdminRoute() {
@@ -532,9 +620,7 @@
 
     document.addEventListener("focusin", (e) => {
       const el = e.target;
-      if (el && el.tagName === "INPUT" && el.type === "number" && !el.dataset.noSmart) {
-        el.select();
-      }
+      if (el && el.tagName === "INPUT" && el.type === "number" && !el.dataset.noSmart) el.select();
     });
     document.addEventListener("blur", (e) => {
       const el = e.target;
@@ -586,31 +672,20 @@
       const p2 = hasP2 ? periodSpan(w.start2, w.end2) : null;
       const totalMins = p1.len + (p2 ? p2.len : 0);
       const overnight = p1.overnight || Boolean(p2 && p2.overnight);
-
       const inSpan = (sp) => {
         if (nowMin >= sp.s && nowMin < sp.e) return nowMin - sp.s;
         if (sp.overnight && (nowMin + 1440) >= sp.s && (nowMin + 1440) < sp.e) return (nowMin + 1440) - sp.s;
         return -1;
       };
-
       const el1 = inSpan(p1);
-      if (el1 >= 0) {
-        return { status: "active", label: "نشط الآن", order: 1, totalMins, elapsed: el1, remaining: p1.len - el1, pct1: Math.min(100, (el1 / p1.len) * 100), pct2: 0, hasP2, overnight };
-      }
+      if (el1 >= 0) return { status: "active", label: "نشط الآن", order: 1, totalMins, elapsed: el1, remaining: p1.len - el1, pct1: Math.min(100, (el1 / p1.len) * 100), pct2: 0, hasP2, overnight };
       if (p2) {
         const el2 = inSpan(p2);
-        if (el2 >= 0) {
-          return { status: "active", label: "نشط الآن", order: 1, totalMins, elapsed: p1.len + el2, remaining: p2.len - el2, pct1: 100, pct2: Math.min(100, (el2 / p2.len) * 100), hasP2: true, overnight };
-        }
+        if (el2 >= 0) return { status: "active", label: "نشط الآن", order: 1, totalMins, elapsed: p1.len + el2, remaining: p2.len - el2, pct1: 100, pct2: Math.min(100, (el2 / p2.len) * 100), hasP2: true, overnight };
         const bStart = p1.e % 1440, bEnd = p2.s % 1440;
-        const brk = periodSpan(
-          `${String(Math.floor(bStart / 60)).padStart(2, "0")}:${String(bStart % 60).padStart(2, "0")}`,
-          `${String(Math.floor(bEnd / 60)).padStart(2, "0")}:${String(bEnd % 60).padStart(2, "0")}`
-        );
+        const brk = periodSpan(`${String(Math.floor(bStart / 60)).padStart(2, "0")}:${String(bStart % 60).padStart(2, "0")}`, `${String(Math.floor(bEnd / 60)).padStart(2, "0")}:${String(bEnd % 60).padStart(2, "0")}`);
         const inBrk = inSpan(brk);
-        if (inBrk >= 0) {
-          return { status: "break", label: "في استراحة", order: 2, totalMins, elapsed: p1.len, remaining: brk.len - inBrk, pct1: 100, pct2: 0, hasP2: true, overnight };
-        }
+        if (inBrk >= 0) return { status: "break", label: "في استراحة", order: 2, totalMins, elapsed: p1.len, remaining: brk.len - inBrk, pct1: 100, pct2: 0, hasP2: true, overnight };
       }
       let wait = p1.s - nowMin;
       if (wait <= 0) wait += 1440;
@@ -623,47 +698,15 @@
       const timeTag = w.start2 && w.end2 ? `${escapeHtml(w.start)}-${escapeHtml(w.end)} | ${escapeHtml(w.start2)}-${escapeHtml(w.end2)}` : `${escapeHtml(w.start)}-${escapeHtml(w.end)}`;
       const hrsText = `${(ev.totalMins / 60).toFixed(ev.totalMins % 60 === 0 ? 0 : 1)} ساعة`;
       const remLow = ev.status === "active" && ev.remaining < 10;
-
       let bodyHtml = "";
       if (ev.status === "active") {
-        bodyHtml = `
-          <div class="shift-track-wrap">
-            <div class="shift-seg"><div class="shift-seg-fill" style="width:${ev.pct1.toFixed(1)}%"></div></div>
-            ${ev.hasP2 ? `<div class="shift-break-gap" title="استراحة"></div><div class="shift-seg"><div class="shift-seg-fill" style="width:${ev.pct2.toFixed(1)}%"></div></div>` : ""}
-          </div>
-          <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;">
-            <span>مضى: ${fmtDur(ev.elapsed)}</span>
-            <span class="${remLow ? "c-red" : ""}">المتبقي: ${fmtDur(ev.remaining)}</span>
-          </div>`;
+        bodyHtml = `<div class="shift-track-wrap"><div class="shift-seg"><div class="shift-seg-fill" style="width:${ev.pct1.toFixed(1)}%"></div></div>${ev.hasP2 ? `<div class="shift-break-gap"></div><div class="shift-seg"><div class="shift-seg-fill" style="width:${ev.pct2.toFixed(1)}%"></div></div>` : ""}</div><div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;"><span>مضى: ${fmtDur(ev.elapsed)}</span><span class="${remLow ? "c-red" : ""}">المتبقي: ${fmtDur(ev.remaining)}</span></div>`;
       } else if (ev.status === "break") {
-        bodyHtml = `
-          <div class="shift-track-wrap">
-            <div class="shift-seg"><div class="shift-seg-fill" style="width:100%"></div></div>
-            <div class="shift-break-gap"></div>
-            <div class="shift-seg"><div class="shift-seg-fill" style="width:0%"></div></div>
-          </div>
-          <div style="font-size:0.82rem;font-weight:700;color:#d97706;">متبقي لنهاية الاستراحة: ${fmtDur(ev.remaining)}</div>`;
+        bodyHtml = `<div class="shift-track-wrap"><div class="shift-seg"><div class="shift-seg-fill" style="width:100%"></div></div><div class="shift-break-gap"></div><div class="shift-seg"><div class="shift-seg-fill" style="width:0%"></div></div></div><div style="font-size:0.82rem;font-weight:700;color:#d97706;">متبقي: ${fmtDur(ev.remaining)}</div>`;
       } else {
-        bodyHtml = `<div class="muted" style="margin-top:6px;">يبدأ: ${escapeHtml(ev.nextStart)} (بعد ${fmtDur(ev.remaining)})</div>`;
+        bodyHtml = `<div class="muted" style="margin-top:6px;">${escapeHtml(ev.nextStart)} (${fmtDur(ev.remaining)})</div>`;
       }
-
-      return `
-        <div class="worker-card">
-          <div class="duty-green-line"></div>
-          <div class="worker-top">
-            <div>
-              <strong>${escapeHtml(w.name)}</strong>
-              <span class="muted">${w.job ? " — " + escapeHtml(w.job) : ""}</span>
-              <div class="muted">${timeTag} ${ev.overnight ? "• اليوم التالي" : ""}</div>
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span class="worker-hours-big">${hrsText}</span>
-              <span class="badge-st ${badgeCls}">● ${ev.label}</span>
-              ${showEdit ? `<button class="btn-outline btn-sm" onclick="openEditWorkerModal('${escapeHtml(w.id)}')">تعديل</button>` : ""}
-            </div>
-          </div>
-          ${bodyHtml}
-        </div>`;
+      return `<div class="worker-card"><div class="duty-green-line"></div><div class="worker-top"><div><strong>${escapeHtml(w.name)}</strong><span class="muted">${w.job ? " — " + escapeHtml(w.job) : ""}</span><div class="muted">${timeTag}</div></div><div style="display:flex;align-items:center;gap:6px;"><span class="worker-hours-big">${hrsText}</span><span class="badge-st ${badgeCls}">● ${ev.label}</span>${showEdit ? `<button class="btn-outline btn-sm" onclick="openEditWorkerModal('${escapeHtml(w.id)}')">تعديل</button>` : ""}</div></div>${bodyHtml}</div>`;
     }
 
     function applyRoleBodyClass() {
@@ -687,6 +730,7 @@
     function navigate(view) {
       applyRoleBodyClass();
       renderBanner();
+      updateHeaderClock();
       const isAdmin = currentRole === "admin";
       document.getElementById("public-nav").classList.toggle("hidden", isAdmin);
       document.getElementById("admin-nav").classList.toggle("hidden", !isAdmin);
@@ -723,9 +767,7 @@
     }
     function initPinPad() {
       const keys = ["1","2","3","4","5","6","7","8","9","مسح","0","⌫"];
-      document.getElementById("pin-pad").innerHTML = keys.map((k) =>
-        `<button type="button" class="btn-secondary" onclick="pressPin('${k}')">${k}</button>`
-      ).join("");
+      document.getElementById("pin-pad").innerHTML = keys.map((k) => `<button type="button" class="btn-secondary" onclick="pressPin('${k}')">${k}</button>`).join("");
     }
     function pressPin(k) {
       const el = document.getElementById("pin-input");
@@ -748,7 +790,7 @@
         setLockState({ fails: 0, until: 0 });
         currentRole = "owner"; sessionCashier = null;
         activeShopId = state.shops[0]?.id || "s1";
-        activeWorkspaceTab = "performance";
+        activeWorkspaceTab = state.permissions.ownerPerformance ? "performance" : "zubayin";
         document.getElementById("pin-input").value = "";
         return navigate("workspace");
       }
@@ -807,6 +849,10 @@
       navigate("admin-login");
     }
 
+    function hasPerm(key) {
+      if (currentRole === "admin") return true;
+      return Boolean(state.permissions?.[key]);
+    }
     function canEditShop(shopId) {
       if (currentRole === "admin") return true;
       if (currentRole === "cashier") return Boolean(sessionCashier && shopId === sessionCashier.shopId);
@@ -848,7 +894,7 @@
           state.kafilName = sanitizeActorLabel(d.kafilName, "owner");
           state.kafilGreeting = d.kafilGreeting || "أهلاً وسهلاً بك";
           state.indicators = { ...DEFAULT_INDICATORS, ...(d.indicators || {}) };
-          state.permissions = { ...DEFAULT_SETTINGS.permissions, ...(d.permissions || {}) };
+          state.permissions = { ...DEFAULT_PERMISSIONS, ...(d.permissions || {}) };
         }
         const [cdS, cuS, baS, duS, iqS, obS, seS] = await Promise.all([
           db.collection(COL.COMPANY_DEBTS).get(),
@@ -917,7 +963,6 @@
       return { cash, shabaka, total: cash + shabaka, count, extras };
     }
 
-    /* HOME */
     function renderHome() {
       const today = saudiTodayKey();
       document.getElementById("visitor-date").textContent = today;
@@ -925,17 +970,16 @@
       document.getElementById("visitor-shops-grid").innerHTML = state.shops.map((s) => {
         const c = computeIqfal(s, state.iqfals.find((r) => r.shopId === s.id && r.date === today));
         const zu = state.customerDebts.filter((d) => d.shopId === s.id).reduce((a, b) => a + safeNum(b.amount), 0);
-        const co = state.companyDebts.filter((d) => d.shopId === s.id).reduce((a, b) => a + safeNum(b.amount), 0);
+        const co = state.companyDebts.filter((d) => d.shopId === s.id && safeNum(d.amount) > 0).reduce((a, b) => a + safeNum(b.amount), 0);
         gSales += c.total; gZu += zu; gCo += co;
-        return `<div class="item-card"><strong>${escapeHtml(s.name)}</strong><div class="list-row"><span>إجمالي اليوم</span><strong>${fmt(c.total)}</strong></div><div class="list-row"><span>ديون الزبائن</span><strong>${fmt(zu)}</strong></div><div class="list-row"><span>ديون الشركات</span><strong>${fmt(co)}</strong></div></div>`;
+        return `<div class="item-card"><strong>${escapeHtml(s.name)}</strong>${hasPerm("visitorIqfal") ? `<div class="list-row"><span>إجمالي اليوم</span><strong>${fmt(c.total)}</strong></div>` : ""}${hasPerm("visitorZubayin") ? `<div class="list-row"><span>ديون الزبائن</span><strong>${fmt(zu)}</strong></div>` : ""}${hasPerm("visitorSharikat") ? `<div class="list-row"><span>ديون الشركات</span><strong>${fmt(co)}</strong></div>` : ""}</div>`;
       }).join("");
-      document.getElementById("visitor-totals-card").classList.toggle("hidden", !state.permissions.visitorTotals);
+      document.getElementById("visitor-totals-card").classList.toggle("hidden", !hasPerm("visitorTotals"));
       document.getElementById("visitor-totals-summary").innerHTML = `<div class="duty-stat"><span class="lbl">المبيعات</span><span class="num">${fmt(gSales)}</span></div><div class="duty-stat"><span class="lbl">الزبائن</span><span class="num">${fmt(gZu)}</span></div><div class="duty-stat"><span class="lbl">الشركات</span><span class="num">${fmt(gCo)}</span></div>`;
-      document.getElementById("visitor-duty-card").classList.toggle("hidden", !state.permissions.visitorDuty);
-      document.getElementById("visitor-duty-list").innerHTML = state.duty.map((w) => renderWorkerCardHTML(w, false)).join("") || `<p class="muted">لا يوجد دوام</p>`;
+      document.getElementById("visitor-duty-card").classList.toggle("hidden", !hasPerm("visitorDuty"));
+      document.getElementById("visitor-duty-list").innerHTML = state.duty.map((w) => renderWorkerCardHTML(w, false)).join("") || `<p class="muted">—</p>`;
     }
 
-    /* WORKSPACE */
     function renderWorkspace() {
       const titleEl = document.getElementById("ws-title"), subEl = document.getElementById("ws-sub");
       const badgeEl = document.getElementById("ws-badge"), greetEl = document.getElementById("ws-greeting");
@@ -945,22 +989,36 @@
       if (isOwner) {
         const kName = sanitizeActorLabel(state.kafilName, "owner");
         if (state.kafilGreeting) { greetEl.textContent = `${state.kafilGreeting} — ${kName}`; greetEl.classList.remove("hidden"); }
-        titleEl.textContent = "صفحة الكفيل"; subEl.textContent = "عرض جميع المحلات ولوحة الأداء";
+        titleEl.textContent = "صفحة الكفيل"; subEl.textContent = "";
         badgeEl.textContent = "للعرض فقط"; badgeEl.className = "role-badge badge-view";
       } else if (isAdmin) {
-        titleEl.textContent = "صفحة المدير"; subEl.textContent = "إدارة كاملة لجميع البقالات";
+        titleEl.textContent = "صفحة المدير"; subEl.textContent = "";
         badgeEl.textContent = "صلاحية كاملة"; badgeEl.className = "role-badge badge-full";
       } else {
         const shop = shopById(sessionCashier.shopId); activeShopId = shop.id;
         const cName = sanitizeActorLabel(sessionCashier.name, "cashier");
         if (sessionCashier.greeting) { greetEl.textContent = `${sessionCashier.greeting} — ${cName}`; greetEl.classList.remove("hidden"); }
-        titleEl.textContent = shop.name; subEl.textContent = `الكاشير: ${cName}`;
+        titleEl.textContent = shop.name; subEl.textContent = cName;
         badgeEl.textContent = "صفحة الكاشير"; badgeEl.className = "role-badge badge-cashier";
       }
 
       document.getElementById("btn-ws-admin-full").classList.toggle("hidden", !isAdmin);
-      document.getElementById("tab-btn-performance").classList.toggle("hidden", currentRole === "cashier");
-      if (currentRole === "cashier" && activeWorkspaceTab === "performance") activeWorkspaceTab = "zubayin";
+
+      const tabMap = {
+        zubayin: !isOwner || hasPerm("ownerZubayin"),
+        sharikat: !isOwner || hasPerm("ownerSharikat"),
+        iqfal: !isOwner || hasPerm("ownerIqfal"),
+        duty: !isOwner || hasPerm("ownerDuty"),
+        obligations: !isOwner || hasPerm("ownerObligations"),
+        performance: currentRole !== "cashier" && (!isOwner || hasPerm("ownerPerformance"))
+      };
+
+      document.querySelectorAll(".top-tab").forEach((b) => {
+        b.classList.toggle("hidden", !tabMap[b.dataset.wtab]);
+      });
+      if (!tabMap[activeWorkspaceTab]) {
+        activeWorkspaceTab = Object.keys(tabMap).find((k) => tabMap[k]) || "zubayin";
+      }
       switchWorkspaceTab(activeWorkspaceTab);
     }
 
@@ -980,47 +1038,130 @@
       return `<div class="shop-switch">${state.shops.map((s) => `<button class="shop-btn ${s.id === activeShopId ? "active" : ""}" onclick="activeShopId='${escapeHtml(s.id)}'; switchWorkspaceTab(activeWorkspaceTab);">${escapeHtml(s.name)}</button>`).join("")}</div>`;
     }
 
-    /* ZUBAYIN */
+    function buildZubayinAnalytics(rows) {
+      const today = saudiTodayKey();
+      const totalCount = rows.length;
+      let maxTotalCustomer = null;
+      const todayEntries = [];
+
+      rows.forEach((d) => {
+        const amt = safeNum(d.amount);
+        if (!maxTotalCustomer || amt > safeNum(maxTotalCustomer.amount)) maxTotalCustomer = d;
+        const todayAdd = (d.history || [])
+          .filter((h) => h.date === today && safeNum(h.amount) > 0)
+          .reduce((a, h) => a + safeNum(h.amount), 0);
+        if (todayAdd > 0) todayEntries.push({ name: d.name || "زبون", amount: todayAdd });
+      });
+
+      const todayCount = todayEntries.length;
+      const todayTotal = todayEntries.reduce((a, x) => a + x.amount, 0);
+      let maxToday = null, minToday = null;
+      todayEntries.forEach((x) => {
+        if (!maxToday || x.amount > maxToday.amount) maxToday = x;
+        if (!minToday || x.amount < minToday.amount) minToday = x;
+      });
+
+      return `
+        <div class="analytics-box">
+          <div class="analytics-cell"><span class="lbl">العدد</span><div class="val">${totalCount}</div></div>
+          <div class="analytics-cell"><span class="lbl">الأعلى</span><div class="val">${maxTotalCustomer ? fmt(maxTotalCustomer.amount) : "—"}</div><div class="sub">${maxTotalCustomer ? escapeHtml(maxTotalCustomer.name) : "—"}</div></div>
+          <div class="analytics-cell"><span class="lbl">اليوم</span><div class="val">${todayCount}</div><div class="sub">${fmt(todayTotal)}</div></div>
+          <div class="analytics-cell"><span class="lbl">أعلى اليوم</span><div class="val">${maxToday ? fmt(maxToday.amount) : "—"}</div><div class="sub">${maxToday ? escapeHtml(maxToday.name) : "—"}</div></div>
+          <div class="analytics-cell"><span class="lbl">أدنى اليوم</span><div class="val">${minToday ? fmt(minToday.amount) : "—"}</div><div class="sub">${minToday ? escapeHtml(minToday.name) : "—"}</div></div>
+        </div>`;
+    }
+
     function renderWorkspaceZubayin() {
-      const canWrite = currentRole === "admin" || currentRole === "cashier";
+      const canAdd = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierAddZubayin"));
+      const canPay = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierPayZubayin"));
       const sid = currentRole === "cashier" ? sessionCashier.shopId : activeShopId;
+      const allShopRows = state.customerDebts.filter((d) => d.shopId === sid);
+      const rows = allShopRows.filter((d) => !customerSearch || String(d.name || "").includes(customerSearch));
       const grandZu = state.customerDebts.reduce((a, b) => a + safeNum(b.amount), 0);
-      const shopRows = state.customerDebts.filter((d) => d.shopId === sid && (!customerSearch || String(d.name || "").includes(customerSearch)));
-      const shopTotal = state.customerDebts.filter((d) => d.shopId === sid).reduce((a, b) => a + safeNum(b.amount), 0);
+      const shopTotal = allShopRows.reduce((a, b) => a + safeNum(b.amount), 0);
       const totalsHtml = currentRole === "cashier"
-        ? `<div class="total-box"><span>إجمالي (${escapeHtml(shopName(sid))})</span><strong>${fmt(shopTotal)}</strong></div>`
+        ? `<div class="total-box"><span>${escapeHtml(shopName(sid))}</span><strong>${fmt(shopTotal)}</strong></div>`
         : `<div class="total-grand"><span>المجموع الكلي</span><strong>${fmt(grandZu)}</strong></div>`;
-      const listHtml = shopRows.map((d) => {
+
+      const listHtml = rows.map((d) => {
         const locked = isDayLockedForCashier(d.shopId, saudiTodayKey());
-        const buttons = canWrite
-          ? `<div class="btn-row-4"><button class="btn-primary btn-sm" ${locked ? "disabled" : ""} onclick="openDebtAdjustModal('customer','${escapeHtml(d.id)}','add')">إضافة دين +</button><button class="btn-secondary btn-sm" ${locked ? "disabled" : ""} onclick="openDebtAdjustModal('customer','${escapeHtml(d.id)}','pay')">سداد -</button><button class="btn-outline btn-sm" onclick="openHistoryModal('customer','${escapeHtml(d.id)}')">السجل</button><button class="btn-danger btn-sm" ${locked ? "disabled" : ""} onclick="confirmDeleteRecord('customer','${escapeHtml(d.id)}')">حذف</button></div>`
+        const buttons = (currentRole === "admin" || currentRole === "cashier")
+          ? `<div class="btn-row-4">
+              <button class="btn-primary btn-sm" ${locked || !canAdd ? "disabled" : ""} onclick="openDebtAdjustModal('customer','${escapeHtml(d.id)}','add')">+ دين</button>
+              <button class="btn-secondary btn-sm" ${locked || !canPay ? "disabled" : ""} onclick="openDebtAdjustModal('customer','${escapeHtml(d.id)}','pay')">- سداد</button>
+              <button class="btn-outline btn-sm" onclick="openHistoryModal('customer','${escapeHtml(d.id)}')">السجل</button>
+              <button class="btn-danger btn-sm" ${locked || currentRole !== "admin" ? "disabled" : ""} onclick="confirmDeleteRecord('customer','${escapeHtml(d.id)}')">حذف</button>
+            </div>`
           : `<button class="btn-outline btn-sm" style="width:100%;margin-top:8px;" onclick="openHistoryModal('customer','${escapeHtml(d.id)}')">السجل</button>`;
         return `<div class="item-card"><div class="item-top"><strong>${escapeHtml(d.name)}</strong><span class="item-amt">${fmt(d.amount)}</span></div>${buttons}</div>`;
-      }).join("") || `<p class="muted">لا توجد سجلات</p>`;
-      document.getElementById("ws-section-content").innerHTML = `<div class="card"><h3 style="font-weight:800;margin-bottom:8px;">ديون الزبائن</h3><input placeholder="ابحث عن زبون..." value="${escapeHtml(customerSearch)}" oninput="customerSearch=this.value.trim(); renderWorkspaceZubayin();" style="margin-bottom:10px;" />${totalsHtml}${shopSwitchHTML()}${canWrite ? `<button class="btn-primary" style="width:100%;margin-bottom:10px;" onclick="openAddEntityModal('customer','${escapeHtml(sid)}')">+ إضافة زبون جديد</button>` : ""}${listHtml}</div>`;
+      }).join("") || `<p class="muted">—</p>`;
+
+      document.getElementById("ws-section-content").innerHTML = `
+        <div class="card">
+          <h3 style="font-weight:800;margin-bottom:8px;">ديون الزبائن</h3>
+          ${buildZubayinAnalytics(allShopRows)}
+          <input placeholder="بحث..." value="${escapeHtml(customerSearch)}" oninput="customerSearch=this.value.trim(); renderWorkspaceZubayin();" style="margin-bottom:10px;" />
+          ${totalsHtml}
+          ${shopSwitchHTML()}
+          ${canAdd ? `<button class="btn-primary" style="width:100%;margin-bottom:10px;" onclick="openAddEntityModal('customer','${escapeHtml(sid)}')">+ إضافة</button>` : ""}
+          ${listHtml}
+        </div>`;
     }
 
-    /* SHARIKAT */
+    function buildSharikatAnalytics(rows) {
+      const positive = rows.filter((d) => safeNum(d.amount) > 0);
+      const count = positive.length;
+      const total = positive.reduce((a, d) => a + safeNum(d.amount), 0);
+      let maxRec = null, minRec = null;
+      positive.forEach((d) => {
+        const amt = safeNum(d.amount);
+        if (!maxRec || amt > safeNum(maxRec.amount)) maxRec = d;
+        if (!minRec || amt < safeNum(minRec.amount)) minRec = d;
+      });
+      return `
+        <div class="analytics-box">
+          <div class="analytics-cell"><span class="lbl">العدد</span><div class="val">${count}</div></div>
+          <div class="analytics-cell"><span class="lbl">المجموع</span><div class="val">${fmt(total)}</div></div>
+          <div class="analytics-cell"><span class="lbl">الأعلى</span><div class="val">${maxRec ? fmt(maxRec.amount) : "—"}</div><div class="sub">${maxRec ? escapeHtml(maxRec.companyName || "—") : "—"}</div></div>
+          <div class="analytics-cell"><span class="lbl">الأدنى</span><div class="val">${minRec ? fmt(minRec.amount) : "—"}</div><div class="sub">${minRec ? escapeHtml(minRec.companyName || "—") : "—"}</div></div>
+        </div>`;
+    }
+
     function renderWorkspaceSharikat() {
-      const canWrite = currentRole === "admin" || currentRole === "cashier";
+      const canAdd = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierAddSharikat"));
+      const canPay = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierPaySharikat"));
       const sid = currentRole === "cashier" ? sessionCashier.shopId : activeShopId;
-      const grandCo = state.companyDebts.reduce((a, b) => a + safeNum(b.amount), 0);
-      const shopRows = state.companyDebts.filter((d) => d.shopId === sid);
-      const shopTotal = shopRows.reduce((a, b) => a + safeNum(b.amount), 0);
+      const allShopRows = state.companyDebts.filter((d) => d.shopId === sid);
+      const grandCo = state.companyDebts.filter((d) => safeNum(d.amount) > 0).reduce((a, b) => a + safeNum(b.amount), 0);
+      const shopTotal = allShopRows.filter((d) => safeNum(d.amount) > 0).reduce((a, b) => a + safeNum(b.amount), 0);
       const totalsHtml = currentRole === "cashier"
-        ? `<div class="total-box"><span>إجمالي (${escapeHtml(shopName(sid))})</span><strong>${fmt(shopTotal)}</strong></div>`
+        ? `<div class="total-box"><span>${escapeHtml(shopName(sid))}</span><strong>${fmt(shopTotal)}</strong></div>`
         : `<div class="total-grand"><span>المجموع الكلي</span><strong>${fmt(grandCo)}</strong></div>`;
-      const listHtml = shopRows.map((d) => {
+
+      const listHtml = allShopRows.map((d) => {
         const locked = isDayLockedForCashier(d.shopId, saudiTodayKey());
-        const buttons = canWrite
-          ? `<div class="btn-row-4"><button class="btn-primary btn-sm" ${locked ? "disabled" : ""} onclick="openDebtAdjustModal('company','${escapeHtml(d.id)}','add')">إضافة دين +</button><button class="btn-secondary btn-sm" ${locked ? "disabled" : ""} onclick="openDebtAdjustModal('company','${escapeHtml(d.id)}','pay')">سداد -</button><button class="btn-outline btn-sm" onclick="openHistoryModal('company','${escapeHtml(d.id)}')">السجل</button><button class="btn-danger btn-sm" ${locked ? "disabled" : ""} onclick="confirmDeleteRecord('company','${escapeHtml(d.id)}')">حذف</button></div>`
+        const buttons = (currentRole === "admin" || currentRole === "cashier")
+          ? `<div class="btn-row-4">
+              <button class="btn-primary btn-sm" ${locked || !canAdd ? "disabled" : ""} onclick="openDebtAdjustModal('company','${escapeHtml(d.id)}','add')">+ دين</button>
+              <button class="btn-secondary btn-sm" ${locked || !canPay ? "disabled" : ""} onclick="openDebtAdjustModal('company','${escapeHtml(d.id)}','pay')">- سداد</button>
+              <button class="btn-outline btn-sm" onclick="openHistoryModal('company','${escapeHtml(d.id)}')">السجل</button>
+              <button class="btn-danger btn-sm" ${locked || currentRole !== "admin" ? "disabled" : ""} onclick="confirmDeleteRecord('company','${escapeHtml(d.id)}')">حذف</button>
+            </div>`
           : `<button class="btn-outline btn-sm" style="width:100%;margin-top:8px;" onclick="openHistoryModal('company','${escapeHtml(d.id)}')">السجل</button>`;
         return `<div class="item-card"><div class="item-top"><strong>${escapeHtml(d.companyName || "شركة")}</strong><span class="item-amt">${fmt(d.amount)}</span></div>${buttons}</div>`;
-      }).join("") || `<p class="muted">لا توجد سجلات</p>`;
-      document.getElementById("ws-section-content").innerHTML = `<div class="card"><h3 style="font-weight:800;margin-bottom:8px;">ديون الشركات</h3>${totalsHtml}${shopSwitchHTML()}${canWrite ? `<button class="btn-primary" style="width:100%;margin-bottom:10px;" onclick="openAddEntityModal('company','${escapeHtml(sid)}')">+ إضافة شركة جديدة</button>` : ""}${listHtml}</div>`;
+      }).join("") || `<p class="muted">—</p>`;
+
+      document.getElementById("ws-section-content").innerHTML = `
+        <div class="card">
+          <h3 style="font-weight:800;margin-bottom:8px;">ديون الشركات</h3>
+          ${buildSharikatAnalytics(allShopRows)}
+          ${totalsHtml}
+          ${shopSwitchHTML()}
+          ${canAdd ? `<button class="btn-primary" style="width:100%;margin-bottom:10px;" onclick="openAddEntityModal('company','${escapeHtml(sid)}')">+ إضافة</button>` : ""}
+          ${listHtml}
+        </div>`;
     }
 
-    /* IQFAL */
     function renderWorkspaceIqfal() {
       const sid = currentRole === "cashier" ? sessionCashier.shopId : activeShopId;
       const shop = shopById(sid);
@@ -1028,7 +1169,11 @@
       const c = computeIqfal(shop, rec);
       const sadad = getDaySadad(sid, iqfalDate);
       const isLocked = Boolean(rec.locked);
-      const isDisabled = currentRole === "owner" || (currentRole === "cashier" && isLocked);
+      const canSave = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierSaveIqfal"));
+      const canAddSadad = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierAddSadad"));
+      const canEditDate = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierEditIqfalDate"));
+      const canReopen = currentRole === "admin" || (currentRole === "owner" && hasPerm("ownerSadad")) || (currentRole === "visitor" && hasPerm("visitorReopenIqfal"));
+      const isDisabled = currentRole === "owner" || (currentRole === "cashier" && isLocked) || !canSave;
       const disabledAttr = isDisabled ? "disabled" : "";
 
       const deliveryHtml = shop.tawseelEnabled ? `
@@ -1039,25 +1184,22 @@
             <div class="iqfal-cell"><label>شبكة</label><input type="number" step="0.01" id="iq-del-shabaka" value="${safeNum(rec.delShabaka)}" ${disabledAttr} oninput="recalcIqfalBox()" /></div>
             <div class="iqfal-cell"><label>دين</label><input type="number" step="0.01" id="iq-del-dain" value="${safeNum(rec.delDain)}" ${disabledAttr} oninput="recalcIqfalBox()" /></div>
           </div>
-          <div class="iqfal-total-pill" id="iq-del-total-pill">الإجمالي: ${fmt(c.delTotal)}</div>
+          <div class="iqfal-total-pill" id="iq-del-total-pill">${fmt(c.delTotal)}</div>
         </div>
         <div class="iqfal-card-net" id="iq-net-card"></div>
         <div class="iqfal-bottom-bar" id="iq-bottom-bar"></div>` : "";
 
+      const showSadad = currentRole === "admin" || (currentRole === "owner" && hasPerm("ownerSadad")) || (currentRole === "visitor" && hasPerm("visitorSadad")) || currentRole === "cashier";
       const sadadListHtml = sadad.extras.map((x) => {
         const actorLabel = sanitizeActorLabel(x.actor, "cashier");
-        return `
-          <div class="list-row">
-            <span>${x.method === "shabaka" ? "شبكة" : "كاش"} — <strong>${fmt(x.amount)}</strong> <span class="muted">(${escapeHtml(actorLabel)})</span></span>
-            ${currentRole === "admin" ? `<button class="btn-danger btn-sm" onclick="deleteSadadExtra('${escapeHtml(x.id)}')">حذف</button>` : ""}
-          </div>`;
+        return `<div class="list-row"><span>${x.method === "shabaka" ? "شبكة" : "كاش"} — <strong>${fmt(x.amount)}</strong> <span class="muted">${escapeHtml(actorLabel)}</span></span>${currentRole === "admin" ? `<button class="btn-danger btn-sm" onclick="deleteSadadExtra('${escapeHtml(x.id)}')">حذف</button>` : ""}</div>`;
       }).join("");
 
       document.getElementById("ws-section-content").innerHTML = `
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-            <h3 style="font-weight:800;">التقفيل اليومي — ${escapeHtml(shop.name)}</h3>
-            <input type="date" id="iq-date" value="${escapeHtml(iqfalDate)}" style="max-width:170px;" ${currentRole === "cashier" ? "readonly" : ""} onchange="iqfalDate=this.value; renderWorkspaceIqfal();" />
+            <h3 style="font-weight:800;">${escapeHtml(shop.name)}</h3>
+            <input type="date" id="iq-date" value="${escapeHtml(iqfalDate)}" style="max-width:170px;" ${!canEditDate ? "readonly" : ""} onchange="iqfalDate=this.value; renderWorkspaceIqfal();" />
           </div>
           ${shopSwitchHTML()}
           <div class="iqfal-card-main">
@@ -1067,27 +1209,27 @@
               <div class="iqfal-cell"><label>شبكة</label><input type="number" step="0.01" id="iq-shabaka" value="${safeNum(rec.shabaka)}" ${disabledAttr} oninput="recalcIqfalBox()" /></div>
               <div class="iqfal-cell"><label>دين</label><input type="number" step="0.01" id="iq-dain" value="${safeNum(rec.dain)}" ${disabledAttr} oninput="recalcIqfalBox()" /></div>
             </div>
-            <div class="iqfal-total-pill" id="iq-main-total-pill">الإجمالي: ${fmt(c.total)}</div>
+            <div class="iqfal-total-pill" id="iq-main-total-pill">${fmt(c.total)}</div>
             <div class="iqfal-sep-row">
               <strong>فواتير</strong>
               <input type="number" step="0.01" id="iq-invoices" value="${safeNum(rec.invoices)}" ${disabledAttr} style="max-width:140px;text-align:center;font-weight:800;" />
             </div>
-            <div class="iqfal-sep-row" style="flex-direction:column;align-items:stretch;">
+            ${showSadad ? `<div class="iqfal-sep-row" style="flex-direction:column;align-items:stretch;">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-                <strong>سداد ديون</strong>
-                ${currentRole !== "owner" && !isDisabled ? `<button class="btn-primary btn-sm" onclick="openAddSadadModal('${escapeHtml(sid)}','${escapeHtml(iqfalDate)}')">+ إضافة سداد</button>` : ""}
+                <strong>سداد الديون</strong>
+                ${currentRole !== "owner" && canAddSadad ? `<button class="btn-primary btn-sm" onclick="openAddSadadModal('${escapeHtml(sid)}','${escapeHtml(iqfalDate)}')">+ سداد</button>` : ""}
               </div>
               <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.86rem;margin-top:4px;">
-                <span>المجموع: <strong>${fmt(sadad.total)}</strong> (${sadad.count} عملاء)</span>
-                <span>كاش: <strong>${fmt(sadad.cash)}</strong> | شبكة: <strong>${fmt(sadad.shabaka)}</strong></span>
+                <span>${fmt(sadad.total)} (${sadad.count})</span>
+                <span>كاش: ${fmt(sadad.cash)} | شبكة: ${fmt(sadad.shabaka)}</span>
               </div>
               ${sadadListHtml ? `<div style="margin-top:6px;">${sadadListHtml}</div>` : ""}
-            </div>
+            </div>` : ""}
           </div>
           ${deliveryHtml}
           ${currentRole !== "owner" ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <button class="btn-primary" style="flex:1;" ${disabledAttr} onclick="saveIqfal('${escapeHtml(sid)}')">حفظ التقفيل</button>
-            ${currentRole === "admin" && isLocked ? `<button class="btn-danger" onclick="reopenIqfal('${escapeHtml(sid)}')">فتح التقفيل</button>` : ""}
+            <button class="btn-primary" style="flex:1;" ${disabledAttr} onclick="saveIqfal('${escapeHtml(sid)}')">حفظ</button>
+            ${currentRole === "admin" && isLocked && canReopen ? `<button class="btn-danger" onclick="reopenIqfal('${escapeHtml(sid)}')">فتح التقفيل</button>` : ""}
           </div>` : ""}
         </div>`;
       recalcIqfalBox();
@@ -1105,23 +1247,20 @@
         delDain: safeNum(document.getElementById("iq-del-dain")?.value)
       });
       const mainPill = document.getElementById("iq-main-total-pill");
-      if (mainPill) mainPill.textContent = `الإجمالي: ${fmt(c.total)}`;
+      if (mainPill) mainPill.textContent = fmt(c.total);
       if (shop.tawseelEnabled) {
         const delPill = document.getElementById("iq-del-total-pill");
-        if (delPill) delPill.textContent = `الإجمالي: ${fmt(c.delTotal)}`;
+        if (delPill) delPill.textContent = fmt(c.delTotal);
         const netCard = document.getElementById("iq-net-card");
-        if (netCard) netCard.innerHTML = `<div style="text-align:center;"><span class="iqfal-ribbon">بدون التوصيل</span></div><div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px;font-weight:800;margin:6px 0;"><span>كاش: ${fmt(c.netCash)}</span><span>شبكة: ${fmt(c.netShabaka)}</span><span>دين: ${fmt(c.netDain)}</span></div><div style="font-size:1.12rem;font-weight:800;">الإجمالي: ${fmt(c.netTotal)}</div>`;
+        if (netCard) netCard.innerHTML = `<div style="text-align:center;"><span class="iqfal-ribbon">بدون التوصيل</span></div><div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px;font-weight:800;margin:6px 0;"><span>كاش: ${fmt(c.netCash)}</span><span>شبكة: ${fmt(c.netShabaka)}</span><span>دين: ${fmt(c.netDain)}</span></div><div style="font-size:1.12rem;font-weight:800;">${fmt(c.netTotal)}</div>`;
         const bBar = document.getElementById("iq-bottom-bar");
-        if (bBar) bBar.innerHTML = `<div class="iqfal-bottom-pill">إجمالي التوصيل: ${fmt(c.delTotal)}</div><div class="iqfal-bottom-pill">المجموع الكلي: ${fmt(c.total)}</div>`;
+        if (bBar) bBar.innerHTML = `<div class="iqfal-bottom-pill">${fmt(c.delTotal)}</div><div class="iqfal-bottom-pill">${fmt(c.total)}</div>`;
       }
     }
 
     function openAddSadadModal(shopId, dateStr) {
-      document.getElementById("action-title").textContent = "إضافة سداد دين";
-      document.getElementById("action-body").innerHTML = `
-        <div class="field"><label>المبلغ</label><input type="number" step="0.01" id="sd-amt" value="0" /></div>
-        <div class="field"><label>الطريقة</label><select id="sd-method"><option value="cash">كاش</option><option value="shabaka">شبكة</option></select></div>
-        <button class="btn-primary" style="width:100%" onclick="submitAddSadad('${escapeHtml(shopId)}','${escapeHtml(dateStr)}')">حفظ السداد</button>`;
+      document.getElementById("action-title").textContent = "سداد الديون";
+      document.getElementById("action-body").innerHTML = `<div class="field"><label>المبلغ</label><input type="number" step="0.01" id="sd-amt" value="0" /></div><div class="field"><label>الطريقة</label><select id="sd-method"><option value="cash">كاش</option><option value="shabaka">شبكة</option></select></div><button class="btn-primary" style="width:100%" onclick="submitAddSadad('${escapeHtml(shopId)}','${escapeHtml(dateStr)}')">حفظ</button>`;
       document.getElementById("action-modal").classList.remove("hidden");
     }
     async function submitAddSadad(shopId, dateStr) {
@@ -1132,13 +1271,13 @@
       const p = { shopId, date: dateStr, amount, method, actor, createdAt: new Date().toISOString() };
       const ref = await db.collection(COL.SADAD_EXTRA).add(p);
       state.sadadExtra.push({ id: ref.id, ...p });
-      await writeAudit("إضافة سداد", `${amount} (${method}) — ${shopName(shopId)}`);
+      await writeAudit("سداد", `${amount} (${method}) — ${shopName(shopId)}`);
       closeModal("action-modal");
       renderWorkspaceIqfal();
-      toast("تم إضافة السداد");
+      toast("تم الحفظ");
     }
     async function deleteSadadExtra(id) {
-      if (currentRole !== "admin" || !confirm("حذف هذا السداد؟")) return;
+      if (currentRole !== "admin" || !confirm("حذف؟")) return;
       await db.collection(COL.SADAD_EXTRA).doc(id).delete();
       state.sadadExtra = state.sadadExtra.filter((x) => x.id !== id);
       renderWorkspaceIqfal();
@@ -1163,8 +1302,8 @@
       const idx = state.iqfals.findIndex((r) => r.id === docId || (r.shopId === shopId && r.date === date));
       if (idx >= 0) state.iqfals[idx] = { ...state.iqfals[idx], id: docId, ...payload };
       else state.iqfals.push({ id: docId, ...payload });
-      await writeAudit("حفظ التقفيل", `${shopName(shopId)} — ${date}`);
-      toast("تم حفظ التقفيل");
+      await writeAudit("تقفيل", `${shopName(shopId)} — ${date}`);
+      toast("تم الحفظ");
       renderWorkspace();
     }
     async function reopenIqfal(shopId) {
@@ -1173,11 +1312,10 @@
       const rec = state.iqfals.find((r) => r.shopId === shopId && r.date === iqfalDate);
       if (rec) rec.locked = false;
       await writeAudit("فتح التقفيل", `${shopName(shopId)} — ${iqfalDate}`);
-      toast("تم فتح التقفيل");
+      toast("تم الفتح");
       renderWorkspace();
     }
 
-    /* WORKERS / DUTY PAGE */
     function renderWorkspaceDuty() {
       const evaluated = state.duty.map((w) => ({ w, ev: evalWorkerDuty(w) }));
       const activeCnt = evaluated.filter((x) => x.ev.status === "active").length;
@@ -1189,22 +1327,20 @@
       const shopsHtml = state.shops.map((s) => {
         const workers = evaluated.filter((x) => x.w.shopId === s.id).sort((a, b) => a.ev.order - b.ev.order);
         const sAct = workers.filter((x) => x.ev.status === "active").length;
-        return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><h3 style="font-weight:800;">${escapeHtml(s.name)}</h3><span class="badge-st st-active">نشط: ${sAct} / ${workers.length}</span></div><div class="duty-green-line"></div>${workers.map((x) => renderWorkerCardHTML(x.w, showEdit)).join("") || `<p class="muted">لا يوجد عمال</p>`}</div>`;
+        return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><h3 style="font-weight:800;">${escapeHtml(s.name)}</h3><span class="badge-st st-active">${sAct} / ${workers.length}</span></div><div class="duty-green-line"></div>${workers.map((x) => renderWorkerCardHTML(x.w, showEdit)).join("") || `<p class="muted">—</p>`}</div>`;
       }).join("");
 
-      const addBtn = showEdit ? `<button class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="openEditWorkerModal('')">+ إضافة عامل جديد</button>` : "";
+      const addBtn = showEdit ? `<button class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="openEditWorkerModal('')">+ إضافة</button>` : "";
 
       document.getElementById("ws-section-content").innerHTML = `
         <div class="card">
-          <h3 style="font-weight:800;margin-bottom:8px;">تحليل الدوام</h3>
           <div class="duty-green-line"></div>
-          <div class="duty-hours-hero"><span class="muted">مجموع ساعات اليوم</span><div class="big">${totalHours.toFixed(1)} ساعة</div></div>
+          <div class="duty-hours-hero"><div class="big">${totalHours.toFixed(1)} ساعة</div></div>
           <div class="duty-summary-grid">
-            <div class="duty-stat"><span class="lbl">نشط الآن</span><span class="num c-green">${activeCnt}</span></div>
-            <div class="duty-stat"><span class="lbl">في استراحة</span><span class="num c-orange">${breakCnt}</span></div>
-            <div class="duty-stat"><span class="lbl">خارج الدوام</span><span class="num">${offCnt}</span></div>
+            <div class="duty-stat"><span class="lbl">نشط</span><span class="num c-green">${activeCnt}</span></div>
+            <div class="duty-stat"><span class="lbl">استراحة</span><span class="num c-orange">${breakCnt}</span></div>
+            <div class="duty-stat"><span class="lbl">خارج</span><span class="num">${offCnt}</span></div>
           </div>
-          <div class="muted" style="text-align:center;">المجموع: <strong>${evaluated.length}</strong> | ${state.shops.map((s) => `${escapeHtml(s.name)}: ${evaluated.filter((x) => x.w.shopId === s.id).length}`).join(" • ")}</div>
         </div>
         ${addBtn}
         ${shopsHtml}`;
@@ -1213,16 +1349,16 @@
     function openEditWorkerModal(id) {
       if (currentRole !== "admin") return;
       const w = state.duty.find((x) => x.id === id) || { name: "", shopId: state.shops[0]?.id || "s1", job: "كاشير", start: "07:00", end: "15:00", start2: "", end2: "" };
-      document.getElementById("action-title").textContent = id ? `تعديل دوام: ${w.name}` : "+ إضافة عامل جديد";
+      document.getElementById("action-title").textContent = id ? w.name : "+ إضافة";
       document.getElementById("action-body").innerHTML = `
-        <div class="field"><label>اسم العامل</label><input id="wk-name" value="${escapeHtml(w.name)}" /></div>
+        <div class="field"><label>الاسم</label><input id="wk-name" value="${escapeHtml(w.name)}" /></div>
         <div class="field"><label>البقالة</label><select id="wk-shop">${state.shops.map((s) => `<option value="${escapeHtml(s.id)}" ${s.id === w.shopId ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}</select></div>
         <div class="field"><label>المهنة</label><input id="wk-job" value="${escapeHtml(w.job || "كاشير")}" /></div>
         <div class="grid-2">
-          <div class="field"><label>الفترة 1 (بداية)</label><input type="time" id="wk-s1" value="${escapeHtml(w.start || "07:00")}" /></div>
-          <div class="field"><label>الفترة 1 (نهاية)</label><input type="time" id="wk-e1" value="${escapeHtml(w.end || "15:00")}" /></div>
-          <div class="field"><label>الفترة 2 (بداية - اختياري)</label><input type="time" id="wk-s2" value="${escapeHtml(w.start2 || "")}" /></div>
-          <div class="field"><label>الفترة 2 (نهاية - اختياري)</label><input type="time" id="wk-e2" value="${escapeHtml(w.end2 || "")}" /></div>
+          <div class="field"><label>1</label><input type="time" id="wk-s1" value="${escapeHtml(w.start || "07:00")}" /></div>
+          <div class="field"><label>1</label><input type="time" id="wk-e1" value="${escapeHtml(w.end || "15:00")}" /></div>
+          <div class="field"><label>2</label><input type="time" id="wk-s2" value="${escapeHtml(w.start2 || "")}" /></div>
+          <div class="field"><label>2</label><input type="time" id="wk-e2" value="${escapeHtml(w.end2 || "")}" /></div>
         </div>
         <div style="display:flex;gap:8px;margin-top:8px;">
           <button class="btn-primary" style="flex:1;" onclick="saveWorkerEdit('${escapeHtml(id)}')">حفظ</button>
@@ -1239,14 +1375,12 @@
       const end = document.getElementById("wk-e1").value;
       const start2 = document.getElementById("wk-s2").value;
       const end2 = document.getElementById("wk-e2").value;
-      if (!name || !start || !end) return toast("أكمل الاسم ووقت الفترة الأولى");
-      if (start2 && end2 && periodsOverlap({ start, end }, { start: start2, end: end2 })) {
-        return toast("تعارض: الفترتان تتقاطعان، اختر أوقاتاً مختلفة");
-      }
+      if (!name || !start || !end) return toast("أكمل البيانات");
+      if (start2 && end2 && periodsOverlap({ start, end }, { start: start2, end: end2 })) return toast("تعارض في الأوقات");
       const existing = state.duty.find((x) => x.id === id);
       const payload = { name, shopId, job, start, end, start2: start2 || "", end2: end2 || "" };
       if (id && existing) {
-        await writeAudit("تعديل دوام عامل", `${name}: من ${shopName(existing.shopId)} (${existing.start}-${existing.end}) إلى ${shopName(shopId)} (${start}-${end})`);
+        await writeAudit("تعديل دوام", `${name} — ${shopName(shopId)}`);
         await db.collection(COL.DUTY).doc(id).set(payload, { merge: true });
         Object.assign(existing, payload);
       } else {
@@ -1255,44 +1389,29 @@
       }
       closeModal("action-modal");
       renderWorkspaceDuty();
-      toast("تم حفظ الدوام");
+      toast("تم الحفظ");
     }
     async function deleteWorker(id) {
-      if (!confirm("حذف العامل؟")) return;
+      if (!confirm("حذف؟")) return;
       await db.collection(COL.DUTY).doc(id).delete();
       state.duty = state.duty.filter((x) => x.id !== id);
       closeModal("action-modal");
       renderWorkspaceDuty();
     }
 
-    /* OBLIGATIONS TAB */
     function renderWorkspaceObligations() {
       const isAdmin = currentRole === "admin";
       const isOwner = currentRole === "owner";
+      const canAdd = isAdmin || (currentRole === "cashier" && hasPerm("cashierAddObligation"));
       const listHtml = state.obligations.map((o) => {
         const monthly = o.cycle === "yearly" ? safeNum(o.amount) / 12 : safeNum(o.amount);
-        return `<div class="list-row">
-          <div><strong>${escapeHtml(o.name)}</strong> <span class="muted">(${escapeHtml(shopName(o.shopId))} • ${o.cycle === "yearly" ? "سنوي" : "شهري"})</span>
-          ${isAdmin || isOwner ? `<div class="muted">شهرياً: ${fmt(monthly)}</div>` : ""}</div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <strong>${fmt(o.amount)}</strong>
-            ${isAdmin ? `<button class="btn-danger btn-sm" onclick="deleteObligation('${escapeHtml(o.id)}')">حذف</button>` : ""}
-          </div>
-        </div>`;
-      }).join("") || `<p class="muted">لا توجد التزامات مسجلة</p>`;
+        return `<div class="list-row"><div><strong>${escapeHtml(o.name)}</strong> <span class="muted">${escapeHtml(shopName(o.shopId))}</span>${isAdmin || isOwner ? `<div class="muted">${fmt(monthly)}</div>` : ""}</div><div style="display:flex;align-items:center;gap:6px;"><strong>${fmt(o.amount)}</strong>${isAdmin ? `<button class="btn-danger btn-sm" onclick="deleteObligation('${escapeHtml(o.id)}')">حذف</button>` : ""}</div></div>`;
+      }).join("") || `<p class="muted">—</p>`;
 
-      const addForm = !isOwner ? `
-        <div class="grid-2" style="margin-bottom:10px;">
-          <input id="ob-name" placeholder="البند (إيجار، كهرباء، ماء، صيانة...)" />
-          <input type="number" step="0.01" id="ob-amt" value="0" placeholder="المبلغ" />
-          <select id="ob-shop">${state.shops.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("")}</select>
-          <select id="ob-cycle"><option value="monthly">شهري</option><option value="yearly">سنوي (÷12)</option></select>
-        </div>
-        <button class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="addObligation()">+ إضافة التزام</button>` : "";
-
+      const addForm = canAdd ? `<div class="grid-2" style="margin-bottom:10px;"><input id="ob-name" placeholder="البند" /><input type="number" step="0.01" id="ob-amt" value="0" /><select id="ob-shop">${state.shops.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("")}</select><select id="ob-cycle"><option value="monthly">شهري</option><option value="yearly">سنوي</option></select></div><button class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="addObligation()">+ إضافة</button>` : "";
       const summary = (isAdmin || isOwner) ? (() => {
         const tot = state.obligations.reduce((a, o) => a + (o.cycle === "yearly" ? safeNum(o.amount) / 12 : safeNum(o.amount)), 0);
-        return `<div class="total-grand"><span>إجمالي الالتزامات الشهرية</span><strong>${fmt(tot)}</strong></div>`;
+        return `<div class="total-grand"><span>المجموع</span><strong>${fmt(tot)}</strong></div>`;
       })() : "";
 
       document.getElementById("ws-section-content").innerHTML = `<div class="card"><h3 style="font-weight:800;margin-bottom:10px;">الالتزامات</h3>${summary}${addForm}${listHtml}</div>`;
@@ -1302,23 +1421,22 @@
       const amount = safeNum(document.getElementById("ob-amt").value);
       const shopId = document.getElementById("ob-shop").value;
       const cycle = document.getElementById("ob-cycle").value;
-      if (!name || amount <= 0) return toast("أدخل اسم الالتزام والمبلغ");
+      if (!name || amount <= 0) return toast("أكمل البيانات");
       const actor = sanitizeActorLabel(currentRole === "admin" ? "المدير" : sessionCashier?.name, currentRole);
       const p = { name, amount, shopId, cycle, effectiveMonth: monthKey(), actor, createdAt: new Date().toISOString() };
       const ref = await db.collection(COL.OBLIGATIONS).add(p);
       state.obligations.push({ id: ref.id, ...p });
-      await writeAudit("إضافة التزام", `${name} - ${amount} (${shopName(shopId)})`);
+      await writeAudit("التزام", `${name} - ${amount}`);
       renderWorkspaceObligations();
-      toast("تم حفظ الالتزام");
+      toast("تم الحفظ");
     }
     async function deleteObligation(id) {
-      if (currentRole !== "admin" || !confirm("حذف هذا الالتزام؟")) return;
+      if (currentRole !== "admin" || !confirm("حذف؟")) return;
       await db.collection(COL.OBLIGATIONS).doc(id).delete();
       state.obligations = state.obligations.filter((x) => x.id !== id);
       renderWorkspaceObligations();
     }
 
-    /* PERFORMANCE DASHBOARD */
     function renderPerformanceDashboard() {
       if (currentRole === "cashier") return;
       const ind = { ...DEFAULT_INDICATORS, ...(state.indicators || {}) };
@@ -1352,7 +1470,7 @@
 
       const colorRange = (v, min, max) => (v >= min && v <= max) ? "c-green" : (v >= min - 1.5 && v <= max + 1.5) ? "c-orange" : "c-red";
       const paceAlert = (reqMonthSales > actualMonthSales && remainingDays > 0)
-        ? `<div class="perf-alert-red">تنبيه: لتحقيق المطلوب الشهري، تحتاج بيع يومي قدره <strong>${fmt(Math.ceil((reqMonthSales - actualMonthSales) / remainingDays))}</strong> خلال ${remainingDays} يوماً متبقياً.</div>`
+        ? `<div class="perf-alert-red">${fmt(Math.ceil((reqMonthSales - actualMonthSales) / remainingDays))} / ${remainingDays}</div>`
         : "";
 
       let aboveCnt = 0;
@@ -1361,65 +1479,37 @@
         const sReqDay = totalDays > 0 ? (sOb / margin) / totalDays : 0;
         const sActDay = state.iqfals.filter((r) => r.shopId === s.id && String(r.date || "").startsWith(ym)).reduce((a, r) => a + computeIqfal(s, r).total, 0) / dayOfMonth;
         if (sActDay >= sReqDay) aboveCnt += 1;
-        return `<div class="perf-row"><strong style="color:#f1f5f9;">${escapeHtml(s.name)}</strong><span class="muted">المطلوب يومياً ${fmtNum(Math.round(sReqDay))}</span><strong class="${sActDay >= sReqDay ? "c-green" : "c-red"}">الفعلي ${fmtNum(Math.round(sActDay))}</strong></div>`;
+        return `<div class="perf-row"><strong style="color:#f1f5f9;">${escapeHtml(s.name)}</strong><span class="muted">${fmtNum(Math.round(sReqDay))}</span><strong class="${sActDay >= sReqDay ? "c-green" : "c-red"}">${fmtNum(Math.round(sActDay))}</strong></div>`;
       }).join("");
-      const shopSummaryText = aboveCnt === state.shops.length ? "البقالتان فوق التعادل" : aboveCnt > 0 ? "بقالة واحدة فوق التعادل" : "البقالتان تحت التعادل";
 
       document.getElementById("ws-section-content").innerHTML = `
         <div class="perf-shell">
-          <div class="perf-header">
-            <h2>لوحة الأداء</h2>
-            <p>نقطة التعادل والمؤشرات</p>
-          </div>
+          <div class="perf-header"><h2>لوحة الأداء</h2></div>
           <div class="perf-card">
-            <div class="perf-gold-title">المبيعات هذا الشهر</div>
             <div class="perf-big-sales">${fmtNum(Math.round(actualMonthSales))}<span class="perf-unit">${CURRENCY}</span></div>
-            <div class="perf-row" style="margin-top:8px;">
-              <span style="color:#cbd5e1;">المطلوبة للتعادل</span>
-              <strong>${fmtNum(Math.round(reqMonthSales))}<span class="perf-unit">${CURRENCY}</span></strong>
-            </div>
-            <div class="perf-track">
-              <div class="perf-fill" style="width:${barPct.toFixed(1)}%"></div>
-              <div class="perf-be-marker" style="inset-inline-start:${beMarkerPct.toFixed(1)}%"></div>
-            </div>
-            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:0.9rem;">
-              <span style="color:#cbd5e1;">التعادل</span>
-              <span class="${bePct >= 100 ? "c-green" : "c-orange"}">${bePct}%</span>
-            </div>
-            <div class="perf-row" style="margin-top:10px;">
-              <span style="color:#cbd5e1;">الربح التقديري</span>
-              <strong style="font-size:1.25rem;" class="${estProfit >= 0 ? "c-green" : "c-red"}">${fmtNum(Math.round(estProfit))}<span class="perf-unit">${CURRENCY}</span></strong>
-            </div>
+            <div class="perf-row" style="margin-top:8px;"><span>المطلوب</span><strong>${fmtNum(Math.round(reqMonthSales))}<span class="perf-unit">${CURRENCY}</span></strong></div>
+            <div class="perf-track"><div class="perf-fill" style="width:${barPct.toFixed(1)}%"></div><div class="perf-be-marker" style="inset-inline-start:${beMarkerPct.toFixed(1)}%"></div></div>
+            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:0.9rem;"><span>التعادل</span><span class="${bePct >= 100 ? "c-green" : "c-orange"}">${bePct}%</span></div>
+            <div class="perf-row" style="margin-top:10px;"><span>الربح</span><strong style="font-size:1.25rem;" class="${estProfit >= 0 ? "c-green" : "c-red"}">${fmtNum(Math.round(estProfit))}<span class="perf-unit">${CURRENCY}</span></strong></div>
             ${paceAlert}
           </div>
-
           <div class="perf-card">
-            <div class="perf-gold-title">المؤشرات</div>
             <table class="perf-ind-table">
-              <tr><td class="perf-ind-name">تكلفة العمال</td><td class="perf-ind-val ${colorRange(laborPct, ind.laborMin, ind.laborMax)}">${laborPct.toFixed(1)}%</td><td class="perf-ind-limit">${ind.laborMin} - ${ind.laborMax}%</td></tr>
-              <tr><td class="perf-ind-name">الإيجار والكهرباء</td><td class="perf-ind-val ${colorRange(rentElecPct, ind.rentElecMin, ind.rentElecMax)}">${rentElecPct.toFixed(1)}%</td><td class="perf-ind-limit">${ind.rentElecMin} - ${ind.rentElecMax}%</td></tr>
-              <tr><td class="perf-ind-name">الهالك والفاقد</td><td class="perf-ind-val ${wastePct <= ind.wasteMax ? "c-green" : "c-red"}">${wastePct.toFixed(1)}%</td><td class="perf-ind-limit">&lt; ${ind.wasteMax}%</td></tr>
-              <tr><td class="perf-ind-name">هامش الربح</td><td class="perf-ind-val ${colorRange(ind.profitMargin, ind.marginMin, ind.marginMax)}">${ind.profitMargin}%</td><td class="perf-ind-limit">${ind.marginMin} - ${ind.marginMax}%</td></tr>
-              <tr><td class="perf-ind-name">المبيعات اليومية</td><td class="perf-ind-val c-green">${fmtNum(Math.round(actualDailyAvg))}</td><td class="perf-ind-limit">${fmtNum(Math.round(reqDailySales))}</td></tr>
+              <tr><td class="perf-ind-name">العمال</td><td class="perf-ind-val ${colorRange(laborPct, ind.laborMin, ind.laborMax)}">${laborPct.toFixed(1)}%</td><td class="perf-ind-limit">${ind.laborMin}-${ind.laborMax}%</td></tr>
+              <tr><td class="perf-ind-name">الإيجار والكهرباء</td><td class="perf-ind-val ${colorRange(rentElecPct, ind.rentElecMin, ind.rentElecMax)}">${rentElecPct.toFixed(1)}%</td><td class="perf-ind-limit">${ind.rentElecMin}-${ind.rentElecMax}%</td></tr>
+              <tr><td class="perf-ind-name">الهالك</td><td class="perf-ind-val ${wastePct <= ind.wasteMax ? "c-green" : "c-red"}">${wastePct.toFixed(1)}%</td><td class="perf-ind-limit">${ind.wasteMax}%</td></tr>
+              <tr><td class="perf-ind-name">الهامش</td><td class="perf-ind-val ${colorRange(ind.profitMargin, ind.marginMin, ind.marginMax)}">${ind.profitMargin}%</td><td class="perf-ind-limit">${ind.marginMin}-${ind.marginMax}%</td></tr>
+              <tr><td class="perf-ind-name">اليومي</td><td class="perf-ind-val c-green">${fmtNum(Math.round(actualDailyAvg))}</td><td class="perf-ind-limit">${fmtNum(Math.round(reqDailySales))}</td></tr>
             </table>
           </div>
-
-          <div class="perf-card">
-            <div class="perf-gold-title">كل بقالة وحدها</div>
-            ${perShopRows}
-            <div style="text-align:right;margin-top:8px;font-weight:800;" class="${aboveCnt === state.shops.length ? "c-green" : "c-orange"}">${shopSummaryText}</div>
-          </div>
+          <div class="perf-card">${perShopRows}<div style="text-align:right;margin-top:8px;font-weight:800;" class="${aboveCnt === state.shops.length ? "c-green" : "c-orange"}">${aboveCnt} / ${state.shops.length}</div></div>
         </div>`;
     }
 
-    /* ENTITY / DEBT / HISTORY MODALS */
     function openAddEntityModal(type, shopId) {
       if (!canEditShop(shopId)) return toast("غير مسموح");
-      document.getElementById("action-title").textContent = type === "customer" ? "+ إضافة زبون جديد" : "+ إضافة شركة جديدة";
-      document.getElementById("action-body").innerHTML = `
-        <div class="field"><label>${type === "customer" ? "اسم الزبون" : "اسم الشركة"}</label><input id="act-name" placeholder="اكتب الاسم..." /></div>
-        <div class="field"><label>المبلغ</label><input type="number" step="0.01" id="act-amt" value="0" /></div>
-        <button class="btn-primary" style="width:100%" onclick="submitAddEntity('${escapeHtml(type)}','${escapeHtml(shopId)}')">حفظ</button>`;
+      document.getElementById("action-title").textContent = type === "customer" ? "+ زبون" : "+ شركة";
+      document.getElementById("action-body").innerHTML = `<div class="field"><label>الاسم</label><input id="act-name" /></div><div class="field"><label>المبلغ</label><input type="number" step="0.01" id="act-amt" value="0" /></div><button class="btn-primary" style="width:100%" onclick="submitAddEntity('${escapeHtml(type)}','${escapeHtml(shopId)}')">حفظ</button>`;
       document.getElementById("action-modal").classList.remove("hidden");
     }
     async function submitAddEntity(type, shopId) {
@@ -1443,8 +1533,8 @@
     function openDebtAdjustModal(type, id, mode) {
       const rec = (type === "customer" ? state.customerDebts : state.companyDebts).find((x) => x.id === id);
       if (!rec || !canEditShop(rec.shopId)) return toast("غير مسموح");
-      document.getElementById("action-title").textContent = mode === "add" ? "إضافة دين +" : "سداد -";
-      const methodSel = (type === "customer" && mode === "pay") ? `<div class="field"><label>طريقة السداد</label><select id="adj-method"><option value="cash">كاش</option><option value="shabaka">شبكة</option></select></div>` : "";
+      document.getElementById("action-title").textContent = mode === "add" ? "+ دين" : "- سداد";
+      const methodSel = (type === "customer" && mode === "pay") ? `<div class="field"><label>الطريقة</label><select id="adj-method"><option value="cash">كاش</option><option value="shabaka">شبكة</option></select></div>` : "";
       document.getElementById("action-body").innerHTML = `<div class="field"><label>المبلغ</label><input type="number" step="0.01" id="adj-amt" value="0" /></div>${methodSel}<button class="btn-primary" style="width:100%" onclick="submitDebtAdjust('${escapeHtml(type)}','${escapeHtml(id)}','${escapeHtml(mode)}')">تأكيد</button>`;
       document.getElementById("action-modal").classList.remove("hidden");
     }
@@ -1457,7 +1547,7 @@
       if (amt <= 0) return toast("أدخل المبلغ");
       const delta = mode === "add" ? amt : -amt, today = saudiTodayKey();
       const method = document.getElementById("adj-method")?.value || "cash";
-      const history = [...(rec.history || []), { date: today, amount: delta, method, note: mode === "add" ? "إضافة دين" : "سداد" }];
+      const history = [...(rec.history || []), { date: today, amount: delta, method, note: mode === "add" ? "دين" : "سداد" }];
       const nextAmt = safeNum(rec.amount) + delta;
       await db.collection(col).doc(id).set({ amount: nextAmt, history, date: today }, { merge: true });
       rec.amount = nextAmt; rec.history = history; rec.date = today;
@@ -1470,12 +1560,12 @@
       const rec = (type === "customer" ? state.customerDebts : state.companyDebts).find((x) => x.id === id);
       if (!rec) return;
       const rows = (rec.history || []).map((h) => `<tr><td>${escapeHtml(h.date || "-")}</td><td>${fmt(h.amount)}</td><td>${h.method === "shabaka" ? "شبكة" : h.method === "cash" ? "كاش" : "-"}</td></tr>`).join("");
-      document.getElementById("history-title").textContent = `السجل: ${rec.name || rec.companyName || ""}`;
-      document.getElementById("history-body").innerHTML = `<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th></tr></thead><tbody>${rows || `<tr><td colspan="3" class="muted">لا يوجد سجل</td></tr>`}</tbody></table></div>`;
+      document.getElementById("history-title").textContent = rec.name || rec.companyName || "";
+      document.getElementById("history-body").innerHTML = `<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th></tr></thead><tbody>${rows || `<tr><td colspan="3" class="muted">—</td></tr>`}</tbody></table></div>`;
       document.getElementById("history-modal").classList.remove("hidden");
     }
     async function confirmDeleteRecord(type, id) {
-      if (!confirm("تأكيد الحذف؟")) return;
+      if (currentRole !== "admin" || !confirm("حذف؟")) return;
       const col = type === "customer" ? COL.CUSTOMER_DEBTS : COL.COMPANY_DEBTS;
       await db.collection(col).doc(id).delete();
       if (type === "customer") state.customerDebts = state.customerDebts.filter((x) => x.id !== id);
@@ -1483,12 +1573,12 @@
       renderWorkspace();
     }
 
-    /* ADMIN EXTRA SETTINGS */
     function openAdminExtra(tab) { if (currentRole !== "admin") return; navigate("admin-extra"); switchAdminExtraTab(tab); }
     function switchAdminExtraTab(tab) {
       document.querySelectorAll("[data-atab]").forEach((b) => b.classList.toggle("active", b.dataset.atab === tab));
-      ["indicators","kafilCosts","cashiers","shops","banners","months","backup"].forEach((t) => document.getElementById(`aextra-${t}`).classList.add("hidden"));
+      ["permissions","indicators","kafilCosts","cashiers","shops","banners","months","backup"].forEach((t) => document.getElementById(`aextra-${t}`).classList.add("hidden"));
       document.getElementById(`aextra-${tab}`).classList.remove("hidden");
+      if (tab === "permissions") renderAdminPermissionsTab();
       if (tab === "indicators") renderAdminIndicatorsTab();
       if (tab === "kafilCosts") renderAdminKafilCostsTab();
       if (tab === "cashiers") renderAdminCashiersTab();
@@ -1498,21 +1588,45 @@
       if (tab === "backup") renderAdminBackupTab();
     }
 
+    function renderAdminPermissionsTab() {
+      const subTabs = [
+        ["visitor", "الزائر"],
+        ["owner", "الكفيل"],
+        ["cashier", "الكاشير"]
+      ];
+      const items = PERM_GROUPS[activePermSubTab] || PERM_GROUPS.visitor;
+      document.getElementById("aextra-permissions").innerHTML = `
+        <h3 style="font-weight:800;margin-bottom:8px;">الصلاحيات</h3>
+        <div class="tabs">
+          ${subTabs.map(([k, lbl]) => `<button class="btn-outline tab-btn ${activePermSubTab === k ? "active" : ""}" onclick="activePermSubTab='${k}'; renderAdminPermissionsTab();">${lbl}</button>`).join("")}
+        </div>
+        ${items.map(([key, label]) => `
+          <label class="check-row" style="justify-content:space-between;border-bottom:1px solid var(--border-soft);padding:8px 0;">
+            <span>${escapeHtml(label)}</span>
+            <input type="checkbox" data-perm-key="${escapeHtml(key)}" ${hasPerm(key) ? "checked" : ""} onchange="togglePermissionAdmin('${escapeHtml(key)}', this.checked)" />
+          </label>`).join("")}`;
+    }
+    async function togglePermissionAdmin(key, val) {
+      state.permissions = { ...DEFAULT_PERMISSIONS, ...(state.permissions || {}), [key]: Boolean(val) };
+      await saveSettingsDoc();
+      toast("تم الحفظ");
+    }
+
     function renderAdminIndicatorsTab() {
       const ind = { ...DEFAULT_INDICATORS, ...(state.indicators || {}) };
       document.getElementById("aextra-indicators").innerHTML = `
-        <h3 style="font-weight:800;margin-bottom:10px;">التحكم بحدود المؤشرات</h3>
+        <h3 style="font-weight:800;margin-bottom:10px;">حدود المؤشرات</h3>
         <div class="grid-2">
-          <div class="field"><label>هامش الربح (%)</label><input type="number" step="0.1" id="ind-pm" value="${ind.profitMargin}" /></div>
-          <div class="field"><label>الحد الأقصى للهالك والفاقد (%)</label><input type="number" step="0.1" id="ind-wm" value="${ind.wasteMax}" /></div>
-          <div class="field"><label>تكلفة العمال - حد أدنى (%)</label><input type="number" step="0.1" id="ind-lmin" value="${ind.laborMin}" /></div>
-          <div class="field"><label>تكلفة العمال - حد أقصى (%)</label><input type="number" step="0.1" id="ind-lmax" value="${ind.laborMax}" /></div>
-          <div class="field"><label>الإيجار والكهرباء - حد أدنى (%)</label><input type="number" step="0.1" id="ind-rmin" value="${ind.rentElecMin}" /></div>
-          <div class="field"><label>الإيجار والكهرباء - حد أقصى (%)</label><input type="number" step="0.1" id="ind-rmax" value="${ind.rentElecMax}" /></div>
-          <div class="field"><label>هامش الربح - حد أدنى (%)</label><input type="number" step="0.1" id="ind-mmin" value="${ind.marginMin}" /></div>
-          <div class="field"><label>هامش الربح - حد أقصى (%)</label><input type="number" step="0.1" id="ind-mmax" value="${ind.marginMax}" /></div>
+          <div class="field"><label>الهامش (%)</label><input type="number" step="0.1" id="ind-pm" value="${ind.profitMargin}" /></div>
+          <div class="field"><label>الهالك (%)</label><input type="number" step="0.1" id="ind-wm" value="${ind.wasteMax}" /></div>
+          <div class="field"><label>العمال - أدنى (%)</label><input type="number" step="0.1" id="ind-lmin" value="${ind.laborMin}" /></div>
+          <div class="field"><label>العمال - أعلى (%)</label><input type="number" step="0.1" id="ind-lmax" value="${ind.laborMax}" /></div>
+          <div class="field"><label>الإيجار والكهرباء - أدنى (%)</label><input type="number" step="0.1" id="ind-rmin" value="${ind.rentElecMin}" /></div>
+          <div class="field"><label>الإيجار والكهرباء - أعلى (%)</label><input type="number" step="0.1" id="ind-rmax" value="${ind.rentElecMax}" /></div>
+          <div class="field"><label>الهامش - أدنى (%)</label><input type="number" step="0.1" id="ind-mmin" value="${ind.marginMin}" /></div>
+          <div class="field"><label>الهامش - أعلى (%)</label><input type="number" step="0.1" id="ind-mmax" value="${ind.marginMax}" /></div>
         </div>
-        <button class="btn-primary" style="width:100%" onclick="saveAdminIndicators()">حفظ الحدود</button>`;
+        <button class="btn-primary" style="width:100%" onclick="saveAdminIndicators()">حفظ</button>`;
     }
     async function saveAdminIndicators() {
       state.indicators = {
@@ -1526,23 +1640,23 @@
         marginMax: safeNum(document.getElementById("ind-mmax").value, 18)
       };
       await saveSettingsDoc();
-      toast("تم حفظ حدود المؤشرات");
+      toast("تم الحفظ");
     }
 
     function renderAdminKafilCostsTab() {
       const cards = state.duty.map((w) => `
         <div class="item-card">
-          <strong>${escapeHtml(w.name)}</strong> <span class="muted">(${escapeHtml(shopName(w.shopId))})</span>
+          <strong>${escapeHtml(w.name)}</strong> <span class="muted">${escapeHtml(shopName(w.shopId))}</span>
           <div class="grid-3" style="margin-top:8px;">
             <div class="field"><label>الراتب</label><input type="number" id="kc-sal-${escapeHtml(w.id)}" value="${safeNum(w.salary)}" /></div>
             <div class="field"><label>تأمينات</label><input type="number" id="kc-gosi-${escapeHtml(w.id)}" value="${safeNum(w.gosi)}" /></div>
-            <div class="field"><label>تأمين طبي</label><input type="number" id="kc-med-${escapeHtml(w.id)}" value="${safeNum(w.medical)}" /></div>
-            <div class="field"><label>رسوم/تذكرة/إجازة (سنوي)</label><input type="number" id="kc-ann-${escapeHtml(w.id)}" value="${safeNum(w.annualFees)}" /></div>
-            <div class="field"><label>سكن فوق البقالة (شهري)</label><input type="number" id="kc-hs-${escapeHtml(w.id)}" value="${safeNum(w.housing)}" /></div>
+            <div class="field"><label>طبي</label><input type="number" id="kc-med-${escapeHtml(w.id)}" value="${safeNum(w.medical)}" /></div>
+            <div class="field"><label>سنوي</label><input type="number" id="kc-ann-${escapeHtml(w.id)}" value="${safeNum(w.annualFees)}" /></div>
+            <div class="field"><label>سكن</label><input type="number" id="kc-hs-${escapeHtml(w.id)}" value="${safeNum(w.housing)}" /></div>
           </div>
-          <button class="btn-primary btn-sm" onclick="saveWorkerCost('${escapeHtml(w.id)}')">حفظ التكلفة</button>
-        </div>`).join("") || `<p class="muted">أضف عمالاً أولاً من تبويب العمال.</p>`;
-      document.getElementById("aextra-kafilCosts").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">تكاليف العمال (الكفيل)</h3>${cards}`;
+          <button class="btn-primary btn-sm" onclick="saveWorkerCost('${escapeHtml(w.id)}')">حفظ</button>
+        </div>`).join("") || `<p class="muted">—</p>`;
+      document.getElementById("aextra-kafilCosts").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">تكاليف العمال</h3>${cards}`;
     }
     async function saveWorkerCost(id) {
       const w = state.duty.find((x) => x.id === id);
@@ -1556,25 +1670,25 @@
       };
       await db.collection(COL.DUTY).doc(id).set(p, { merge: true });
       Object.assign(w, p);
-      toast("تم حفظ التكلفة");
+      toast("تم الحفظ");
     }
 
     function renderAdminCashiersTab() {
       document.getElementById("aextra-cashiers").innerHTML = `
-        <h3 style="font-weight:800;">إدارة الكاشير</h3>
+        <h3 style="font-weight:800;">الكاشير</h3>
         <div class="grid-2" style="margin:8px 0;">
-          <input id="nc-name" placeholder="اسم الكاشير" />
+          <input id="nc-name" placeholder="الاسم" />
           <select id="nc-shop">${state.shops.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("")}</select>
-          <input id="nc-pin" maxlength="4" placeholder="PIN (4 أرقام)" />
-          <input id="nc-greet" placeholder="كلمة ترحيب قبل الاسم" />
+          <input id="nc-pin" maxlength="4" placeholder="PIN" />
+          <input id="nc-greet" placeholder="الترحيب" />
         </div>
-        <button class="btn-primary" onclick="addCashierAdmin()">إضافة كاشير</button>
+        <button class="btn-primary" onclick="addCashierAdmin()">إضافة</button>
         <div style="margin-top:10px;">${state.cashiers.map((c) => `<div class="list-row"><div><strong>${escapeHtml(c.name)}</strong> — ${escapeHtml(shopName(c.shopId))}<div class="muted">${escapeHtml(c.greeting || "")}</div></div><button class="btn-danger btn-sm" onclick="delCashierAdmin('${escapeHtml(c.id)}')">حذف</button></div>`).join("")}</div>
-        <h3 style="font-weight:800;margin-top:16px;">حساب الكفيل</h3>
+        <h3 style="font-weight:800;margin-top:16px;">الكفيل</h3>
         <div class="grid-3" style="margin:8px 0;">
           <input id="nk-name" value="${escapeHtml(state.kafilName || "صاحب المحلات")}" />
-          <input id="nk-greet" value="${escapeHtml(state.kafilGreeting || "")}" placeholder="كلمة ترحيب" />
-          <input id="nk-pin" maxlength="5" placeholder="PIN 5 أرقام (اختياري)" />
+          <input id="nk-greet" value="${escapeHtml(state.kafilGreeting || "")}" />
+          <input id="nk-pin" maxlength="5" placeholder="PIN" />
         </div>
         <button class="btn-primary" onclick="saveKafilAdmin()">حفظ</button>`;
     }
@@ -1601,7 +1715,7 @@
       state.kafilGreeting = document.getElementById("nk-greet").value.trim();
       const pin = normalizeDigits(document.getElementById("nk-pin").value).trim();
       if (pin) {
-        if (!/^\d{5}$/.test(pin)) return toast("رمز الكفيل 5 أرقام");
+        if (!/^\d{5}$/.test(pin)) return toast("5 أرقام");
         state.kafilPinHash = await sha256Hex(pin);
       }
       await saveSettingsDoc();
@@ -1609,7 +1723,7 @@
     }
 
     function renderAdminShopsTab() {
-      const addForm = `<div class="card"><div class="grid-3"><input id="new-shop-name" placeholder="اسم البقالة" /><input type="color" id="new-shop-color" value="#16a34a" /><label class="check-row"><input type="checkbox" id="new-shop-taw" /> التوصيل</label></div><button class="btn-primary" style="margin-top:8px;" onclick="addNewShopAdmin()">+ إضافة بقالة</button></div>`;
+      const addForm = `<div class="card"><div class="grid-3"><input id="new-shop-name" placeholder="الاسم" /><input type="color" id="new-shop-color" value="#16a34a" /><label class="check-row"><input type="checkbox" id="new-shop-taw" /> التوصيل</label></div><button class="btn-primary" style="margin-top:8px;" onclick="addNewShopAdmin()">+ إضافة</button></div>`;
       const cards = state.shops.map((s) => `<div class="item-card"><div class="grid-2"><input data-sh-name="${escapeHtml(s.id)}" value="${escapeHtml(s.name)}" /><input type="color" data-sh-color="${escapeHtml(s.id)}" value="${escapeHtml(s.color || "#16a34a")}" /></div><label class="check-row"><input type="checkbox" data-sh-taw="${escapeHtml(s.id)}" ${s.tawseelEnabled ? "checked" : ""} /> التوصيل</label></div>`).join("");
       document.getElementById("aextra-shops").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">البقالات</h3>${addForm}${cards}<button class="btn-primary" onclick="saveShopsAdmin()">حفظ</button>`;
     }
@@ -1632,8 +1746,8 @@
     }
 
     function renderAdminBannersTab() {
-      const list = state.banners.map((b) => `<div class="banner-preview-card" style="background:${escapeHtml(b.color || "#065f46")};"><div><strong>${escapeHtml(b.text)}</strong></div><div style="display:flex;gap:6px;"><button class="btn-secondary btn-sm" onclick="toggleBannerAdmin('${escapeHtml(b.id)}')">${b.active ? "إيقاف" : "تفعيل"}</button><button class="btn-danger btn-sm" onclick="deleteBannerAdmin('${escapeHtml(b.id)}')">حذف</button></div></div>`).join("") || `<p class="muted">لا توجد بنرات</p>`;
-      document.getElementById("aextra-banners").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">البنرات</h3><div class="grid-3" style="margin-bottom:8px;"><input id="bn-text" placeholder="نص البنر" /><select id="bn-color"><option value="#065f46">أخضر</option><option value="#b45309">ذهبي</option><option value="#0369a1">أزرق</option></select><select id="bn-style"><option value="simple">بسيط</option><option value="stars">نجوم ✦</option><option value="moon">هلال 🌙</option></select></div><button class="btn-primary" style="margin-bottom:10px;" onclick="addBannerAdmin()">+ إضافة بنر</button>${list}`;
+      const list = state.banners.map((b) => `<div class="banner-preview-card" style="background:${escapeHtml(b.color || "#065f46")};"><div><strong>${escapeHtml(b.text)}</strong></div><div style="display:flex;gap:6px;"><button class="btn-secondary btn-sm" onclick="toggleBannerAdmin('${escapeHtml(b.id)}')">${b.active ? "إيقاف" : "تفعيل"}</button><button class="btn-danger btn-sm" onclick="deleteBannerAdmin('${escapeHtml(b.id)}')">حذف</button></div></div>`).join("") || `<p class="muted">—</p>`;
+      document.getElementById("aextra-banners").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">البنرات</h3><div class="grid-3" style="margin-bottom:8px;"><input id="bn-text" /><select id="bn-color"><option value="#065f46">أخضر</option><option value="#b45309">ذهبي</option><option value="#0369a1">أزرق</option></select><select id="bn-style"><option value="simple">بسيط</option><option value="stars">✦</option><option value="moon">🌙</option></select></div><button class="btn-primary" style="margin-bottom:10px;" onclick="addBannerAdmin()">+ إضافة</button>${list}`;
     }
     async function addBannerAdmin() {
       const text = document.getElementById("bn-text").value.trim();
@@ -1664,7 +1778,7 @@
       const months = [...new Set([monthKey(), ...state.iqfals.map((r) => String(r.date || "").slice(0, 7)).filter(Boolean)])].sort().reverse();
       document.getElementById("aextra-months").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">الأشهر</h3>` + months.map((m) => {
         const closed = state.closedMonths.includes(m);
-        return `<div class="list-row"><strong>${escapeHtml(m)} (${closed ? "مغلق" : "مفتوح"})</strong><button class="${closed ? "btn-primary" : "btn-danger"} btn-sm" onclick="toggleMonthAdmin('${escapeHtml(m)}')">${closed ? "فتح" : "إغلاق"}</button></div>`;
+        return `<div class="list-row"><strong>${escapeHtml(m)}</strong><button class="${closed ? "btn-primary" : "btn-danger"} btn-sm" onclick="toggleMonthAdmin('${escapeHtml(m)}')">${closed ? "فتح" : "إغلاق"}</button></div>`;
       }).join("");
     }
     async function toggleMonthAdmin(m) {
@@ -1674,24 +1788,24 @@
     }
 
     function renderAdminBackupTab() {
-      const shopOpts = `<option value="all">جميع البقالات</option>` + state.shops.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("");
-      document.getElementById("aextra-backup").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">تصدير تقرير PDF</h3><div class="field"><label>البقالة</label><select id="pdf-shop-select">${shopOpts}</select></div><label class="check-row"><input type="checkbox" id="pdf-sec-zubayin" checked /> ديون الزبائن</label><label class="check-row"><input type="checkbox" id="pdf-sec-sharikat" checked /> ديون الشركات</label><label class="check-row"><input type="checkbox" id="pdf-sec-iqfal" checked /> التقفيل اليومي</label><button class="btn-primary" style="width:100%;margin-top:8px;" onclick="exportSelectedPDF()">تحميل / طباعة PDF</button>`;
+      const shopOpts = `<option value="all">الكل</option>` + state.shops.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("");
+      document.getElementById("aextra-backup").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">PDF</h3><div class="field"><select id="pdf-shop-select">${shopOpts}</select></div><label class="check-row"><input type="checkbox" id="pdf-sec-zubayin" checked /> ديون الزبائن</label><label class="check-row"><input type="checkbox" id="pdf-sec-sharikat" checked /> ديون الشركات</label><label class="check-row"><input type="checkbox" id="pdf-sec-iqfal" checked /> التقفيل اليومي</label><button class="btn-primary" style="width:100%;margin-top:8px;" onclick="exportSelectedPDF()">PDF</button>`;
     }
     function exportSelectedPDF() {
       const targetShop = document.getElementById("pdf-shop-select").value;
       const incZu = document.getElementById("pdf-sec-zubayin").checked, incSh = document.getElementById("pdf-sec-sharikat").checked, incIq = document.getElementById("pdf-sec-iqfal").checked;
-      if (!incZu && !incSh && !incIq) return toast("اختر قسماً واحداً على الأقل");
+      if (!incZu && !incSh && !incIq) return toast("اختر قسماً");
       const shops = targetShop === "all" ? state.shops : state.shops.filter((s) => s.id === targetShop);
-      let html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير بقلاتي PDF</title><style>body{font-family:"Cairo",sans-serif;padding:24px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:right}</style></head><body><h1>تقرير بقلاتي — ${escapeHtml(saudiTodayKey())}</h1>`;
+      let html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>بقلاتي</title><style>body{font-family:"Cairo",sans-serif;padding:24px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:right}</style></head><body><h1>${escapeHtml(saudiTodayKey())}</h1>`;
       shops.forEach((s) => {
         html += `<h2>${escapeHtml(s.name)}</h2>`;
-        if (incZu) html += `<h3>ديون الزبائن</h3><table><thead><tr><th>الاسم</th><th>المبلغ</th></tr></thead><tbody>${state.customerDebts.filter((d) => d.shopId === s.id).map((d) => `<tr><td>${escapeHtml(d.name)}</td><td>${fmt(d.amount)}</td></tr>`).join("")}</tbody></table>`;
-        if (incSh) html += `<h3>ديون الشركات</h3><table><thead><tr><th>الشركة</th><th>المبلغ</th></tr></thead><tbody>${state.companyDebts.filter((d) => d.shopId === s.id).map((d) => `<tr><td>${escapeHtml(d.companyName || "شركة")}</td><td>${fmt(d.amount)}</td></tr>`).join("")}</tbody></table>`;
-        if (incIq) html += `<h3>التقفيل اليومي</h3><table><thead><tr><th>التاريخ</th><th>كاش</th><th>شبكة</th><th>دين</th><th>الإجمالي</th><th>فواتير</th></tr></thead><tbody>${state.iqfals.filter((r) => r.shopId === s.id).map((r) => { const c = computeIqfal(s, r); return `<tr><td>${escapeHtml(r.date)}</td><td>${fmt(c.cash)}</td><td>${fmt(c.shabaka)}</td><td>${fmt(c.dain)}</td><td>${fmt(c.total)}</td><td>${fmt(c.invoices)}</td></tr>`; }).join("")}</tbody></table>`;
+        if (incZu) html += `<table><thead><tr><th>الاسم</th><th>المبلغ</th></tr></thead><tbody>${state.customerDebts.filter((d) => d.shopId === s.id).map((d) => `<tr><td>${escapeHtml(d.name)}</td><td>${fmt(d.amount)}</td></tr>`).join("")}</tbody></table>`;
+        if (incSh) html += `<table><thead><tr><th>الشركة</th><th>المبلغ</th></tr></thead><tbody>${state.companyDebts.filter((d) => d.shopId === s.id && safeNum(d.amount) > 0).map((d) => `<tr><td>${escapeHtml(d.companyName || "")}</td><td>${fmt(d.amount)}</td></tr>`).join("")}</tbody></table>`;
+        if (incIq) html += `<table><thead><tr><th>التاريخ</th><th>كاش</th><th>شبكة</th><th>دين</th><th>المجموع</th><th>فواتير</th></tr></thead><tbody>${state.iqfals.filter((r) => r.shopId === s.id).map((r) => { const c = computeIqfal(s, r); return `<tr><td>${escapeHtml(r.date)}</td><td>${fmt(c.cash)}</td><td>${fmt(c.shabaka)}</td><td>${fmt(c.dain)}</td><td>${fmt(c.total)}</td><td>${fmt(c.invoices)}</td></tr>`; }).join("")}</tbody></table>`;
       });
       html += `</body></html>`;
       const win = window.open("", "_blank");
-      if (!win) return toast("اسمح بالنوافذ المنبثقة");
+      if (!win) return toast("اسمح بالنوافذ");
       win.document.write(html);
       win.document.close();
       win.focus();
@@ -1699,6 +1813,13 @@
     }
 
     initPinPad();
+    updateHeaderClock();
+    setInterval(() => {
+      updateHeaderClock();
+      if (currentRole === "visitor" && !document.getElementById("view-home").classList.contains("hidden")) renderHome();
+      if (currentRole !== "visitor" && activeWorkspaceTab === "duty" && !document.getElementById("view-workspace").classList.contains("hidden")) renderWorkspaceDuty();
+    }, 1000);
+
     (async function boot() {
       applyRoleBodyClass();
       if (isAdminRoute()) {
