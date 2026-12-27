@@ -167,6 +167,19 @@
       color: #fca5a5; border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 0.86rem; margin-top: 10px;
     }
 
+    .shop-status-row {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 6px; margin-bottom: 8px;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+    }
+    .status-open { background: rgba(16, 185, 129, 0.16); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .status-closed { background: rgba(239, 68, 68, 0.16); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .status-24h { background: rgba(212, 175, 55, 0.18); color: #b45309; border: 1px solid rgba(212, 175, 55, 0.45); }
+    body.role-owner .status-24h, body.dark-mode .status-24h { color: #fde047; }
+
     .duty-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
     .duty-stat { background: rgba(148,163,184,0.08); border: 1px solid var(--border-soft); border-radius: 12px; padding: 9px 6px; text-align: center; }
     .duty-stat .lbl { font-size: 0.74rem; color: var(--text-muted); font-weight: 700; display: block; }
@@ -205,11 +218,23 @@
     .iqfal-bottom-pill { background: #064e3b; color: #fef08a; border: 1px solid #d4af37; border-radius: 11px; padding: 9px 6px; text-align: center; font-weight: 800; font-size: 0.9rem; }
 
     .item-card { background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 14px; padding: 12px; margin-bottom: 9px; }
+    .item-card.due-soon { border: 1.5px solid #ef4444; background: rgba(239, 68, 68, 0.06); }
     .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .item-amt { font-size: 1.18rem; font-weight: 800; }
     .btn-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 9px; }
     .total-box { background: rgba(16, 185, 129, 0.12); border: 1px solid var(--border-soft); border-radius: 13px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1.04rem; margin-bottom: 8px; }
     .total-grand { background: rgba(212, 175, 55, 0.14); border: 1.5px dashed rgba(212, 175, 55, 0.65); border-radius: 13px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1.14rem; margin-bottom: 10px; }
+
+    .cal-alert {
+      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #b91c1c; border-radius: 12px; padding: 8px 12px; font-weight: 800; font-size: 0.84rem; margin-bottom: 10px;
+    }
+    body.role-owner .cal-alert, body.dark-mode .cal-alert { color: #fca5a5; }
+    .due-badge { padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
+    .due-red { background: rgba(239, 68, 68, 0.18); color: #dc2626; }
+    .due-ok { background: rgba(16, 185, 129, 0.16); color: #059669; }
+    body.role-owner .due-red, body.dark-mode .due-red { color: #fca5a5; }
+    body.role-owner .due-ok, body.dark-mode .due-ok { color: #34d399; }
 
     .grid-2, .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 700px) {
@@ -330,6 +355,8 @@
         <button class="top-tab" data-wtab="iqfal" onclick="switchWorkspaceTab('iqfal')">التقفيل اليومي</button>
         <button class="top-tab" data-wtab="duty" onclick="switchWorkspaceTab('duty')">العمال</button>
         <button class="top-tab" data-wtab="obligations" onclick="switchWorkspaceTab('obligations')">الالتزامات</button>
+        <button class="top-tab" data-wtab="compare" onclick="switchWorkspaceTab('compare')">مقارنة الفروع</button>
+        <button class="top-tab" data-wtab="calendar" onclick="switchWorkspaceTab('calendar')">تقويم المدفوعات</button>
         <button class="top-tab" data-wtab="performance" id="tab-btn-performance" onclick="switchWorkspaceTab('performance')">لوحة الأداء</button>
       </div>
 
@@ -426,9 +453,12 @@
       BANNERS: "baqlati_banners",
       DUTY: "baqlati_duty",
       OBLIGATIONS: "baqlati_obligations",
+      CALENDAR: "baqlati_calendar",
       SADAD_EXTRA: "baqlati_sadad_extra",
       AUDIT: "baqlati_audit_logs"
     };
+
+    const DEFAULT_PAYMENT_TABS = ["إيجار", "كهرباء", "شركات", "إقامة", "تأمين"];
 
     const DEFAULT_INDICATORS = {
       profitMargin: 15, marginMin: 12, marginMax: 18,
@@ -506,6 +536,7 @@
         { id: "s1", name: "تلال العالية", color: "#16a34a", tawseelEnabled: true, is24h: false, openTime: "07:00", closeTime: "23:59" },
         { id: "s2", name: "سلة العالية", color: "#2563eb", tawseelEnabled: false, is24h: false, openTime: "08:00", closeTime: "23:00" }
       ],
+      paymentTabs: [...DEFAULT_PAYMENT_TABS],
       closedMonths: [],
       kafilPinHash: "",
       kafilName: "صاحب المحلات",
@@ -547,7 +578,7 @@
     let state = {
       ...safeClone(DEFAULT_SETTINGS),
       companyDebts: [], customerDebts: [], cashiers: [], banners: [], duty: [],
-      iqfals: [], obligations: [], sadadExtra: []
+      iqfals: [], obligations: [], calendarEvents: [], sadadExtra: []
     };
 
     let currentRole = "visitor";
@@ -555,6 +586,7 @@
     let activeWorkspaceTab = "zubayin";
     let activeShopId = "s1";
     let activePermSubTab = "visitor";
+    let activeCalendarTab = "all";
     let customerSearch = "";
     let iqfalDate = saudiTodayKey();
     let heartClicks = 0, heartTimer = null;
@@ -579,19 +611,45 @@
       const [y, m] = String(ym || monthKey()).split("-").map(Number);
       return new Date(y || 2026, m || 1, 0).getDate();
     }
+    function daysUntil(dateStr) {
+      const t = saudiTodayKey();
+      const d1 = new Date(t + "T00:00:00Z");
+      const d2 = new Date(String(dateStr || t) + "T00:00:00Z");
+      if (isNaN(d2.getTime())) return 9999;
+      return Math.round((d2 - d1) / 86400000);
+    }
 
     function formatSaudiHeaderDateTime() {
       const now = new Date();
       const weekday = new Intl.DateTimeFormat("ar-SA", { timeZone: "Asia/Riyadh", weekday: "long" }).format(now);
-      const gregorian = new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { timeZone: "Asia/Riyadh", year: "numeric", month: "numeric", day: "numeric" }).format(now);
-      const hijri = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { timeZone: "Asia/Riyadh", year: "numeric", month: "numeric", day: "numeric" }).format(now);
-      const time = new Intl.DateTimeFormat("ar-SA", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).format(now);
+      const gregorian = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+      const hijri = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", { timeZone: "Asia/Riyadh", year: "numeric", month: "numeric", day: "numeric" }).format(now);
+      const time = new Intl.DateTimeFormat("ar-SA-u-nu-latn", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).format(now);
       return `${weekday} — ${gregorian} — ${hijri} — ${time}`;
     }
 
     function updateHeaderClock() {
       const el = document.getElementById("header-subtitle");
       if (el) el.textContent = formatSaudiHeaderDateTime();
+    }
+
+    function evalShopOpenStatus(shop) {
+      if (shop?.is24h) return { open: true, is24h: true, label: "مفتوح 24 ساعة", hoursText: "24 ساعة", cls: "status-24h" };
+      const openTime = shop?.openTime || "07:00";
+      const closeTime = shop?.closeTime || "23:59";
+      const nowMin = saudiNowParts().mins;
+      const s = timeToMin(openTime), e = timeToMin(closeTime);
+      let isOpen = false;
+      if (s === e) isOpen = true;
+      else if (e > s) isOpen = nowMin >= s && nowMin < e;
+      else isOpen = nowMin >= s || nowMin < e;
+      return {
+        open: isOpen,
+        is24h: false,
+        label: isOpen ? "مفتوح الآن" : "مغلق الآن",
+        hoursText: `${openTime} - ${closeTime}`,
+        cls: isOpen ? "status-open" : "status-closed"
+      };
     }
 
     function fmt(n) { return `${safeNum(n).toLocaleString("en-US", { maximumFractionDigits: 2 })} ${CURRENCY}`; }
@@ -867,6 +925,7 @@
     async function saveSettingsDoc() {
       await db.collection(COL.SETTINGS).doc("main").set({
         shops: state.shops,
+        paymentTabs: state.paymentTabs,
         closedMonths: state.closedMonths,
         kafilPinHash: state.kafilPinHash,
         kafilName: sanitizeActorLabel(state.kafilName, "owner"),
@@ -889,6 +948,7 @@
         if (sDoc.exists) {
           const d = sDoc.data() || {};
           state.shops = Array.isArray(d.shops) && d.shops.length ? d.shops : safeClone(DEFAULT_SETTINGS.shops);
+          state.paymentTabs = Array.isArray(d.paymentTabs) && d.paymentTabs.length ? d.paymentTabs : [...DEFAULT_PAYMENT_TABS];
           state.closedMonths = Array.isArray(d.closedMonths) ? d.closedMonths : [];
           state.kafilPinHash = d.kafilPinHash || "";
           state.kafilName = sanitizeActorLabel(d.kafilName, "owner");
@@ -896,13 +956,14 @@
           state.indicators = { ...DEFAULT_INDICATORS, ...(d.indicators || {}) };
           state.permissions = { ...DEFAULT_PERMISSIONS, ...(d.permissions || {}) };
         }
-        const [cdS, cuS, baS, duS, iqS, obS, seS] = await Promise.all([
+        const [cdS, cuS, baS, duS, iqS, obS, caEvS, seS] = await Promise.all([
           db.collection(COL.COMPANY_DEBTS).get(),
           db.collection(COL.CUSTOMER_DEBTS).get(),
           db.collection(COL.BANNERS).get(),
           db.collection(COL.DUTY).get(),
           db.collection(COL.IQFALS).get(),
           db.collection(COL.OBLIGATIONS).get(),
+          db.collection(COL.CALENDAR).get(),
           db.collection(COL.SADAD_EXTRA).get()
         ]);
         state.companyDebts = cdS.docs.map((x) => ({ id: x.id, history: [], ...x.data() }));
@@ -911,6 +972,7 @@
         state.duty = duS.docs.map((x) => ({ id: x.id, ...x.data() }));
         state.iqfals = iqS.docs.map((x) => ({ id: x.id, ...x.data() }));
         state.obligations = obS.docs.map((x) => ({ id: x.id, ...x.data() }));
+        state.calendarEvents = caEvS.docs.map((x) => ({ id: x.id, ...x.data() }));
         state.sadadExtra = seS.docs.map((x) => ({ id: x.id, ...x.data() }));
 
         if (includeCashiers && auth.currentUser) {
@@ -968,11 +1030,20 @@
       document.getElementById("visitor-date").textContent = today;
       let gSales = 0, gZu = 0, gCo = 0;
       document.getElementById("visitor-shops-grid").innerHTML = state.shops.map((s) => {
+        const st = evalShopOpenStatus(s);
         const c = computeIqfal(s, state.iqfals.find((r) => r.shopId === s.id && r.date === today));
         const zu = state.customerDebts.filter((d) => d.shopId === s.id).reduce((a, b) => a + safeNum(b.amount), 0);
         const co = state.companyDebts.filter((d) => d.shopId === s.id && safeNum(d.amount) > 0).reduce((a, b) => a + safeNum(b.amount), 0);
         gSales += c.total; gZu += zu; gCo += co;
-        return `<div class="item-card"><strong>${escapeHtml(s.name)}</strong>${hasPerm("visitorIqfal") ? `<div class="list-row"><span>إجمالي اليوم</span><strong>${fmt(c.total)}</strong></div>` : ""}${hasPerm("visitorZubayin") ? `<div class="list-row"><span>ديون الزبائن</span><strong>${fmt(zu)}</strong></div>` : ""}${hasPerm("visitorSharikat") ? `<div class="list-row"><span>ديون الشركات</span><strong>${fmt(co)}</strong></div>` : ""}</div>`;
+        return `<div class="item-card">
+          <div class="shop-status-row">
+            <div><strong>${escapeHtml(s.name)}</strong><div class="muted" style="font-size:0.75rem;">${escapeHtml(st.hoursText)}</div></div>
+            <span class="status-pill ${st.cls}">${escapeHtml(st.label)}</span>
+          </div>
+          ${hasPerm("visitorIqfal") ? `<div class="list-row"><span>إجمالي اليوم</span><strong>${fmt(c.total)}</strong></div>` : ""}
+          ${hasPerm("visitorZubayin") ? `<div class="list-row"><span>ديون الزبائن</span><strong>${fmt(zu)}</strong></div>` : ""}
+          ${hasPerm("visitorSharikat") ? `<div class="list-row"><span>ديون الشركات</span><strong>${fmt(co)}</strong></div>` : ""}
+        </div>`;
       }).join("");
       document.getElementById("visitor-totals-card").classList.toggle("hidden", !hasPerm("visitorTotals"));
       document.getElementById("visitor-totals-summary").innerHTML = `<div class="duty-stat"><span class="lbl">المبيعات</span><span class="num">${fmt(gSales)}</span></div><div class="duty-stat"><span class="lbl">الزبائن</span><span class="num">${fmt(gZu)}</span></div><div class="duty-stat"><span class="lbl">الشركات</span><span class="num">${fmt(gCo)}</span></div>`;
@@ -1010,6 +1081,8 @@
         iqfal: !isOwner || hasPerm("ownerIqfal"),
         duty: !isOwner || hasPerm("ownerDuty"),
         obligations: !isOwner || hasPerm("ownerObligations"),
+        compare: currentRole !== "cashier",
+        calendar: currentRole !== "cashier",
         performance: currentRole !== "cashier" && (!isOwner || hasPerm("ownerPerformance"))
       };
 
@@ -1030,12 +1103,153 @@
       if (tab === "iqfal") renderWorkspaceIqfal();
       if (tab === "duty") renderWorkspaceDuty();
       if (tab === "obligations") renderWorkspaceObligations();
+      if (tab === "compare") renderWorkspaceCompare();
+      if (tab === "calendar") renderWorkspaceCalendar();
       if (tab === "performance") renderPerformanceDashboard();
     }
 
     function shopSwitchHTML() {
       if (currentRole === "cashier") return "";
       return `<div class="shop-switch">${state.shops.map((s) => `<button class="shop-btn ${s.id === activeShopId ? "active" : ""}" onclick="activeShopId='${escapeHtml(s.id)}'; switchWorkspaceTab(activeWorkspaceTab);">${escapeHtml(s.name)}</button>`).join("")}</div>`;
+    }
+
+    function renderWorkspaceCompare() {
+      const today = saudiTodayKey();
+      const cards = state.shops.map((s) => {
+        const zuRows = state.customerDebts.filter((d) => d.shopId === s.id);
+        const zuCount = zuRows.length;
+        const zuTotal = zuRows.reduce((a, d) => a + safeNum(d.amount), 0);
+
+        const coRows = state.companyDebts.filter((d) => d.shopId === s.id && safeNum(d.amount) > 0);
+        const coCount = coRows.length;
+        const coTotal = coRows.reduce((a, d) => a + safeNum(d.amount), 0);
+
+        const rec = state.iqfals.find((r) => r.shopId === s.id && r.date === today) || {};
+        const iqTotal = computeIqfal(s, rec).total;
+
+        const obTotal = state.obligations
+          .filter((o) => o.shopId === s.id)
+          .reduce((a, o) => a + (o.cycle === "yearly" ? safeNum(o.amount) / 12 : safeNum(o.amount)), 0);
+
+        const st = evalShopOpenStatus(s);
+        return `<div class="card">
+          <div class="shop-status-row">
+            <div><h3 style="font-weight:800;">${escapeHtml(s.name)}</h3><span class="muted" style="font-size:0.76rem;">${escapeHtml(st.hoursText)}</span></div>
+            <span class="status-pill ${st.cls}">${escapeHtml(st.label)}</span>
+          </div>
+          <div class="list-row"><span>الزبائن (${zuCount})</span><strong>${fmt(zuTotal)}</strong></div>
+          <div class="list-row"><span>ديون الشركات (${coCount})</span><strong>${fmt(coTotal)}</strong></div>
+          <div class="list-row"><span>التقفيل اليومي</span><strong>${fmt(iqTotal)}</strong></div>
+          <div class="list-row"><span>إجمالي الالتزامات</span><strong>${fmt(obTotal)}</strong></div>
+        </div>`;
+      }).join("");
+
+      document.getElementById("ws-section-content").innerHTML = `<div class="grid-2">${cards}</div>`;
+    }
+
+    function renderWorkspaceCalendar() {
+      const isAdmin = currentRole === "admin";
+      const tabs = Array.isArray(state.paymentTabs) && state.paymentTabs.length ? state.paymentTabs : DEFAULT_PAYMENT_TABS;
+      if (activeCalendarTab !== "all" && !tabs.includes(activeCalendarTab)) activeCalendarTab = "all";
+
+      const tabBar = `<div class="tabs">
+        <button class="btn-outline tab-btn ${activeCalendarTab === "all" ? "active" : ""}" onclick="activeCalendarTab='all'; renderWorkspaceCalendar();">الكل</button>
+        ${tabs.map((t) => `<button class="btn-outline tab-btn ${activeCalendarTab === t ? "active" : ""}" onclick="activeCalendarTab='${escapeHtml(t)}'; renderWorkspaceCalendar();">${escapeHtml(t)}</button>`).join("")}
+      </div>`;
+
+      const adminTabsBar = isAdmin ? `
+        <div class="card" style="padding:10px;margin-bottom:10px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <input id="new-pay-tab" placeholder="تبويب جديد" style="flex:1;min-width:140px;" />
+            <button class="btn-primary btn-sm" onclick="addPaymentTabAdmin()">+ إضافة تبويب</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${tabs.map((t) => `<span class="badge-st st-off" style="gap:6px;">${escapeHtml(t)} <button type="button" class="btn-danger btn-sm" style="padding:1px 6px;font-size:0.7rem;" onclick="deletePaymentTabAdmin('${escapeHtml(t)}')">×</button></span>`).join("")}
+          </div>
+        </div>` : "";
+
+      const addEventForm = isAdmin ? `
+        <div class="grid-2" style="margin-bottom:10px;">
+          <select id="cal-cat">${tabs.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("")}</select>
+          <input id="cal-title" placeholder="البيان" />
+          <input type="number" step="0.01" id="cal-amt" value="0" />
+          <input type="date" id="cal-date" value="${saudiTodayKey()}" />
+        </div>
+        <button class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="addCalendarEventAdmin()">+ إضافة</button>` : "";
+
+      const filtered = state.calendarEvents
+        .filter((ev) => activeCalendarTab === "all" || ev.category === activeCalendarTab)
+        .sort((a, b) => String(a.dueDate || "").localeCompare(String(b.dueDate || "")));
+
+      const alertCount = state.calendarEvents.filter((ev) => daysUntil(ev.dueDate) <= 7).length;
+      const alertBanner = alertCount > 0 ? `<div class="cal-alert">تنبيه: ${alertCount} موعد خلال 7 أيام أو متأخر</div>` : "";
+
+      const listHtml = filtered.map((ev) => {
+        const left = daysUntil(ev.dueDate);
+        const isSoon = left <= 7;
+        const badgeText = left < 0 ? `متأخر ${Math.abs(left)} يوم` : left === 0 ? "اليوم" : `باقي ${left} يوم`;
+        return `<div class="item-card ${isSoon ? "due-soon" : ""}">
+          <div class="item-top">
+            <div>
+              <strong>${escapeHtml(ev.title || ev.category)}</strong>
+              <span class="muted"> — ${escapeHtml(ev.category)}</span>
+              <div class="muted">${escapeHtml(ev.dueDate || "")}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong>${fmt(ev.amount)}</strong>
+              <span class="due-badge ${isSoon ? "due-red" : "due-ok"}">${badgeText}</span>
+              ${isAdmin ? `<button class="btn-danger btn-sm" onclick="deleteCalendarEventAdmin('${escapeHtml(ev.id)}')">حذف</button>` : ""}
+            </div>
+          </div>
+        </div>`;
+      }).join("") || `<p class="muted">—</p>`;
+
+      document.getElementById("ws-section-content").innerHTML = `
+        <div class="card">
+          <h3 style="font-weight:800;margin-bottom:8px;">تقويم المدفوعات</h3>
+          ${alertBanner}
+          ${tabBar}
+          ${adminTabsBar}
+          ${addEventForm}
+          ${listHtml}
+        </div>`;
+    }
+
+    async function addPaymentTabAdmin() {
+      if (currentRole !== "admin") return;
+      const name = document.getElementById("new-pay-tab")?.value.trim();
+      if (!name) return toast("أدخل الاسم");
+      if (state.paymentTabs.includes(name)) return toast("موجود مسبقاً");
+      state.paymentTabs.push(name);
+      await saveSettingsDoc();
+      renderWorkspaceCalendar();
+      toast("تمت الإضافة");
+    }
+    async function deletePaymentTabAdmin(name) {
+      if (currentRole !== "admin" || !confirm("حذف؟")) return;
+      state.paymentTabs = state.paymentTabs.filter((t) => t !== name);
+      if (activeCalendarTab === name) activeCalendarTab = "all";
+      await saveSettingsDoc();
+      renderWorkspaceCalendar();
+      toast("تم الحذف");
+    }
+    async function addCalendarEventAdmin() {
+      if (currentRole !== "admin") return;
+      const category = document.getElementById("cal-cat").value;
+      const title = document.getElementById("cal-title").value.trim() || category;
+      const amount = safeNum(document.getElementById("cal-amt").value);
+      const dueDate = document.getElementById("cal-date").value || saudiTodayKey();
+      const p = { category, title, amount, dueDate, createdAt: new Date().toISOString() };
+      const ref = await db.collection(COL.CALENDAR).add(p);
+      state.calendarEvents.push({ id: ref.id, ...p });
+      renderWorkspaceCalendar();
+      toast("تم الحفظ");
+    }
+    async function deleteCalendarEventAdmin(id) {
+      if (currentRole !== "admin" || !confirm("حذف؟")) return;
+      await db.collection(COL.CALENDAR).doc(id).delete();
+      state.calendarEvents = state.calendarEvents.filter((x) => x.id !== id);
+      renderWorkspaceCalendar();
     }
 
     function buildZubayinAnalytics(rows) {
@@ -1723,14 +1937,51 @@
     }
 
     function renderAdminShopsTab() {
-      const addForm = `<div class="card"><div class="grid-3"><input id="new-shop-name" placeholder="الاسم" /><input type="color" id="new-shop-color" value="#16a34a" /><label class="check-row"><input type="checkbox" id="new-shop-taw" /> التوصيل</label></div><button class="btn-primary" style="margin-top:8px;" onclick="addNewShopAdmin()">+ إضافة</button></div>`;
-      const cards = state.shops.map((s) => `<div class="item-card"><div class="grid-2"><input data-sh-name="${escapeHtml(s.id)}" value="${escapeHtml(s.name)}" /><input type="color" data-sh-color="${escapeHtml(s.id)}" value="${escapeHtml(s.color || "#16a34a")}" /></div><label class="check-row"><input type="checkbox" data-sh-taw="${escapeHtml(s.id)}" ${s.tawseelEnabled ? "checked" : ""} /> التوصيل</label></div>`).join("");
+      const addForm = `<div class="card">
+        <div class="grid-3">
+          <input id="new-shop-name" placeholder="الاسم" />
+          <input type="color" id="new-shop-color" value="#16a34a" />
+          <label class="check-row"><input type="checkbox" id="new-shop-taw" /> التوصيل</label>
+          <label class="check-row"><input type="checkbox" id="new-shop-24h" /> مفتوح 24 ساعة</label>
+          <input type="time" id="new-shop-open" value="07:00" />
+          <input type="time" id="new-shop-close" value="23:59" />
+        </div>
+        <button class="btn-primary" style="margin-top:8px;" onclick="addNewShopAdmin()">+ إضافة</button>
+      </div>`;
+      const cards = state.shops.map((s) => `<div class="item-card">
+        <div class="grid-2">
+          <input data-sh-name="${escapeHtml(s.id)}" value="${escapeHtml(s.name)}" />
+          <input type="color" data-sh-color="${escapeHtml(s.id)}" value="${escapeHtml(s.color || "#16a34a")}" />
+        </div>
+        <div class="grid-2" style="margin-top:6px;">
+          <label class="check-row"><input type="checkbox" data-sh-taw="${escapeHtml(s.id)}" ${s.tawseelEnabled ? "checked" : ""} /> التوصيل</label>
+          <label class="check-row"><input type="checkbox" data-sh-24h="${escapeHtml(s.id)}" ${s.is24h ? "checked" : ""} onchange="toggleShopTimeInputs('${escapeHtml(s.id)}', this.checked)" /> مفتوح 24 ساعة</label>
+        </div>
+        <div class="grid-2" style="margin-top:6px;" id="sh-times-${escapeHtml(s.id)}">
+          <div class="field"><label>فتح</label><input type="time" data-sh-open="${escapeHtml(s.id)}" value="${escapeHtml(s.openTime || "07:00")}" ${s.is24h ? "disabled" : ""} /></div>
+          <div class="field"><label>إغلاق</label><input type="time" data-sh-close="${escapeHtml(s.id)}" value="${escapeHtml(s.closeTime || "23:59")}" ${s.is24h ? "disabled" : ""} /></div>
+        </div>
+      </div>`).join("");
       document.getElementById("aextra-shops").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">البقالات</h3>${addForm}${cards}<button class="btn-primary" onclick="saveShopsAdmin()">حفظ</button>`;
+    }
+    function toggleShopTimeInputs(id, is24h) {
+      const op = document.querySelector(`[data-sh-open="${id}"]`);
+      const cl = document.querySelector(`[data-sh-close="${id}"]`);
+      if (op) op.disabled = Boolean(is24h);
+      if (cl) cl.disabled = Boolean(is24h);
     }
     async function addNewShopAdmin() {
       const name = document.getElementById("new-shop-name").value.trim();
       if (!name) return;
-      state.shops.push({ id: "s" + Date.now(), name, color: document.getElementById("new-shop-color").value, tawseelEnabled: document.getElementById("new-shop-taw").checked });
+      state.shops.push({
+        id: "s" + Date.now(),
+        name,
+        color: document.getElementById("new-shop-color").value,
+        tawseelEnabled: document.getElementById("new-shop-taw").checked,
+        is24h: document.getElementById("new-shop-24h").checked,
+        openTime: document.getElementById("new-shop-open").value || "07:00",
+        closeTime: document.getElementById("new-shop-close").value || "23:59"
+      });
       await saveSettingsDoc();
       renderAdminShopsTab();
       toast("تمت الإضافة");
@@ -1740,6 +1991,9 @@
         s.name = document.querySelector(`[data-sh-name="${s.id}"]`).value.trim() || s.name;
         s.color = document.querySelector(`[data-sh-color="${s.id}"]`).value;
         s.tawseelEnabled = document.querySelector(`[data-sh-taw="${s.id}"]`).checked;
+        s.is24h = document.querySelector(`[data-sh-24h="${s.id}"]`).checked;
+        s.openTime = document.querySelector(`[data-sh-open="${s.id}"]`).value || "07:00";
+        s.closeTime = document.querySelector(`[data-sh-close="${s.id}"]`).value || "23:59";
       });
       await saveSettingsDoc();
       toast("تم الحفظ");
@@ -1818,6 +2072,7 @@
       updateHeaderClock();
       if (currentRole === "visitor" && !document.getElementById("view-home").classList.contains("hidden")) renderHome();
       if (currentRole !== "visitor" && activeWorkspaceTab === "duty" && !document.getElementById("view-workspace").classList.contains("hidden")) renderWorkspaceDuty();
+      if (currentRole !== "visitor" && activeWorkspaceTab === "compare" && !document.getElementById("view-workspace").classList.contains("hidden")) renderWorkspaceCompare();
     }, 1000);
 
     (async function boot() {
