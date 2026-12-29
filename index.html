@@ -85,7 +85,7 @@
     }
     .header-inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .brand h1 { font-size: 1.24rem; font-weight: 800; line-height: 1.2; }
-    .brand p { font-size: 0.78rem; opacity: 0.92; }
+    .brand p { font-size: 0.78rem; opacity: 0.92; font-variant-numeric: tabular-nums; }
     .header-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
     .icon-btn {
       width: 38px; height: 38px; border-radius: 11px;
@@ -101,47 +101,53 @@
     }
 
     .analytics-box {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 8px; margin-bottom: 12px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px; margin-bottom: 12px;
+    }
+    @media (min-width: 700px) {
+      .analytics-box { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
     }
     .analytics-cell {
       background: rgba(16, 185, 129, 0.08);
       border: 1px solid var(--border-soft);
-      border-radius: 12px; padding: 10px;
+      border-radius: 12px; padding: 11px 12px;
+      display: flex; flex-direction: column; justify-content: center;
     }
     .analytics-cell .lbl { display: block; font-size: 0.76rem; color: var(--text-muted); font-weight: 700; }
-    .analytics-cell .val { font-size: 1rem; font-weight: 800; margin-top: 2px; }
-    .analytics-cell .sub { font-size: 0.8rem; opacity: 0.88; margin-top: 2px; }
+    .analytics-cell .val { font-size: 1.12rem; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .analytics-cell .sub { font-size: 0.78rem; opacity: 0.88; margin-top: 2px; }
 
     .filter-row {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-      margin-bottom: 10px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end;
+      margin-bottom: 12px;
     }
+    .filter-row .filter-field { display: flex; flex-direction: column; gap: 3px; }
+    .filter-row .filter-field label { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); }
     .filter-row select, .filter-row input[type="month"] {
-      max-width: 190px; padding: 7px 10px; font-size: 0.86rem;
+      width: 100%; max-width: 100%; padding: 8px 10px; font-size: 0.86rem; height: 40px;
     }
     .chart-box {
       border: 1px solid var(--border-soft); border-radius: 14px;
-      padding: 12px; margin-bottom: 12px; background: rgba(148, 163, 184, 0.06);
+      padding: 14px; margin-bottom: 12px; background: rgba(148, 163, 184, 0.06);
     }
     .chart-top {
       display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
     }
-    .chart-legend { display: flex; gap: 12px; font-size: 0.78rem; font-weight: 700; }
+    .chart-legend { display: flex; gap: 14px; font-size: 0.8rem; font-weight: 700; }
     .legend-dot {
-      display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 4px;
+      display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 5px;
     }
     .chart-bars {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
-      gap: 6px; align-items: end; min-height: 122px; padding-top: 10px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+      gap: 10px; align-items: end; min-height: 132px; padding-top: 12px;
       border-bottom: 1px solid var(--border-soft);
     }
-    .chart-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .chart-pair { display: flex; align-items: flex-end; gap: 3px; height: 90px; width: 100%; justify-content: center; }
-    .bar-add { width: 10px; border-radius: 4px 4px 0 0; background: #ef4444; min-height: 2px; }
-    .bar-pay { width: 10px; border-radius: 4px 4px 0 0; background: #10b981; min-height: 2px; }
-    .chart-lbl { font-size: 0.68rem; color: var(--text-muted); font-weight: 700; direction: ltr; }
+    .chart-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .chart-pair { display: flex; align-items: flex-end; gap: 6px; height: 96px; width: 100%; justify-content: center; }
+    .bar-add { width: 18px; border-radius: 6px 6px 0 0; background: #ef4444; min-height: 3px; }
+    .bar-pay { width: 18px; border-radius: 6px 6px 0 0; background: #10b981; min-height: 3px; }
+    .chart-lbl { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; direction: ltr; font-variant-numeric: tabular-nums; }
     .trend-badge { padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
     .trend-up { background: rgba(239, 68, 68, 0.16); color: #dc2626; }
     .trend-down { background: rgba(16, 185, 129, 0.16); color: #059669; }
@@ -180,15 +186,15 @@
       background: #0d2230; border: 1px solid rgba(148,163,184,0.24);
       border-radius: 16px; padding: 15px; margin-bottom: 12px;
     }
-    .perf-big-sales { font-size: 2.05rem; font-weight: 800; color: #34d399; line-height: 1.15; }
+    .perf-big-sales { font-size: 2.05rem; font-weight: 800; color: #34d399; line-height: 1.15; font-variant-numeric: tabular-nums; }
     .perf-unit { font-size: 0.9rem; font-weight: 600; color: #cbd5e1; margin-inline-start: 4px; }
-    .perf-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(148,163,184,0.12); }
+    .perf-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(148,163,184,0.12); font-variant-numeric: tabular-nums; }
     .perf-row:last-child { border-bottom: none; }
     .perf-track { position: relative; width: 100%; height: 10px; background: #1e293b; border-radius: 999px; margin: 14px 0 8px; overflow: visible; }
     .perf-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #10b981, #34d399); }
     .perf-be-marker { position: absolute; top: -6px; width: 3px; height: 22px; background: #facc15; border-radius: 2px; }
     .perf-ind-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
-    .perf-ind-table td { padding: 9px 4px; border-bottom: 1px solid rgba(148,163,184,0.1); font-size: 0.92rem; }
+    .perf-ind-table td { padding: 9px 4px; border-bottom: 1px solid rgba(148,163,184,0.1); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
     .perf-ind-table tr:last-child td { border-bottom: none; }
     .perf-ind-name { color: #f1f5f9; font-weight: 700; text-align: right; }
     .perf-ind-val { font-weight: 800; text-align: center; }
@@ -217,13 +223,13 @@
     .duty-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
     .duty-stat { background: rgba(148,163,184,0.08); border: 1px solid var(--border-soft); border-radius: 12px; padding: 9px 6px; text-align: center; }
     .duty-stat .lbl { font-size: 0.74rem; color: var(--text-muted); font-weight: 700; display: block; }
-    .duty-stat .num { font-size: 1.08rem; font-weight: 800; }
+    .duty-stat .num { font-size: 1.08rem; font-weight: 800; font-variant-numeric: tabular-nums; }
     .duty-hours-hero { background: rgba(16,185,129,0.1); border: 1px solid var(--border-soft); border-radius: 14px; padding: 11px; text-align: center; margin-bottom: 8px; }
-    .duty-hours-hero .big { font-size: 1.7rem; font-weight: 800; color: #10b981; }
+    .duty-hours-hero .big { font-size: 1.7rem; font-weight: 800; color: #10b981; font-variant-numeric: tabular-nums; }
     .duty-green-line { height: 4px; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #10b981 0%, #22c55e 65%, #34d399 100%); box-shadow: 0 0 8px rgba(16, 185, 129, 0.45); margin-bottom: 8px; }
     .worker-card { background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 14px; padding: 12px; margin-bottom: 9px; }
     .worker-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .worker-hours-big { font-size: 1.28rem; font-weight: 800; }
+    .worker-hours-big { font-size: 1.28rem; font-weight: 800; font-variant-numeric: tabular-nums; }
     .shift-track-wrap { display: flex; align-items: center; gap: 4px; margin: 9px 0 6px; direction: rtl; }
     .shift-seg { flex: 1; height: 9px; background: rgba(148,163,184,0.22); border-radius: 999px; overflow: hidden; }
     .shift-seg-fill { height: 100%; background: linear-gradient(90deg, #10b981, #22c55e); border-radius: 999px; }
@@ -245,19 +251,26 @@
     .iqfal-3-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
     .iqfal-cell { border: 1px solid var(--border-soft); border-radius: 11px; padding: 7px; text-align: center; }
     .iqfal-cell label { display: block; font-weight: 800; font-size: 0.8rem; margin-bottom: 4px; color: var(--text-muted); }
-    .iqfal-cell input { text-align: center; font-weight: 800; font-size: 0.98rem; padding: 7px 5px; }
-    .iqfal-total-pill { background: #d4af37; color: #052017; font-weight: 800; font-size: 1.15rem; text-align: center; padding: 8px; border-radius: 11px; margin-bottom: 10px; }
+    .iqfal-cell input { text-align: center; font-weight: 800; font-size: 0.98rem; padding: 7px 5px; font-variant-numeric: tabular-nums; }
+    .iqfal-total-pill { background: #d4af37; color: #052017; font-weight: 800; font-size: 1.15rem; text-align: center; padding: 8px; border-radius: 11px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
     .iqfal-sep-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--border-soft); border-radius: 11px; padding: 9px 12px; margin-top: 8px; }
     .iqfal-bottom-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-    .iqfal-bottom-pill { background: #064e3b; color: #fef08a; border: 1px solid #d4af37; border-radius: 11px; padding: 9px 6px; text-align: center; font-weight: 800; font-size: 0.9rem; }
+    .iqfal-bottom-pill { background: #064e3b; color: #fef08a; border: 1px solid #d4af37; border-radius: 11px; padding: 9px 6px; text-align: center; font-weight: 800; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 
     .item-card { background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 14px; padding: 12px; margin-bottom: 9px; }
     .item-card.due-soon { border: 1.5px solid #ef4444; background: rgba(239, 68, 68, 0.06); }
     .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .item-amt { font-size: 1.18rem; font-weight: 800; }
+    .item-amt { font-size: 1.18rem; font-weight: 800; font-variant-numeric: tabular-nums; }
     .btn-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 9px; }
-    .total-box { background: rgba(16, 185, 129, 0.12); border: 1px solid var(--border-soft); border-radius: 13px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1.04rem; margin-bottom: 8px; }
-    .total-grand { background: rgba(212, 175, 55, 0.14); border: 1.5px dashed rgba(212, 175, 55, 0.65); border-radius: 13px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1.14rem; margin-bottom: 10px; }
+    .total-box { background: rgba(16, 185, 129, 0.12); border: 1px solid var(--border-soft); border-radius: 13px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1.04rem; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+    .total-grand {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.16) 0%, rgba(212, 175, 55, 0.06) 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.65);
+      border-radius: 14px; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 800; font-size: 1.16rem; margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
+    }
 
     .cal-alert {
       background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45);
@@ -298,14 +311,14 @@
     .tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
     .tab-btn { white-space: nowrap; }
     .tab-btn.active { background: var(--theme-primary); color: #fff; }
-    .list-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border-soft); flex-wrap: wrap; }
+    .list-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border-soft); flex-wrap: wrap; font-variant-numeric: tabular-nums; }
     .banner-preview-card { border-radius: 12px; padding: 11px 13px; color: #fff; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.68); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 14px; }
     .modal-box { background: var(--card-bg); color: var(--text-main); border: 1px solid var(--border-soft); border-radius: 16px; padding: 16px; width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto; }
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 6px; }
-    th, td { border-bottom: 1px solid var(--border-soft); padding: 7px 6px; text-align: right; }
+    th, td { border-bottom: 1px solid var(--border-soft); padding: 7px 6px; text-align: right; font-variant-numeric: tabular-nums; }
 
     .toast { position: fixed; bottom: 48px; inset-inline-start: 14px; inset-inline-end: 14px; max-width: 400px; margin: 0 auto; text-align: center; background: #064e3b; color: #fff; padding: 10px 14px; border-radius: 11px; font-weight: 700; z-index: 1100; }
     .app-footer { text-align: center; padding: 16px 10px 26px; font-weight: 800; opacity: 0.88; }
@@ -421,7 +434,7 @@
         <h2 style="font-weight:800;">إعدادات المدير</h2>
         <button class="btn-outline btn-sm" onclick="navigate('workspace')">العودة للوحة</button>
       </div>
-      <div class="tabs">
+      <div class="tabs" id="admin-extra-tabs">
         <button class="btn-outline tab-btn active" data-atab="permissions" onclick="switchAdminExtraTab('permissions')">الصلاحيات</button>
         <button class="btn-outline tab-btn" data-atab="indicators" onclick="switchAdminExtraTab('indicators')">حدود المؤشرات</button>
         <button class="btn-outline tab-btn" data-atab="kafilCosts" onclick="switchAdminExtraTab('kafilCosts')">تكاليف العمال</button>
@@ -641,9 +654,8 @@
       const now = new Date();
       const weekday = new Intl.DateTimeFormat("ar-SA", { timeZone: "Asia/Riyadh", weekday: "long" }).format(now);
       const gregorian = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-      const hijri = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", { timeZone: "Asia/Riyadh", year: "numeric", month: "numeric", day: "numeric" }).format(now);
-      const time = new Intl.DateTimeFormat("ar-SA-u-nu-latn", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).format(now);
-      return `${weekday} — ${gregorian} — ${hijri} — ${time}`;
+      const time = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).format(now);
+      return `${weekday} — ${gregorian} — ${time}`;
     }
 
     function updateHeaderClock() {
@@ -1131,22 +1143,20 @@
       if (tab === "performance") renderPerformanceDashboard();
     }
 
-    function shopSwitchHTML() {
-      if (currentRole === "cashier") return "";
-      return `<div class="shop-switch">${state.shops.map((s) => `<button class="shop-btn ${s.id === activeShopId ? "active" : ""}" onclick="activeShopId='${escapeHtml(s.id)}'; switchWorkspaceTab(activeWorkspaceTab);">${escapeHtml(s.name)}</button>`).join("")}</div>`;
-    }
-
     function buildDebtFilterBar(rerenderFnName) {
       const shopSelect = currentRole === "cashier"
-        ? `<span class="badge-st st-off">${escapeHtml(shopName(sessionCashier.shopId))}</span>`
-        : `<select onchange="debtShopFilter=this.value; ${rerenderFnName}();">
+        ? `<div class="filter-field"><label>البقالة</label><span class="badge-st st-off" style="height:40px;justify-content:center;">${escapeHtml(shopName(sessionCashier.shopId))}</span></div>`
+        : `<div class="filter-field"><label>البقالة</label><select onchange="debtShopFilter=this.value; if(this.value!=='all') activeShopId=this.value; ${rerenderFnName}();">
             <option value="all" ${debtShopFilter === "all" ? "selected" : ""}>كل البقالات</option>
             ${state.shops.map((s) => `<option value="${escapeHtml(s.id)}" ${debtShopFilter === s.id ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}
-          </select>`;
+          </select></div>`;
       return `<div class="filter-row">
         ${shopSelect}
-        <input type="month" value="${escapeHtml(debtMonthFilter)}" onchange="debtMonthFilter=this.value; ${rerenderFnName}();" />
-        ${debtMonthFilter ? `<button class="btn-outline btn-sm" onclick="debtMonthFilter=''; ${rerenderFnName}();">كل الأشهر</button>` : ""}
+        <div class="filter-field">
+          <label>الشهر</label>
+          <input type="month" value="${escapeHtml(debtMonthFilter)}" placeholder="كل الأشهر" onchange="debtMonthFilter=this.value; ${rerenderFnName}();" />
+        </div>
+        ${debtMonthFilter ? `<button class="btn-outline btn-sm" style="grid-column:1/-1;" onclick="debtMonthFilter=''; ${rerenderFnName}();">عرض كل الأشهر</button>` : ""}
       </div>`;
     }
 
@@ -1180,8 +1190,8 @@
             const hPay = Math.max(3, Math.round((v.pay / maxVal) * 84));
             return `<div class="chart-col" title="${escapeHtml(lbl)}: +${fmtNum(v.add)} / -${fmtNum(v.pay)}">
               <div class="chart-pair">
-                <div class="bar-add" style="height:${v.add > 0 ? hAdd : 2}px;"></div>
-                <div class="bar-pay" style="height:${v.pay > 0 ? hPay : 2}px;"></div>
+                <div class="bar-add" style="height:${v.add > 0 ? hAdd : 3}px;"></div>
+                <div class="bar-pay" style="height:${v.pay > 0 ? hPay : 3}px;"></div>
               </div>
               <span class="chart-lbl">${escapeHtml(lbl)}</span>
             </div>`;
@@ -1373,17 +1383,17 @@
       return `
         <div class="analytics-box">
           <div class="analytics-cell"><span class="lbl">العدد النشط</span><div class="val">${totalCount}</div></div>
-          <div class="analytics-cell"><span class="lbl">الأعلى</span><div class="val">${maxTotalCustomer ? fmt(maxTotalCustomer.amount) : "—"}</div><div class="sub">${maxTotalCustomer ? escapeHtml(maxTotalCustomer.name) : "—"}</div></div>
-          <div class="analytics-cell"><span class="lbl">الأدنى (فعال)</span><div class="val">${minTotalCustomer ? fmt(minTotalCustomer.amount) : "—"}</div><div class="sub">${minTotalCustomer ? escapeHtml(minTotalCustomer.name) : "—"}</div></div>
-          <div class="analytics-cell"><span class="lbl">اليوم</span><div class="val">${todayCount}</div><div class="sub">${fmt(todayTotal)}</div></div>
-          <div class="analytics-cell"><span class="lbl">أعلى / أدنى اليوم</span><div class="val">${maxToday ? fmtNum(maxToday.amount) : "—"} / ${minToday ? fmtNum(minToday.amount) : "—"}</div><div class="sub">${maxToday ? escapeHtml(maxToday.name) : "—"}</div></div>
+          <div class="analytics-cell"><span class="lbl">الأعلى</span><div class="val">${maxTotalCustomer ? fmt(maxTotalCustomer.amount) : "0 ريال"}</div>${maxTotalCustomer?.name ? `<div class="sub">${escapeHtml(maxTotalCustomer.name)}</div>` : ""}</div>
+          <div class="analytics-cell"><span class="lbl">الأدنى (فعال)</span><div class="val">${minTotalCustomer ? fmt(minTotalCustomer.amount) : "0 ريال"}</div>${minTotalCustomer?.name ? `<div class="sub">${escapeHtml(minTotalCustomer.name)}</div>` : ""}</div>
+          <div class="analytics-cell"><span class="lbl">اليوم (${todayCount})</span><div class="val">${fmt(todayTotal)}</div></div>
+          <div class="analytics-cell" style="grid-column:1/-1;"><span class="lbl">أعلى / أدنى اليوم</span><div class="val">${maxToday ? fmtNum(maxToday.amount) : "0"} / ${minToday ? fmtNum(minToday.amount) : "0"} ريال</div>${maxToday?.name ? `<div class="sub">${escapeHtml(maxToday.name)}</div>` : ""}</div>
         </div>`;
     }
 
     function renderWorkspaceZubayin() {
       const canAdd = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierAddZubayin"));
       const canPay = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierPayZubayin"));
-      const sid = currentRole === "cashier" ? sessionCashier.shopId : activeShopId;
+      const sid = currentRole === "cashier" ? sessionCashier.shopId : (debtShopFilter !== "all" ? debtShopFilter : activeShopId);
       const scopedRows = state.customerDebts.filter((d) => {
         if (currentRole === "cashier") return d.shopId === sessionCashier.shopId;
         return debtShopFilter === "all" || d.shopId === debtShopFilter;
@@ -1416,7 +1426,6 @@
           ${buildDebtTrendChart(scopedRows, "حركة ديون الزبائن")}
           <input placeholder="بحث..." value="${escapeHtml(customerSearch)}" oninput="customerSearch=this.value.trim(); renderWorkspaceZubayin();" style="margin-bottom:10px;" />
           ${totalsHtml}
-          ${shopSwitchHTML()}
           ${canAdd ? `<button class="btn-primary" style="width:100%;margin-bottom:10px;" onclick="openAddEntityModal('customer','${escapeHtml(sid)}')">+ إضافة</button>` : ""}
           ${listHtml}
         </div>`;
@@ -1436,15 +1445,15 @@
         <div class="analytics-box">
           <div class="analytics-cell"><span class="lbl">العدد</span><div class="val">${count}</div></div>
           <div class="analytics-cell"><span class="lbl">المجموع</span><div class="val">${fmt(total)}</div></div>
-          <div class="analytics-cell"><span class="lbl">الأعلى</span><div class="val">${maxRec ? fmt(maxRec.amount) : "—"}</div><div class="sub">${maxRec ? escapeHtml(maxRec.companyName || "—") : "—"}</div></div>
-          <div class="analytics-cell"><span class="lbl">الأدنى (فعال)</span><div class="val">${minRec ? fmt(minRec.amount) : "—"}</div><div class="sub">${minRec ? escapeHtml(minRec.companyName || "—") : "—"}</div></div>
+          <div class="analytics-cell"><span class="lbl">الأعلى</span><div class="val">${maxRec ? fmt(maxRec.amount) : "0 ريال"}</div>${maxRec?.companyName ? `<div class="sub">${escapeHtml(maxRec.companyName)}</div>` : ""}</div>
+          <div class="analytics-cell"><span class="lbl">الأدنى (فعال)</span><div class="val">${minRec ? fmt(minRec.amount) : "0 ريال"}</div>${minRec?.companyName ? `<div class="sub">${escapeHtml(minRec.companyName)}</div>` : ""}</div>
         </div>`;
     }
 
     function renderWorkspaceSharikat() {
       const canAdd = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierAddSharikat"));
       const canPay = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierPaySharikat"));
-      const sid = currentRole === "cashier" ? sessionCashier.shopId : activeShopId;
+      const sid = currentRole === "cashier" ? sessionCashier.shopId : (debtShopFilter !== "all" ? debtShopFilter : activeShopId);
       const scopedRows = state.companyDebts.filter((d) => {
         if (currentRole === "cashier") return d.shopId === sessionCashier.shopId;
         return debtShopFilter === "all" || d.shopId === debtShopFilter;
@@ -1475,10 +1484,14 @@
           ${buildSharikatAnalytics(scopedRows)}
           ${buildDebtTrendChart(scopedRows, "حركة ديون الشركات")}
           ${totalsHtml}
-          ${shopSwitchHTML()}
           ${canAdd ? `<button class="btn-primary" style="width:100%;margin-bottom:10px;" onclick="openAddEntityModal('company','${escapeHtml(sid)}')">+ إضافة</button>` : ""}
           ${listHtml}
         </div>`;
+    }
+
+    function shopSwitchHTML() {
+      if (currentRole === "cashier") return "";
+      return `<div class="shop-switch">${state.shops.map((s) => `<button class="shop-btn ${s.id === activeShopId ? "active" : ""}" onclick="activeShopId='${escapeHtml(s.id)}'; switchWorkspaceTab(activeWorkspaceTab);">${escapeHtml(s.name)}</button>`).join("")}</div>`;
     }
 
     function renderWorkspaceIqfal() {
