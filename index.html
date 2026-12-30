@@ -1065,7 +1065,7 @@
         const st = evalShopOpenStatus(s);
         const c = computeIqfal(s, state.iqfals.find((r) => r.shopId === s.id && r.date === today));
         const zu = state.customerDebts.filter((d) => d.shopId === s.id).reduce((a, b) => a + safeNum(b.amount), 0);
-        const co = state.companyDebts.filter((d) => d.shopId === s.id && safeNum(d.amount) > 0).reduce((a, b) => a + safeNum(b.amount), 0);
+        const co = state.companyDebts.filter((d) => d.shopId === s.id && safeNum(d.amount) > 0).reduce((a, b) => a + safeNum(d.amount), 0);
         gSales += c.total; gZu += zu; gCo += co;
         return `<div class="item-card">
           <div class="shop-status-row">
@@ -2156,46 +2156,202 @@
       renderAdminMonthsTab();
     }
 
-    function renderAdminBackupTab() {
-      const shopOpts = `<option value="all">الكل</option>` + state.shops.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("");
-      document.getElementById("aextra-backup").innerHTML = `
-        <h3 style="font-weight:800;margin-bottom:8px;">PDF</h3>
-        <div class="field"><select id="pdf-shop-select">${shopOpts}</select></div>
+    function buildPdfFilterControlsHTML(isCashier) {
+      const shopOpts = isCashier
+        ? `<option value="${escapeHtml(sessionCashier.shopId)}">${escapeHtml(shopName(sessionCashier.shopId))}</option>`
+        : `<option value="all">كل البقالات</option>` + state.shops.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("");
+      const today = saudiTodayKey();
+      const ym = monthKey(today);
+      return `
+        <div class="field"><label>البقالة</label><select id="pdf-shop-select" ${isCashier ? "disabled" : ""}>${shopOpts}</select></div>
+        <div class="field">
+          <label>نوع الفترة</label>
+          <select id="pdf-date-mode" onchange="togglePdfDateInputs()">
+            <option value="month">ماہانہ (شهر)</option>
+            <option value="single">معین تاریخ (يوم محدد)</option>
+            <option value="range">من تاريخ إلى تاريخ</option>
+          </select>
+        </div>
+        <div id="pdf-date-month-wrap" class="field">
+          <label>الشهر</label>
+          <input type="month" id="pdf-month-val" value="${escapeHtml(ym)}" />
+        </div>
+        <div id="pdf-date-single-wrap" class="field hidden">
+          <label>التاريخ</label>
+          <input type="date" id="pdf-single-val" value="${escapeHtml(today)}" />
+        </div>
+        <div id="pdf-date-range-wrap" class="grid-2 hidden">
+          <div class="field"><label>من تاريخ</label><input type="date" id="pdf-from-val" value="${escapeHtml(ym + "-01")}" /></div>
+          <div class="field"><label>إلى تاريخ</label><input type="date" id="pdf-to-val" value="${escapeHtml(today)}" /></div>
+        </div>
         <label class="check-row"><input type="checkbox" id="pdf-sec-zubayin" checked /> ديون الزبائن</label>
         <label class="check-row"><input type="checkbox" id="pdf-sec-sharikat" checked /> ديون الشركات</label>
-        <label class="check-row"><input type="checkbox" id="pdf-sec-iqfal" checked /> التقفيل اليومي</label>
+        <label class="check-row"><input type="checkbox" id="pdf-sec-iqfal" checked /> التقفيل اليومي (مع التوصيل وسداد الفواتير)</label>
         <label class="check-row"><input type="checkbox" id="pdf-sec-obligations" checked /> الالتزامات</label>
-        <label class="check-row"><input type="checkbox" id="pdf-sec-duty" /> العمال</label>
+        ${!isCashier ? `<label class="check-row"><input type="checkbox" id="pdf-sec-duty" /> العمال</label>` : ""}`;
+    }
+
+    function togglePdfDateInputs() {
+      const mode = document.getElementById("pdf-date-mode")?.value || "month";
+      document.getElementById("pdf-date-month-wrap")?.classList.toggle("hidden", mode !== "month");
+      document.getElementById("pdf-date-single-wrap")?.classList.toggle("hidden", mode !== "single");
+      document.getElementById("pdf-date-range-wrap")?.classList.toggle("hidden", mode !== "range");
+    }
+
+    function renderAdminBackupTab() {
+      document.getElementById("aextra-backup").innerHTML = `
+        <h3 style="font-weight:800;margin-bottom:8px;">تصدير PDF</h3>
+        ${buildPdfFilterControlsHTML(false)}
         <div class="grid-2" style="margin-top:10px;">
           <button class="btn-primary" onclick="exportSelectedPDF('combined')">PDF موحّد</button>
           <button class="btn-outline" onclick="exportSelectedPDF('separate')">PDF منفصل</button>
         </div>`;
+      togglePdfDateInputs();
     }
 
     function openPdfSelectionModal() {
       const isCashier = currentRole === "cashier";
-      const shopOpts = isCashier
-        ? `<option value="${escapeHtml(sessionCashier.shopId)}">${escapeHtml(shopName(sessionCashier.shopId))}</option>`
-        : `<option value="all">كل البقالات</option>` + state.shops.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("");
-
       document.getElementById("action-title").textContent = "تصدير PDF";
       document.getElementById("action-body").innerHTML = `
-        <div class="field"><label>البقالة</label><select id="pdf-shop-select" ${isCashier ? "disabled" : ""}>${shopOpts}</select></div>
-        <label class="check-row"><input type="checkbox" id="pdf-sec-zubayin" checked /> ديون الزبائن</label>
-        <label class="check-row"><input type="checkbox" id="pdf-sec-sharikat" checked /> ديون الشركات</label>
-        <label class="check-row"><input type="checkbox" id="pdf-sec-iqfal" checked /> التقفيل اليومي</label>
-        <label class="check-row"><input type="checkbox" id="pdf-sec-obligations" checked /> الالتزامات</label>
-        ${!isCashier ? `<label class="check-row"><input type="checkbox" id="pdf-sec-duty" /> العمال</label>` : ""}
+        ${buildPdfFilterControlsHTML(isCashier)}
         <div class="grid-2" style="margin-top:12px;">
           <button class="btn-primary" onclick="exportSelectedPDF('combined'); closeModal('action-modal');">موحد</button>
           <button class="btn-outline" onclick="exportSelectedPDF('separate'); closeModal('action-modal');">منفصل</button>
         </div>`;
+      togglePdfDateInputs();
       document.getElementById("action-modal").classList.remove("hidden");
+    }
+
+    function matchesPdfDateFilter(dateStr, filter) {
+      const dt = String(dateStr || "").trim();
+      if (!dt) return false;
+      if (filter.mode === "month") return dt.startsWith(filter.month);
+      if (filter.mode === "single") return dt === filter.single;
+      if (filter.mode === "range") {
+        if (!filter.from || !filter.to) return false;
+        return dt >= filter.from && dt <= filter.to;
+      }
+      return true;
+    }
+
+    function getSadadInFilter(shopId, filter) {
+      let cash = 0, shabaka = 0, count = 0;
+      state.customerDebts.filter((c) => c.shopId === shopId).forEach((c) => {
+        (c.history || []).forEach((h) => {
+          if (matchesPdfDateFilter(h.date, filter) && safeNum(h.amount) < 0) {
+            const amt = Math.abs(safeNum(h.amount));
+            if (h.method === "shabaka") shabaka += amt; else cash += amt;
+            count += 1;
+          }
+        });
+      });
+      state.sadadExtra.filter((x) => x.shopId === shopId && matchesPdfDateFilter(x.date, filter)).forEach((x) => {
+        const amt = safeNum(x.amount);
+        if (x.method === "shabaka") shabaka += amt; else cash += amt;
+        count += 1;
+      });
+      return { cash, shabaka, total: cash + shabaka, count };
+    }
+
+    function buildShopZubayinPdfHTML(shop, filter) {
+      const rows = state.customerDebts.filter((d) => d.shopId === shop.id);
+      const htmlRows = rows.map((d) => {
+        const hist = (d.history || []).filter((h) => matchesPdfDateFilter(h.date, filter));
+        const periodPay = hist.filter((h) => safeNum(h.amount) < 0).reduce((a, h) => a + Math.abs(safeNum(h.amount)), 0);
+        const periodAdd = hist.filter((h) => safeNum(h.amount) > 0).reduce((a, h) => a + safeNum(h.amount), 0);
+        return `<tr><td>${escapeHtml(d.name)}</td><td>${fmt(d.amount)}</td><td>+${fmtNum(periodAdd)} / -${fmtNum(periodPay)}</td><td>${hist.length}</td></tr>`;
+      }).join("");
+      const totalAmt = rows.reduce((a, d) => a + safeNum(d.amount), 0);
+      return `<h3>ديون الزبائن (المجموع الحالي: ${fmt(totalAmt)})</h3><table><thead><tr><th>الاسم</th><th>الرصيد الحالي</th><th>حركة الفترة</th><th>عدد القيود</th></tr></thead><tbody>${htmlRows || `<tr><td colspan="4">—</td></tr>`}</tbody></table>`;
+    }
+
+    function buildShopSharikatPdfHTML(shop, filter) {
+      const rows = state.companyDebts.filter((d) => d.shopId === shop.id && safeNum(d.amount) > 0);
+      const htmlRows = rows.map((d) => {
+        const hist = (d.history || []).filter((h) => matchesPdfDateFilter(h.date, filter));
+        const periodPay = hist.filter((h) => safeNum(h.amount) < 0).reduce((a, h) => a + Math.abs(safeNum(h.amount)), 0);
+        const periodAdd = hist.filter((h) => safeNum(h.amount) > 0).reduce((a, h) => a + safeNum(h.amount), 0);
+        return `<tr><td>${escapeHtml(d.companyName || "")}</td><td>${fmt(d.amount)}</td><td>+${fmtNum(periodAdd)} / -${fmtNum(periodPay)}</td></tr>`;
+      }).join("");
+      const totalAmt = rows.reduce((a, d) => a + safeNum(d.amount), 0);
+      return `<h3>ديون الشركات (المجموع الحالي: ${fmt(totalAmt)})</h3><table><thead><tr><th>الشركة</th><th>الرصيد الحالي</th><th>حركة الفترة</th></tr></thead><tbody>${htmlRows || `<tr><td colspan="3">—</td></tr>`}</tbody></table>`;
+    }
+
+    function buildShopIqfalPdfHTML(shop, filter) {
+      const recs = state.iqfals
+        .filter((r) => r.shopId === shop.id && matchesPdfDateFilter(r.date, filter))
+        .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+      let sumCash = 0, sumShabaka = 0, sumDain = 0, sumTotal = 0, sumInv = 0, sumDel = 0, sumNet = 0;
+
+      const rowsHtml = recs.map((r) => {
+        const c = computeIqfal(shop, r);
+        const daySadad = getDaySadad(shop.id, r.date);
+        sumCash += c.cash; sumShabaka += c.shabaka; sumDain += c.dain; sumTotal += c.total;
+        sumInv += c.invoices; sumDel += c.delTotal; sumNet += c.netTotal;
+
+        const delCell = shop.tawseelEnabled
+          ? `كاش: ${fmtNum(c.delCash)} | شبكة: ${fmtNum(c.delShabaka)} | دين: ${fmtNum(c.delDain)} | <strong>إجمالي: ${fmt(c.delTotal)}</strong> (صافي بدون توصيل: ${fmt(c.netTotal)})`
+          : "غير مفعل";
+
+        return `<tr>
+          <td>${escapeHtml(r.date)}</td>
+          <td>${fmt(c.cash)}</td>
+          <td>${fmt(c.shabaka)}</td>
+          <td>${fmt(c.dain)}</td>
+          <td><strong>${fmt(c.total)}</strong></td>
+          <td>${fmt(c.invoices)}</td>
+          <td>${delCell}</td>
+          <td>${fmt(daySadad.total)} (${daySadad.count}) — كاش: ${fmtNum(daySadad.cash)} / شبكة: ${fmtNum(daySadad.shabaka)}</td>
+        </tr>`;
+      }).join("");
+
+      const periodSadad = getSadadInFilter(shop.id, filter);
+      const summaryHtml = `<div class="summary-box">
+        <strong>ملخص التقفيل للفترة:</strong>
+        كاش: ${fmt(sumCash)} | شبكة: ${fmt(sumShabaka)} | دين: ${fmt(sumDain)} | <strong>إجمالي المبيعات: ${fmt(sumTotal)}</strong> |
+        فواتير: ${fmt(sumInv)} |
+        ${shop.tawseelEnabled ? `التوصيل: ${fmt(sumDel)} | بدون التوصيل: ${fmt(sumNet)} | ` : ""}
+        سداد الديون: ${fmt(periodSadad.total)} (${periodSadad.count} — كاش: ${fmtNum(periodSadad.cash)} / شبكة: ${fmtNum(periodSadad.shabaka)})
+      </div>`;
+
+      return `<h3>التقفيل اليومي (مع التوصيل وسداد الفواتير)</h3>
+        ${summaryHtml}
+        <table><thead><tr><th>التاريخ</th><th>كاش</th><th>شبكة</th><th>دين</th><th>المجموع</th><th>فواتير</th><th>التوصيل</th><th>سداد الديون</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="8">لا توجد بيانات تقفيل في الفترة المحددة</td></tr>`}</tbody></table>`;
+    }
+
+    function buildShopObligationsPdfHTML(shop) {
+      const rows = state.obligations.filter((o) => o.shopId === shop.id);
+      const htmlRows = rows.map((o) => {
+        const monthly = o.cycle === "yearly" ? safeNum(o.amount) / 12 : safeNum(o.amount);
+        return `<tr><td>${escapeHtml(o.name)}</td><td>${o.cycle === "yearly" ? "سنوي" : "شهري"}</td><td>${fmt(o.amount)}</td><td>${fmt(monthly)}</td></tr>`;
+      }).join("");
+      return `<h3>الالتزامات</h3><table><thead><tr><th>البند</th><th>الدورة</th><th>المبلغ</th><th>المكافئ الشهري</th></tr></thead><tbody>${htmlRows || `<tr><td colspan="4">—</td></tr>`}</tbody></table>`;
+    }
+
+    function buildShopDutyPdfHTML(shop) {
+      const rows = state.duty.filter((w) => w.shopId === shop.id);
+      const htmlRows = rows.map((w) => {
+        const t = w.start2 && w.end2 ? `${w.start}-${w.end} | ${w.start2}-${w.end2}` : `${w.start}-${w.end}`;
+        return `<tr><td>${escapeHtml(w.name)}</td><td>${escapeHtml(w.job || "")}</td><td>${escapeHtml(t)}</td></tr>`;
+      }).join("");
+      return `<h3>العمال</h3><table><thead><tr><th>الاسم</th><th>المهنة</th><th>الدوام</th></tr></thead><tbody>${htmlRows || `<tr><td colspan="3">—</td></tr>`}</tbody></table>`;
     }
 
     function exportSelectedPDF(mode = "combined") {
       const isCashier = currentRole === "cashier";
       const targetShop = isCashier ? sessionCashier.shopId : (document.getElementById("pdf-shop-select")?.value || "all");
+      const dateMode = document.getElementById("pdf-date-mode")?.value || "month";
+      const filter = {
+        mode: dateMode,
+        month: document.getElementById("pdf-month-val")?.value || monthKey(),
+        single: document.getElementById("pdf-single-val")?.value || saudiTodayKey(),
+        from: document.getElementById("pdf-from-val")?.value || "",
+        to: document.getElementById("pdf-to-val")?.value || ""
+      };
+      if (dateMode === "range" && (!filter.from || !filter.to || filter.from > filter.to)) {
+        return toast("تحقق من نطاق التاريخ");
+      }
+
       const incZu = Boolean(document.getElementById("pdf-sec-zubayin")?.checked);
       const incSh = Boolean(document.getElementById("pdf-sec-sharikat")?.checked);
       const incIq = Boolean(document.getElementById("pdf-sec-iqfal")?.checked);
@@ -2204,9 +2360,10 @@
 
       if (!incZu && !incSh && !incIq && !incOb && !incDu) return toast("اختر قسماً");
       const shops = targetShop === "all" ? state.shops : state.shops.filter((s) => s.id === targetShop);
+      const periodLabel = dateMode === "month" ? `شهر: ${filter.month}` : dateMode === "single" ? `تاريخ: ${filter.single}` : `من ${filter.from} إلى ${filter.to}`;
 
       const printDoc = (title, bodyHtml) => {
-        const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title><style>body{font-family:"Cairo",sans-serif;padding:24px;color:#0f172a}h1{font-size:20px;margin-bottom:4px}h2{font-size:17px;margin:18px 0 6px;color:#064e3b;border-bottom:1px solid #cbd5e1;padding-bottom:4px}h3{font-size:14px;margin:12px 0 4px;color:#334155}table{width:100%;border-collapse:collapse;margin-top:6px;margin-bottom:12px}th,td{border:1px solid #cbd5e1;padding:7px 8px;text-align:right;font-size:13px}th{background:#f1f5f9}</style></head><body><h1>بقلاتي — ${escapeHtml(saudiTodayKey())}</h1>${bodyHtml}</body></html>`;
+        const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title><style>body{font-family:"Cairo",sans-serif;padding:24px;color:#0f172a}h1{font-size:20px;margin-bottom:4px}.meta{font-size:13px;color:#475569;margin-bottom:14px}h2{font-size:17px;margin:18px 0 6px;color:#064e3b;border-bottom:1px solid #cbd5e1;padding-bottom:4px}h3{font-size:14px;margin:12px 0 4px;color:#334155}.summary-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-bottom:8px}table{width:100%;border-collapse:collapse;margin-top:6px;margin-bottom:12px}th,td{border:1px solid #cbd5e1;padding:6px 7px;text-align:right;font-size:12px}th{background:#f1f5f9}</style></head><body><h1>بقلاتي — ${escapeHtml(title)}</h1><div class="meta">${escapeHtml(periodLabel)} | تاريخ الطباعة: ${escapeHtml(saudiTodayKey())}</div>${bodyHtml}</body></html>`;
         const win = window.open("", "_blank");
         if (!win) return toast("اسمح بالنوافذ");
         win.document.write(html);
@@ -2218,26 +2375,11 @@
       if (mode === "separate") {
         let idx = 0;
         shops.forEach((s) => {
-          if (incZu) {
-            const rows = state.customerDebts.filter((d) => d.shopId === s.id).map((d) => `<tr><td>${escapeHtml(d.name)}</td><td>${fmt(d.amount)}</td></tr>`).join("");
-            setTimeout(() => printDoc(`${s.name} - ديون الزبائن`, `<h2>${escapeHtml(s.name)} — ديون الزبائن</h2><table><thead><tr><th>الاسم</th><th>المبلغ</th></tr></thead><tbody>${rows || `<tr><td colspan="2">—</td></tr>`}</tbody></table>`), idx++ * 450);
-          }
-          if (incSh) {
-            const rows = state.companyDebts.filter((d) => d.shopId === s.id && safeNum(d.amount) > 0).map((d) => `<tr><td>${escapeHtml(d.companyName || "")}</td><td>${fmt(d.amount)}</td></tr>`).join("");
-            setTimeout(() => printDoc(`${s.name} - ديون الشركات`, `<h2>${escapeHtml(s.name)} — ديون الشركات</h2><table><thead><tr><th>الشركة</th><th>المبلغ</th></tr></thead><tbody>${rows || `<tr><td colspan="2">—</td></tr>`}</tbody></table>`), idx++ * 450);
-          }
-          if (incIq) {
-            const rows = state.iqfals.filter((r) => r.shopId === s.id).map((r) => { const c = computeIqfal(s, r); return `<tr><td>${escapeHtml(r.date)}</td><td>${fmt(c.cash)}</td><td>${fmt(c.shabaka)}</td><td>${fmt(c.dain)}</td><td>${fmt(c.total)}</td><td>${fmt(c.invoices)}</td></tr>`; }).join("");
-            setTimeout(() => printDoc(`${s.name} - التقفيل اليومي`, `<h2>${escapeHtml(s.name)} — التقفيل اليومي</h2><table><thead><tr><th>التاريخ</th><th>كاش</th><th>شبكة</th><th>دين</th><th>المجموع</th><th>فواتير</th></tr></thead><tbody>${rows || `<tr><td colspan="6">—</td></tr>`}</tbody></table>`), idx++ * 450);
-          }
-          if (incOb) {
-            const rows = state.obligations.filter((o) => o.shopId === s.id).map((o) => `<tr><td>${escapeHtml(o.name)}</td><td>${o.cycle === "yearly" ? "سنوي" : "شهري"}</td><td>${fmt(o.amount)}</td></tr>`).join("");
-            setTimeout(() => printDoc(`${s.name} - الالتزامات`, `<h2>${escapeHtml(s.name)} — الالتزامات</h2><table><thead><tr><th>البند</th><th>الدورة</th><th>المبلغ</th></tr></thead><tbody>${rows || `<tr><td colspan="3">—</td></tr>`}</tbody></table>`), idx++ * 450);
-          }
-          if (incDu) {
-            const rows = state.duty.filter((w) => w.shopId === s.id).map((w) => `<tr><td>${escapeHtml(w.name)}</td><td>${escapeHtml(w.job || "")}</td><td>${escapeHtml(w.start)}-${escapeHtml(w.end)}</td></tr>`).join("");
-            setTimeout(() => printDoc(`${s.name} - العمال`, `<h2>${escapeHtml(s.name)} — العمال</h2><table><thead><tr><th>الاسم</th><th>المهنة</th><th>الدوام</th></tr></thead><tbody>${rows || `<tr><td colspan="3">—</td></tr>`}</tbody></table>`), idx++ * 450);
-          }
+          if (incZu) setTimeout(() => printDoc(`${s.name} - ديون الزبائن`, `<h2>${escapeHtml(s.name)}</h2>${buildShopZubayinPdfHTML(s, filter)}`), idx++ * 450);
+          if (incSh) setTimeout(() => printDoc(`${s.name} - ديون الشركات`, `<h2>${escapeHtml(s.name)}</h2>${buildShopSharikatPdfHTML(s, filter)}`), idx++ * 450);
+          if (incIq) setTimeout(() => printDoc(`${s.name} - التقفيل اليومي`, `<h2>${escapeHtml(s.name)}</h2>${buildShopIqfalPdfHTML(s, filter)}`), idx++ * 450);
+          if (incOb) setTimeout(() => printDoc(`${s.name} - الالتزامات`, `<h2>${escapeHtml(s.name)}</h2>${buildShopObligationsPdfHTML(s)}`), idx++ * 450);
+          if (incDu) setTimeout(() => printDoc(`${s.name} - العمال`, `<h2>${escapeHtml(s.name)}</h2>${buildShopDutyPdfHTML(s)}`), idx++ * 450);
         });
         return;
       }
@@ -2245,13 +2387,13 @@
       let body = "";
       shops.forEach((s) => {
         body += `<h2>${escapeHtml(s.name)}</h2>`;
-        if (incZu) body += `<h3>ديون الزبائن</h3><table><thead><tr><th>الاسم</th><th>المبلغ</th></tr></thead><tbody>${state.customerDebts.filter((d) => d.shopId === s.id).map((d) => `<tr><td>${escapeHtml(d.name)}</td><td>${fmt(d.amount)}</td></tr>`).join("") || `<tr><td colspan="2">—</td></tr>`}</tbody></table>`;
-        if (incSh) body += `<h3>ديون الشركات</h3><table><thead><tr><th>الشركة</th><th>المبلغ</th></tr></thead><tbody>${state.companyDebts.filter((d) => d.shopId === s.id && safeNum(d.amount) > 0).map((d) => `<tr><td>${escapeHtml(d.companyName || "")}</td><td>${fmt(d.amount)}</td></tr>`).join("") || `<tr><td colspan="2">—</td></tr>`}</tbody></table>`;
-        if (incIq) body += `<h3>التقفيل اليومي</h3><table><thead><tr><th>التاريخ</th><th>كاش</th><th>شبكة</th><th>دين</th><th>المجموع</th><th>فواتير</th></tr></thead><tbody>${state.iqfals.filter((r) => r.shopId === s.id).map((r) => { const c = computeIqfal(s, r); return `<tr><td>${escapeHtml(r.date)}</td><td>${fmt(c.cash)}</td><td>${fmt(c.shabaka)}</td><td>${fmt(c.dain)}</td><td>${fmt(c.total)}</td><td>${fmt(c.invoices)}</td></tr>`; }).join("") || `<tr><td colspan="6">—</td></tr>`}</tbody></table>`;
-        if (incOb) body += `<h3>الالتزامات</h3><table><thead><tr><th>البند</th><th>الدورة</th><th>المبلغ</th></tr></thead><tbody>${state.obligations.filter((o) => o.shopId === s.id).map((o) => `<tr><td>${escapeHtml(o.name)}</td><td>${o.cycle === "yearly" ? "سنوي" : "شهري"}</td><td>${fmt(o.amount)}</td></tr>`).join("") || `<tr><td colspan="3">—</td></tr>`}</tbody></table>`;
-        if (incDu) body += `<h3>العمال</h3><table><thead><tr><th>الاسم</th><th>المهنة</th><th>الدوام</th></tr></thead><tbody>${state.duty.filter((w) => w.shopId === s.id).map((w) => `<tr><td>${escapeHtml(w.name)}</td><td>${escapeHtml(w.job || "")}</td><td>${escapeHtml(w.start)}-${escapeHtml(w.end)}</td></tr>`).join("") || `<tr><td colspan="3">—</td></tr>`}</tbody></table>`;
+        if (incZu) body += buildShopZubayinPdfHTML(s, filter);
+        if (incSh) body += buildShopSharikatPdfHTML(s, filter);
+        if (incIq) body += buildShopIqfalPdfHTML(s, filter);
+        if (incOb) body += buildShopObligationsPdfHTML(s);
+        if (incDu) body += buildShopDutyPdfHTML(s);
       });
-      printDoc("بقلاتي - تقرير", body);
+      printDoc("تقرير", body);
     }
 
     initPinPad();
