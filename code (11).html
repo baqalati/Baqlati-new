@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>بقالاتي</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --theme-primary: #0f766e;
+      --green-solid: #10b981;
+      --gold-accent: #d4af37;
+      --gold-light: #fef08a;
+      --header-bg: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #15803d 100%);
+      --card-bg: #ffffff;
+      --page-bg: #faf6ee;
+      --text-main: #064e3b;
+      --text-muted: #4b5563;
+      --border-soft: rgba(212, 175, 55, 0.42);
+      --font-family: "Cairo", "Tajawal", sans-serif;
+      --font-scale: 15px;
+      --shadow: 0 8px 20px rgba(6, 78, 59, 0.06);
+    }
+
+    body.app-loading > *:not(#app-loader) { opacity: 0; pointer-events: none; }
+    #app-loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #061812; color: #fef08a;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      transition: opacity 0.25s ease;
+    }
+    #app-loader.fade-out { opacity: 0; pointer-events: none; }
+    .loader-spinner {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 3px solid rgba(212,175,55,0.28); border-top-color: #d4af37;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    body.role-owner {
+      --page-bg: #071923; --card-bg: #0d2230; --text-main: #f8fafc; --text-muted: #94a3b8;
+      --border-soft: rgba(212, 175, 55, 0.32); --header-bg: linear-gradient(135deg, #06151e 0%, #0b2633 100%);
+      --theme-primary: #d4af37; --green-solid: #34d399;
+    }
+    body.role-admin, body.admin-route {
+      --page-bg: #061814; --card-bg: #0b241e; --text-main: #f8fafc; --text-muted: #a7f3d0;
+      --border-soft: rgba(212, 175, 55, 0.42);
+      --header-bg: linear-gradient(135deg, #042f24 0%, #064e3b 55%, #0f766e 100%);
+      --theme-primary: #10b981; --green-solid: #34d399;
+    }
+    body.role-cashier {
+      --page-bg: #071a24; --card-bg: #0c2b3b; --text-main: #ffffff; --text-muted: #bae6fd;
+      --border-soft: rgba(212, 175, 55, 0.35); --header-bg: linear-gradient(135deg, #062536 0%, #0369a1 100%);
+      --theme-primary: #0ea5e9; --green-solid: #38bdf8;
+    }
+    body.dark-mode:not(.role-owner):not(.role-cashier):not(.role-admin):not(.admin-route) {
+      --page-bg: #07110e; --card-bg: #111827; --text-main: #f1f5f9; --text-muted: #94a3b8;
+      --border-soft: rgba(212, 175, 55, 0.28); --header-bg: #041d15;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-family); }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--page-bg); color: var(--text-main);
+      font-size: var(--font-scale); min-height: 100vh; line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hidden { display: none !important; }
+
+    #top-banner { padding: 10px 14px; text-align: center; font-weight: 800; font-size: 0.92rem; color: #fff; }
+    .banner-stars::after { content: " ✦ ✧"; }
+    .banner-moon::after { content: " 🌙 🏮"; }
+
+    .app-header {
+      background: var(--header-bg); color: #fff; padding: 13px 14px;
+      border-bottom: 1.5px solid rgba(212, 175, 55, 0.48);
+      position: sticky; top: 0; z-index: 50;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22);
+    }
+    .header-inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand h1 { font-size: 1.28rem; font-weight: 900; line-height: 1.2; color: #fef08a; }
+    .brand p { font-size: 0.78rem; opacity: 0.96; font-variant-numeric: tabular-nums; direction: ltr; text-align: right; }
+    .header-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: rgba(255,255,255,0.12); color: #fff;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem; cursor: pointer;
+    }
+
+    .container { width: 100%; max-width: 1120px; margin: 14px auto; padding: 0 12px 26px; }
+    .card {
+      background: var(--card-bg); border: 1px solid var(--border-soft);
+      border-radius: 18px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px;
+    }
+
+    .luxury-hero {
+      background: linear-gradient(135deg, #042f24 0%, #064e3b 55%, #0f766e 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 20px; padding: 16px 18px; color: #fff;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 12px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+    }
+    .luxury-hero h2 { font-size: 1.32rem; font-weight: 900; color: #fef08a; }
+    .luxury-hero .sub { font-size: 0.85rem; color: #d1fae5; }
+    .greeting-pill {
+      display: inline-block; font-size: 0.82rem; font-weight: 800;
+      color: #fef08a; background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      padding: 2px 10px; border-radius: 999px; margin-bottom: 4px;
+    }
+    .role-badge { padding: 5px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+    .badge-view { background: rgba(212,175,55,0.2); color: #fef08a; border: 1px solid rgba(212,175,55,0.55); }
+    .badge-full { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: 1px solid rgba(254,240,138,0.45); }
+    .badge-cashier { background: rgba(14,165,233,0.28); color: #e0f2fe; border: 1px solid rgba(125,211,252,0.5); }
+
+    .branch-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .branch-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 16px; border-radius: 14px; font-weight: 800; font-size: 0.88rem;
+      background: var(--card-bg); color: var(--text-main); border: 1px solid var(--border-soft); cursor: pointer;
+    }
+    .branch-pill.active {
+      background: linear-gradient(135deg, #d4af37, #b45309);
+      color: #062017; border-color: #fef08a;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
+    }
+
+    .ws-grid-nav {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px; margin-bottom: 14px;
+    }
+    @media (min-width: 640px) {
+      .ws-grid-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 960px) {
+      .ws-grid-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    .nav-tile {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.12) 0%, rgba(6, 78, 59, 0.22) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.36);
+      border-radius: 14px; padding: 12px 10px;
+      color: var(--text-main); font-weight: 800; font-size: 0.86rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    body:not(.role-admin):not(.admin-route):not(.role-owner):not(.role-cashier) .nav-tile {
+      background: #ffffff;
+    }
+    .nav-tile .tile-ico { font-size: 1.25rem; }
+    .nav-tile.active {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #fff; border-color: #fef08a;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+    body.role-owner .nav-tile.active {
+      background: linear-gradient(135deg, #d4af37 0%, #b45309 100%);
+      color: #052017;
+    }
+
+    .analytics-box {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px; margin-bottom: 12px;
+    }
+    @media (min-width: 700px) {
+      .analytics-box { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    }
+    .analytics-cell {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px; padding: 12px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .analytics-cell .lbl { display: block; font-size: 0.76rem; color: var(--text-muted); font-weight: 700; }
+    .analytics-cell .val { font-size: 1.14rem; font-weight: 900; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .analytics-cell .sub { font-size: 0.78rem; opacity: 0.88; margin-top: 2px; }
+
+    .filter-row {
+      display: grid; grid-template-columns: 1fr; gap: 8px; align-items: end;
+      margin-bottom: 12px;
+    }
+    .filter-row .filter-field { display: flex; flex-direction: column; gap: 3px; }
+    .filter-row .filter-field label { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); }
+    .filter-row input[type="month"] {
+      width: 100%; max-width: 100%; padding: 8px 10px; font-size: 0.86rem; height: 40px;
+    }
+    .chart-box {
+      border: 1px solid var(--border-soft); border-radius: 16px;
+      padding: 14px; margin-bottom: 12px; background: rgba(148, 163, 184, 0.08);
+    }
+    .chart-top {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+    }
+    .chart-legend { display: flex; gap: 14px; font-size: 0.8rem; font-weight: 700; }
+    .legend-dot {
+      display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 5px;
+    }
+    .chart-bars {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+      gap: 10px; align-items: end; min-height: 132px; padding-top: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .chart-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .chart-pair { display: flex; align-items: flex-end; gap: 6px; height: 96px; width: 100%; justify-content: center; }
+    .bar-add { width: 18px; border-radius: 6px 6px 0 0; background: #ef4444; min-height: 3px; }
+    .bar-pay { width: 18px; border-radius: 6px 6px 0 0; background: #10b981; min-height: 3px; }
+    .chart-lbl { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; direction: ltr; font-variant-numeric: tabular-nums; }
+    .trend-badge { padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
+    .trend-up { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .trend-down { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .trend-flat { background: rgba(148, 163, 184, 0.18); color: var(--text-muted); }
+    body:not(.role-admin):not(.admin-route):not(.role-owner):not(.role-cashier):not(.dark-mode) .trend-up { color: #dc2626; }
+    body:not(.role-admin):not(.admin-route):not(.role-owner):not(.role-cashier):not(.dark-mode) .trend-down { color: #059669; }
+
+    .perf-shell {
+      background: linear-gradient(180deg, #071b24 0%, #06141b 100%);
+      color: #f8fafc; border-radius: 20px; padding: 18px 14px;
+      border: 1.5px solid rgba(212,175,55,0.32); margin-bottom: 12px;
+    }
+    .perf-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .perf-header h2 { font-size: 1.4rem; font-weight: 900; color: #fef08a; }
+    .perf-card {
+      background: #0d2230; border: 1px solid rgba(148,163,184,0.24);
+      border-radius: 16px; padding: 15px; margin-bottom: 12px;
+    }
+    .perf-big-sales { font-size: 2.05rem; font-weight: 900; color: #34d399; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .perf-unit { font-size: 0.9rem; font-weight: 600; color: #cbd5e1; margin-inline-start: 4px; }
+    .perf-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(148,163,184,0.12); font-variant-numeric: tabular-nums; }
+    .perf-row:last-child { border-bottom: none; }
+    .perf-track { position: relative; width: 100%; height: 10px; background: #1e293b; border-radius: 999px; margin: 14px 0 8px; overflow: visible; }
+    .perf-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #10b981, #34d399); }
+    .perf-be-marker { position: absolute; top: -6px; width: 3px; height: 22px; background: #facc15; border-radius: 2px; }
+    .perf-ind-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    .perf-ind-table td { padding: 9px 4px; border-bottom: 1px solid rgba(148,163,184,0.1); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+    .perf-ind-table tr:last-child td { border-bottom: none; }
+    .perf-ind-name { color: #f1f5f9; font-weight: 700; text-align: right; }
+    .perf-ind-val { font-weight: 800; text-align: center; }
+    .perf-ind-limit { color: #94a3b8; font-size: 0.82rem; text-align: left; direction: ltr; }
+    .c-green { color: #34d399 !important; }
+    .c-orange { color: #fbbf24 !important; }
+    .c-red { color: #f87171 !important; }
+    .perf-alert-red {
+      background: rgba(239,68,68,0.16); border: 1px solid rgba(248,113,113,0.45);
+      color: #fca5a5; border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 0.86rem; margin-top: 10px;
+    }
+
+    .shop-status-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
+    .status-open { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .status-closed { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .status-24h { background: rgba(212, 175, 55, 0.22); color: #fef08a; border: 1px solid rgba(212, 175, 55, 0.5); }
+    body:not(.role-admin):not(.admin-route):not(.role-owner):not(.role-cashier):not(.dark-mode) .status-open { color: #059669; }
+    body:not(.role-admin):not(.admin-route):not(.role-owner):not(.role-cashier):not(.dark-mode) .status-closed { color: #dc2626; }
+    body:not(.role-admin):not(.admin-route):not(.role-owner):not(.role-cashier):not(.dark-mode) .status-24h { color: #b45309; }
+
+    .duty-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .duty-stat { background: rgba(148,163,184,0.1); border: 1px solid var(--border-soft); border-radius: 12px; padding: 9px 6px; text-align: center; }
+    .duty-stat .lbl { font-size: 0.74rem; color: var(--text-muted); font-weight: 700; display: block; }
+    .duty-stat .num { font-size: 1.08rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .duty-hours-hero { background: rgba(16,185,129,0.12); border: 1px solid var(--border-soft); border-radius: 14px; padding: 11px; text-align: center; margin-bottom: 8px; }
+    .duty-hours-hero .big { font-size: 1.7rem; font-weight: 800; color: #34d399; font-variant-numeric: tabular-nums; }
+    .duty-green-line { height: 4px; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #10b981 0%, #22c55e 65%, #d4af37 100%); margin-bottom: 8px; }
+    .worker-card { background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 14px; padding: 12px; margin-bottom: 9px; }
+    .worker-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .worker-hours-big { font-size: 1.28rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .shift-track-wrap { display: flex; align-items: center; gap: 4px; margin: 9px 0 6px; direction: rtl; }
+    .shift-seg { flex: 1; height: 9px; background: rgba(148,163,184,0.22); border-radius: 999px; overflow: hidden; }
+    .shift-seg-fill { height: 100%; background: linear-gradient(90deg, #10b981, #22c55e); border-radius: 999px; }
+    .shift-break-gap { width: 22px; height: 9px; border-radius: 4px; background: rgba(251,191,36,0.35); border: 1px dashed #fbbf24; flex-shrink: 0; }
+    .badge-st { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
+    .st-active { background: rgba(16,185,129,0.18); color: #34d399; }
+    .st-break { background: rgba(251,191,36,0.18); color: #fbbf24; }
+    .st-off { background: rgba(148,163,184,0.2); color: var(--text-muted); }
+
+    .type-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
+    .type-worker { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+    .type-customer { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
+    .type-company { background: rgba(56,189,248,0.2); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
+
+    .iqfal-card-main { border: 1.5px solid #059669; border-radius: 16px; padding: 14px; margin-bottom: 12px; background: var(--card-bg); }
+    .iqfal-card-delivery { border: 1.5px solid #d4af37; border-radius: 16px; padding: 14px; margin-bottom: 12px; background: rgba(212,175,55,0.12); }
+    .iqfal-card-net { border: 1px solid var(--border-soft); border-radius: 16px; padding: 13px; margin-bottom: 12px; background: rgba(16,185,129,0.08); text-align: center; }
+    .iqfal-ribbon { display: inline-block; background: #064e3b; color: #fef08a; font-weight: 800; padding: 3px 16px; border-radius: 999px; font-size: 0.88rem; margin-bottom: 10px; border: 1px solid #d4af37; }
+    .iqfal-3-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .iqfal-cell { border: 1px solid var(--border-soft); border-radius: 11px; padding: 7px; text-align: center; }
+    .iqfal-cell label { display: block; font-weight: 800; font-size: 0.8rem; margin-bottom: 4px; color: var(--text-muted); }
+    .iqfal-cell input { text-align: center; font-weight: 800; font-size: 0.98rem; padding: 7px 5px; font-variant-numeric: tabular-nums; }
+    .iqfal-total-pill { background: #d4af37; color: #052017; font-weight: 800; font-size: 1.15rem; text-align: center; padding: 8px; border-radius: 11px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+    .iqfal-sep-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--border-soft); border-radius: 11px; padding: 9px 12px; margin-top: 8px; }
+    .iqfal-bottom-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .iqfal-bottom-pill { background: #064e3b; color: #fef08a; border: 1px solid #d4af37; border-radius: 11px; padding: 9px 6px; text-align: center; font-weight: 800; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+
+    .item-card { background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 14px; padding: 12px; margin-bottom: 9px; }
+    .item-card.due-soon { border: 1.5px solid #ef4444; background: rgba(239, 68, 68, 0.08); }
+    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .item-amt { font-size: 1.18rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .btn-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 9px; }
+    .total-box { background: rgba(16, 185, 129, 0.14); border: 1px solid var(--border-soft); border-radius: 13px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1.04rem; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+    .total-grand {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0.08) 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.65);
+      border-radius: 14px; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 800; font-size: 1.16rem; margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cal-alert {
+      background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5; border-radius: 12px; padding: 8px 12px; font-weight: 800; font-size: 0.84rem; margin-bottom: 10px;
+    }
+    .due-badge { padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
+    .due-red { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .due-ok { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+
+    .grid-2, .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 700px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    }
+
+    button { cursor: pointer; border: none; border-radius: 10px; padding: 9px 12px; font-weight: 700; font-size: 0.86rem; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    body.role-owner .btn-primary { background: linear-gradient(135deg, #d4af37, #b45309); color: #052017; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border-soft); color: var(--text-main); }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 0.84rem; }
+    input, select { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border-soft); background: rgba(255,255,255,0.96); color: #0f172a; font-size: 0.94rem; }
+    input[type="color"] { height: 42px; padding: 4px; }
+    input[type="checkbox"] { width: 18px; height: 18px; display: inline-block; vertical-align: middle; }
+    .check-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-weight: 700; font-size: 0.88rem; }
+    .input-group { position: relative; display: flex; align-items: center; }
+    .eye-toggle { position: absolute; inset-inline-end: 8px; background: transparent; color: #475569; }
+    .pin-pad { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; max-width: 260px; margin: 12px auto; }
+
+    .tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .tab-btn { white-space: nowrap; }
+    .tab-btn.active { background: #059669; color: #fff; border-color: #fef08a; }
+    .list-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border-soft); flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+    .banner-preview-card { border-radius: 12px; padding: 11px 13px; color: #fff; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 14px; }
+    .modal-box { background: var(--card-bg); color: var(--text-main); border: 1.5px solid rgba(212,175,55,0.45); border-radius: 18px; padding: 18px; width: 100%; max-width: 490px; max-height: 86vh; overflow-y: auto; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 6px; }
+    th, td { border-bottom: 1px solid var(--border-soft); padding: 7px 6px; text-align: right; font-variant-numeric: tabular-nums; }
+
+    .toast { position: fixed; bottom: 48px; inset-inline-start: 14px; inset-inline-end: 14px; max-width: 400px; margin: 0 auto; text-align: center; background: #064e3b; color: #fef08a; border: 1px solid #d4af37; padding: 10px 14px; border-radius: 11px; font-weight: 800; z-index: 1100; }
+    .app-footer { text-align: center; padding: 16px 10px 26px; font-weight: 800; opacity: 0.88; color: #d4af37; }
+    .muted { opacity: 0.78; font-size: 0.82rem; }
+  </style>
+</head>
+<body class="app-loading">
+  <div id="app-loader">
+    <div class="loader-spinner"></div>
+    <div style="font-weight:800;font-size:1.15rem;">بقالاتي</div>
+  </div>
+
+  <div id="top-banner" class="hidden"></div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" onclick="if(!isAdminRoute()) navigate('home')" style="cursor:pointer;">
+        <h1>بقالاتي</h1>
+        <p id="header-subtitle"></p>
+      </div>
+      <div id="public-nav" class="header-actions">
+        <button class="icon-btn" title="الوضع الليلي" onclick="toggleHomeDarkMode()">🌙</button>
+        <button id="btn-home-icon" class="icon-btn hidden" title="الرئيسية" onclick="navigate('home')">🏠</button>
+        <button id="btn-heart-icon" class="icon-btn" title="دخول" onclick="handleHeartTripleClick()">♥️</button>
+        <button id="btn-role-logout" class="btn-danger btn-sm hidden" onclick="logoutRole()">خروج</button>
+      </div>
+      <div id="admin-nav" class="header-actions hidden">
+        <button class="icon-btn" title="الوضع الليلي" onclick="toggleHomeDarkMode()">🌙</button>
+        <button id="btn-admin-logout" class="btn-danger btn-sm hidden" onclick="logoutAdmin()">خروج المدير</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="view-home">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+          <h2 style="font-weight:800;">حالة البقالات</h2>
+          <span id="visitor-date" class="muted" style="direction:ltr;"></span>
+        </div>
+        <div id="visitor-shops-grid" class="grid-2"></div>
+      </div>
+      <div id="visitor-totals-card" class="card">
+        <h3 style="font-weight:800;margin-bottom:8px;">المجموع الكلي</h3>
+        <div id="visitor-totals-summary" class="duty-summary-grid"></div>
+      </div>
+      <div id="visitor-duty-card" class="card">
+        <h3 style="font-weight:800;margin-bottom:8px;">العمال</h3>
+        <div class="duty-green-line"></div>
+        <div id="visitor-duty-list"></div>
+      </div>
+    </section>
+
+    <section id="view-pin-login" class="card hidden" style="max-width:400px;margin:20px auto;">
+      <h2 style="text-align:center;font-weight:800;">تسجيل الدخول</h2>
+      <p class="muted" id="pin-lock-msg" style="text-align:center;margin:6px 0 10px;"></p>
+      <div class="input-group">
+        <input id="pin-input" type="password" inputmode="numeric" maxlength="5" placeholder="••••" style="text-align:center;letter-spacing:8px;font-size:1.25rem;" />
+        <button type="button" class="eye-toggle" onclick="toggleEye('pin-input')">👁</button>
+      </div>
+      <div class="pin-pad" id="pin-pad"></div>
+      <button id="btn-pin-submit" class="btn-primary" style="width:100%" onclick="loginByPin()">دخول</button>
+    </section>
+
+    <section id="view-workspace" class="hidden">
+      <div class="luxury-hero">
+        <div>
+          <div id="ws-greeting" class="greeting-pill hidden"></div>
+          <h2 id="ws-title"></h2>
+          <p id="ws-sub" class="sub"></p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span id="ws-badge" class="role-badge"></span>
+          <button id="btn-ws-pdf" class="btn-outline btn-sm" style="color:#fef08a;border-color:rgba(212,175,55,0.55);" onclick="openPdfSelectionModal()">📄 تصدير PDF</button>
+          <button id="btn-ws-admin-full" class="btn-primary btn-sm hidden" onclick="openAdminExtra('permissions')">⚙️ إعدادات المدير</button>
+        </div>
+      </div>
+
+      <div id="ws-branch-bar" class="branch-bar"></div>
+
+      <div class="ws-grid-nav" id="ws-tabs-bar">
+        <button class="nav-tile" data-wtab="performance" id="tab-btn-performance" onclick="switchWorkspaceTab('performance')"><span class="tile-ico">📊</span><span>لوحة الأداء</span></button>
+        <button class="nav-tile" data-wtab="zubayin" onclick="switchWorkspaceTab('zubayin')"><span class="tile-ico">👥</span><span>ديون الزبائن</span></button>
+        <button class="nav-tile" data-wtab="sharikat" onclick="switchWorkspaceTab('sharikat')"><span class="tile-ico">🏢</span><span>ديون الشركات</span></button>
+        <button class="nav-tile" data-wtab="iqfal" onclick="switchWorkspaceTab('iqfal')"><span class="tile-ico">🧾</span><span>التقفيل اليومي</span></button>
+        <button class="nav-tile" data-wtab="duty" onclick="switchWorkspaceTab('duty')"><span class="tile-ico">👷</span><span>العمال</span></button>
+        <button class="nav-tile" data-wtab="obligations" onclick="switchWorkspaceTab('obligations')"><span class="tile-ico">📑</span><span>الالتزامات</span></button>
+        <button class="nav-tile" data-wtab="compare" onclick="switchWorkspaceTab('compare')"><span class="tile-ico">⚖️</span><span>مقارنة الفروع</span></button>
+        <button class="nav-tile" data-wtab="calendar" onclick="switchWorkspaceTab('calendar')"><span class="tile-ico">📅</span><span>تقويم المدفوعات</span></button>
+        <button class="nav-tile" data-wtab="numbers" onclick="switchWorkspaceTab('numbers')"><span class="tile-ico">📞</span><span>الأرقام</span></button>
+      </div>
+
+      <div id="ws-section-content"></div>
+    </section>
+
+    <section id="view-admin-login" class="card hidden" style="max-width:400px;margin:28px auto;">
+      <h2 style="text-align:center;font-weight:800;margin-bottom:10px;">دخول المدير</h2>
+      <form onsubmit="loginAdmin(event)" autocomplete="off">
+        <div class="field">
+          <label>اسم الحساب</label>
+          <input type="text" autocomplete="off" id="admin-email" required />
+        </div>
+        <div class="field">
+          <label>كلمة المرور</label>
+          <div class="input-group">
+            <input type="password" autocomplete="current-password" id="admin-password" required />
+            <button type="button" class="eye-toggle" onclick="toggleEye('admin-password')">👁</button>
+          </div>
+        </div>
+        <button class="btn-primary" style="width:100%" type="submit">دخول</button>
+      </form>
+    </section>
+
+    <section id="view-admin-extra" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <h2 style="font-weight:800;">إعدادات المدير</h2>
+        <button class="btn-outline btn-sm" onclick="navigate('workspace')">العودة للوحة</button>
+      </div>
+      <div class="tabs" id="admin-extra-tabs">
+        <button class="btn-outline tab-btn active" data-atab="permissions" onclick="switchAdminExtraTab('permissions')">الصلاحيات</button>
+        <button class="btn-outline tab-btn" data-atab="indicators" onclick="switchAdminExtraTab('indicators')">حدود المؤشرات</button>
+        <button class="btn-outline tab-btn" data-atab="kafilCosts" onclick="switchAdminExtraTab('kafilCosts')">تكاليف العمال</button>
+        <button class="btn-outline tab-btn" data-atab="cashiers" onclick="switchAdminExtraTab('cashiers')">الكاشير والكفيل</button>
+        <button class="btn-outline tab-btn" data-atab="shops" onclick="switchAdminExtraTab('shops')">البقالات</button>
+        <button class="btn-outline tab-btn" data-atab="banners" onclick="switchAdminExtraTab('banners')">البنرات</button>
+        <button class="btn-outline tab-btn" data-atab="months" onclick="switchAdminExtraTab('months')">الأشهر</button>
+        <button class="btn-outline tab-btn" data-atab="backup" onclick="switchAdminExtraTab('backup')">تصدير PDF</button>
+      </div>
+      <div id="aextra-permissions" class="card"></div>
+      <div id="aextra-indicators" class="card hidden"></div>
+      <div id="aextra-kafilCosts" class="card hidden"></div>
+      <div id="aextra-cashiers" class="card hidden"></div>
+      <div id="aextra-shops" class="card hidden"></div>
+      <div id="aextra-banners" class="card hidden"></div>
+      <div id="aextra-months" class="card hidden"></div>
+      <div id="aextra-backup" class="card hidden"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">بقالاتي</footer>
+
+  <div id="history-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('history-modal')">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="history-title" style="font-weight:800;">السجل</h3>
+        <button class="btn-outline btn-sm" onclick="closeModal('history-modal')">إغلاق</button>
+      </div>
+      <div id="history-body"></div>
+    </div>
+  </div>
+
+  <div id="action-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('action-modal')">
+    <div class="modal-box">
+      <h3 id="action-title" style="font-weight:800;margin-bottom:10px;"></h3>
+      <div id="action-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyA8eKD5pgfepBo54mYvIJEegTbYLrubJTQ",
+      authDomain: "my-stores-3dfaa.firebaseapp.com",
+      projectId: "my-stores-3dfaa",
+      storageBucket: "my-stores-3dfaa.firebasestorage.app",
+      messagingSenderId: "286611022906",
+      appId: "1:286611022906:web:4fabef9c4b8bcfb6840103"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const CURRENCY = "ر.س";
+    const DARK_KEY = "baqalati_dark_mode_v2";
+    const LOCK_KEY = "baqalati_pin_lock_v2";
+    const COL = {
+      SETTINGS: "baqlati_settings",
+      IQFALS: "baqlati_iqfals",
+      CASHIERS: "baqlati_cashiers",
+      COMPANY_DEBTS: "baqlati_company_debts",
+      CUSTOMER_DEBTS: "baqlati_customer_debts",
+      BANNERS: "baqlati_banners",
+      DUTY: "baqlati_duty",
+      OBLIGATIONS: "baqlati_obligations",
+      CALENDAR: "baqlati_calendar",
+      SADAD_EXTRA: "baqlati_sadad_extra",
+      AUDIT: "baqlati_audit_logs",
+      CONTACTS: "baqlati_contacts"
+    };
+
+    const DEFAULT_PAYMENT_TABS = ["إيجار", "كهرباء", "شركات", "إقامة", "تأمين"];
+
+    const DEFAULT_INDICATORS = {
+      profitMargin: 15, marginMin: 12, marginMax: 18,
+      laborMin: 8, laborMax: 12, rentElecMin: 3, rentElecMax: 5, wasteMax: 2
+    };
+
+    const DEFAULT_PERMISSIONS = {
+      visitorTotals: true, visitorDuty: true, visitorIqfal: true,
+      visitorZubayin: false, visitorSharikat: false, visitorObligations: false,
+      visitorPerformance: false, visitorSadad: false, visitorReopenIqfal: false, visitorExportPdf: false,
+      ownerTotals: true, ownerDuty: true, ownerIqfal: true,
+      ownerZubayin: true, ownerSharikat: true, ownerObligations: true,
+      ownerPerformance: true, ownerSadad: true, ownerExportPdf: true, ownerNumbers: true,
+      cashierAddZubayin: true, cashierPayZubayin: true, cashierAddSharikat: true,
+      cashierPaySharikat: true, cashierSaveIqfal: true, cashierAddSadad: true,
+      cashierAddObligation: true, cashierEditIqfalDate: false, cashierNumbers: true
+    };
+
+    const PERM_GROUPS = {
+      visitor: [
+        ["visitorTotals", "المجموع الكلي للزائر"],
+        ["visitorDuty", "دوام العمال للزائر"],
+        ["visitorIqfal", "التقفيل اليومي"],
+        ["visitorZubayin", "ديون الزبائن"],
+        ["visitorSharikat", "ديون الشركات"],
+        ["visitorObligations", "الالتزامات"],
+        ["visitorPerformance", "لوحة الأداء"],
+        ["visitorSadad", "سداد الديون"],
+        ["visitorReopenIqfal", "فتح التقفيل"],
+        ["visitorExportPdf", "تصدير PDF"]
+      ],
+      owner: [
+        ["ownerTotals", "المجموع الكلي للكفيل"],
+        ["ownerDuty", "دوام العمال للكفيل"],
+        ["ownerIqfal", "التقفيل اليومي للكفيل"],
+        ["ownerZubayin", "ديون الزبائن للكفيل"],
+        ["ownerSharikat", "ديون الشركات للكفيل"],
+        ["ownerObligations", "الالتزامات للكفيل"],
+        ["ownerPerformance", "لوحة الأداء للكفيل"],
+        ["ownerSadad", "سداد الديون للكفيل"],
+        ["ownerNumbers", "تبويب الأرقام للكفيل"],
+        ["ownerExportPdf", "تصدير PDF للكفيل"]
+      ],
+      cashier: [
+        ["cashierAddZubayin", "إضافة دين الزبائن"],
+        ["cashierPayZubayin", "سداد دين الزبائن"],
+        ["cashierAddSharikat", "إضافة دين الشركات"],
+        ["cashierPaySharikat", "سداد دين الشركات"],
+        ["cashierSaveIqfal", "حفظ التقفيل اليومي"],
+        ["cashierAddSadad", "إضافة سداد الديون"],
+        ["cashierAddObligation", "إضافة التزام"],
+        ["cashierNumbers", "تبويب الأرقام للكاشير"],
+        ["cashierEditIqfalDate", "تعديل تاريخ التقفيل"]
+      ]
+    };
+
+    const DEFAULT_SETTINGS = {
+      shops: [
+        { id: "s1", name: "تلال العالية", color: "#16a34a", tawseelEnabled: true, is24h: false, openTime: "07:00", closeTime: "23:59" },
+        { id: "s2", name: "سلة العالية", color: "#2563eb", tawseelEnabled: false, is24h: false, openTime: "08:00", closeTime: "23:00" }
+      ],
+      paymentTabs: [...DEFAULT_PAYMENT_TABS],
+      closedMonths: [],
+      kafilPinHash: "",
+      kafilName: "صاحب المحلات",
+      kafilGreeting: "أهلاً وسهلاً بك",
+      indicators: { ...DEFAULT_INDICATORS },
+      permissions: { ...DEFAULT_PERMISSIONS }
+    };
+
+    function safeClone(obj) {
+      if (typeof structuredClone === "function") return structuredClone(obj);
+      return JSON.parse(JSON.stringify(obj));
+    }
+    function safeNum(v, fallback = 0) {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : fallback;
+    }
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+    function looksLikeEmail(val) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(val || "").trim());
+    }
+    function sanitizeActorLabel(raw, fallbackRole = currentRole) {
+      const txt = String(raw || "").trim();
+      if (!txt || looksLikeEmail(txt)) {
+        if (fallbackRole === "admin") return "المدير";
+        if (fallbackRole === "owner") return "الكفيل";
+        return "الكاشير";
+      }
+      return txt;
+    }
+
+    let state = {
+      ...safeClone(DEFAULT_SETTINGS),
+      companyDebts: [], customerDebts: [], cashiers: [], banners: [], duty: [],
+      iqfals: [], obligations: [], calendarEvents: [], sadadExtra: [], contacts: []
+    };
+
+    let currentRole = "visitor";
+    let sessionCashier = null;
+    let activeWorkspaceTab = "performance";
+    let activeShopId = "all";
+    let activePermSubTab = "visitor";
+    let activeCalendarTab = "all";
+    let activeNumbersTab = "all";
+    let numbersSearch = "";
+    let customerSearch = "";
+    let debtShopFilter = "all";
+    let debtMonthFilter = "";
+    let perfPeriodMode = "monthly";
+    let iqfalDate = saudiTodayKey();
+    let heartClicks = 0, heartTimer = null;
+
+    function saudiNowParts() {
+      const fmtParts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+      }).formatToParts(new Date());
+      const get = (t) => fmtParts.find((p) => p.type === t)?.value || "00";
+      return {
+        date: `${get("year")}-${get("month")}-${get("day")}`,
+        hour: Number(get("hour")),
+        minute: Number(get("minute")),
+        second: Number(get("second")),
+        mins: Number(get("hour")) * 60 + Number(get("minute"))
+      };
+    }
+    function saudiTodayKey() { return saudiNowParts().date; }
+    function monthKey(d = saudiTodayKey()) { return String(d || saudiTodayKey()).slice(0, 7); }
+    function daysInMonth(ym) {
+      const [y, m] = String(ym || monthKey()).split("-").map(Number);
+      return new Date(y || 2026, m || 1, 0).getDate();
+    }
+    function daysUntil(dateStr) {
+      const t = saudiTodayKey();
+      const d1 = new Date(t + "T00:00:00Z");
+      const d2 = new Date(String(dateStr || t) + "T00:00:00Z");
+      if (isNaN(d2.getTime())) return 9999;
+      return Math.round((d2 - d1) / 86400000);
+    }
+
+    function toAsciiDigits(str) {
+      const map = { "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
+      return String(str || "").replace(/[٠-٩]/g, (c) => map[c]);
+    }
+
+    function formatHijriDate123(date = new Date()) {
+      try {
+        const raw = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", {
+          timeZone: "Asia/Riyadh", day: "numeric", month: "long", year: "numeric"
+        }).format(date);
+        return toAsciiDigits(raw).replace(/\s*هـ?$/u, "") + " هـ";
+      } catch {
+        return "";
+      }
+    }
+
+    function formatSaudiHeaderDateTime() {
+      const now = new Date();
+      const weekday = new Intl.DateTimeFormat("ar-SA", { timeZone: "Asia/Riyadh", weekday: "long" }).format(now);
+      const gregorian = toAsciiDigits(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", day: "2-digit", month: "2-digit", year: "numeric" }).format(now));
+      const hijri = formatHijriDate123(now);
+      const timeRaw = toAsciiDigits(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).format(now));
+      const time = timeRaw.replace(/am/i, "ص").replace(/pm/i, "م");
+      return `${weekday} — ${gregorian}${hijri ? ` — ${hijri}` : ""} — ${time}`;
+    }
+
+    function updateHeaderClock() {
+      const el = document.getElementById("header-subtitle");
+      if (el) el.textContent = formatSaudiHeaderDateTime();
+    }
+
+    function evalShopOpenStatus(shop) {
+      if (shop?.is24h) return { open: true, is24h: true, label: "مفتوح 24 ساعة", hoursText: "24 ساعة", cls: "status-24h" };
+      const openTime = shop?.openTime || "07:00";
+      const closeTime = shop?.closeTime || "23:59";
+      const nowMin = saudiNowParts().mins;
+      const s = timeToMin(openTime), e = timeToMin(closeTime);
+      let isOpen = false;
+      if (s === e) isOpen = true;
+      else if (e > s) isOpen = nowMin >= s && nowMin < e;
+      else isOpen = nowMin >= s || nowMin < e;
+      return {
+        open: isOpen, is24h: false,
+        label: isOpen ? "مفتوح الآن" : "مغلق الآن",
+        hoursText: `${openTime} - ${closeTime}`,
+        cls: isOpen ? "status-open" : "status-closed"
+      };
+    }
+
+    function fmt(n) { return `${safeNum(n).toLocaleString("en-US", { maximumFractionDigits: 2 })} ${CURRENCY}`; }
+    function fmtNum(n) { return safeNum(n).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+    function isAdminRoute() {
+      return location.pathname.replace(/\/+$/, "").endsWith("/admin") ||
+        new URLSearchParams(location.search).get("admin") === "1" ||
+        location.hash === "#admin";
+    }
+    function shopById(id) { return state.shops.find((s) => s.id === id) || state.shops[0]; }
+    function shopName(id) { return shopById(id)?.name || "بقالة"; }
+    function getScopedShops() {
+      if (currentRole === "cashier") return state.shops.filter((s) => s.id === sessionCashier.shopId);
+      if (activeShopId === "all") return state.shops;
+      return state.shops.filter((s) => s.id === activeShopId);
+    }
+    function closeModal(id) { document.getElementById(id)?.classList.add("hidden"); }
+    function toggleEye(id) {
+      const el = document.getElementById(id);
+      if (el) el.type = el.type === "password" ? "text" : "password";
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    document.addEventListener("focusin", (e) => {
+      const el = e.target;
+      if (el && el.tagName === "INPUT" && el.type === "number" && !el.dataset.noSmart) el.select();
+    });
+    document.addEventListener("blur", (e) => {
+      const el = e.target;
+      if (el && el.tagName === "INPUT" && el.type === "number" && !el.dataset.noSmart) {
+        if (el.value.trim() === "") el.value = "0";
+        else if (/^0\d+/.test(el.value)) el.value = String(parseFloat(el.value) || 0);
+      }
+    }, true);
+
+    function normalizeDigits(str) {
+      const map = { "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
+      return String(str || "").replace(/[٠-٩]/g, (c) => map[c]);
+    }
+    async function sha256Hex(text) {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+        return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      throw new Error("SHA-256 requires HTTPS");
+    }
+    function toggleHomeDarkMode() {
+      const isDark = document.body.classList.toggle("dark-mode");
+      localStorage.setItem(DARK_KEY, isDark ? "1" : "0");
+    }
+
+    function timeToMin(t = "00:00") {
+      const [h, m] = String(t || "00:00").split(":").map(Number);
+      return (safeNum(h) * 60) + safeNum(m);
+    }
+    function fmtDur(mins) {
+      const t = Math.max(0, Math.round(safeNum(mins))), h = Math.floor(t / 60), m = t % 60;
+      return h && m ? `${h} س ${m} د` : h ? `${h} س` : `${m} د`;
+    }
+    function periodSpan(start, end) {
+      const s = timeToMin(start), e = timeToMin(end);
+      const overnight = e <= s;
+      return { s, e: overnight ? e + 1440 : e, len: (overnight ? e + 1440 : e) - s, overnight };
+    }
+    function periodsOverlap(p1, p2) {
+      if (!p1 || !p2) return false;
+      const a = periodSpan(p1.start, p1.end), b = periodSpan(p2.start, p2.end);
+      return a.s < b.e && b.s < a.e;
+    }
+
+    function evalWorkerDuty(w) {
+      const nowMin = saudiNowParts().mins;
+      const p1 = periodSpan(w.start, w.end);
+      const hasP2 = Boolean(w.start2 && w.end2);
+      const p2 = hasP2 ? periodSpan(w.start2, w.end2) : null;
+      const totalMins = p1.len + (p2 ? p2.len : 0);
+      const overnight = p1.overnight || Boolean(p2 && p2.overnight);
+      const inSpan = (sp) => {
+        if (nowMin >= sp.s && nowMin < sp.e) return nowMin - sp.s;
+        if (sp.overnight && (nowMin + 1440) >= sp.s && (nowMin + 1440) < sp.e) return (nowMin + 1440) - sp.s;
+        return -1;
+      };
+      const el1 = inSpan(p1);
+      if (el1 >= 0) return { status: "active", label: "نشط الآن", order: 1, totalMins, elapsed: el1, remaining: p1.len - el1, pct1: Math.min(100, (el1 / p1.len) * 100), pct2: 0, hasP2, overnight };
+      if (p2) {
+        const el2 = inSpan(p2);
+        if (el2 >= 0) return { status: "active", label: "نشط الآن", order: 1, totalMins, elapsed: p1.len + el2, remaining: p2.len - el2, pct1: 100, pct2: Math.min(100, (el2 / p2.len) * 100), hasP2: true, overnight };
+        const bStart = p1.e % 1440, bEnd = p2.s % 1440;
+        const brk = periodSpan(`${String(Math.floor(bStart / 60)).padStart(2, "0")}:${String(bStart % 60).padStart(2, "0")}`, `${String(Math.floor(bEnd / 60)).padStart(2, "0")}:${String(bEnd % 60).padStart(2, "0")}`);
+        const inBrk = inSpan(brk);
+        if (inBrk >= 0) return { status: "break", label: "في استراحة", order: 2, totalMins, elapsed: p1.len, remaining: brk.len - inBrk, pct1: 100, pct2: 0, hasP2: true, overnight };
+      }
+      let wait = p1.s - nowMin;
+      if (wait <= 0) wait += 1440;
+      return { status: "off", label: "خارج الدوام", order: 3, totalMins, elapsed: 0, remaining: wait, nextStart: w.start, hasP2, overnight };
+    }
+
+    function renderWorkerCardHTML(w, showEdit) {
+      const ev = evalWorkerDuty(w);
+      const badgeCls = ev.status === "active" ? "st-active" : ev.status === "break" ? "st-break" : "st-off";
+      const timeTag = w.start2 && w.end2 ? `${escapeHtml(w.start)}-${escapeHtml(w.end)} | ${escapeHtml(w.start2)}-${escapeHtml(w.end2)}` : `${escapeHtml(w.start)}-${escapeHtml(w.end)}`;
+      const hrsText = `${(ev.totalMins / 60).toFixed(ev.totalMins % 60 === 0 ? 0 : 1)} ساعة`;
+      const remLow = ev.status === "active" && ev.remaining < 10;
+      let bodyHtml = "";
+      if (ev.status === "active") {
+        bodyHtml = `<div class="shift-track-wrap"><div class="shift-seg"><div class="shift-seg-fill" style="width:${ev.pct1.toFixed(1)}%"></div></div>${ev.hasP2 ? `<div class="shift-break-gap"></div><div class="shift-seg"><div class="shift-seg-fill" style="width:${ev.pct2.toFixed(1)}%"></div></div>` : ""}</div><div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;"><span>مضى: ${fmtDur(ev.elapsed)}</span><span class="${remLow ? "c-red" : ""}">المتبقي: ${fmtDur(ev.remaining)}</span></div>`;
+      } else if (ev.status === "break") {
+        bodyHtml = `<div class="shift-track-wrap"><div class="shift-seg"><div class="shift-seg-fill" style="width:100%"></div></div><div class="shift-break-gap"></div><div class="shift-seg"><div class="shift-seg-fill" style="width:0%"></div></div></div><div style="font-size:0.82rem;font-weight:700;color:#d97706;">متبقي: ${fmtDur(ev.remaining)}</div>`;
+      } else {
+        bodyHtml = `<div class="muted" style="margin-top:6px;">${escapeHtml(ev.nextStart)} (${fmtDur(ev.remaining)})</div>`;
+      }
+      return `<div class="worker-card"><div class="duty-green-line"></div><div class="worker-top"><div><strong>${escapeHtml(w.name)}</strong><span class="muted">${w.job ? " — " + escapeHtml(w.job) : ""}</span><div class="muted">${timeTag}</div></div><div style="display:flex;align-items:center;gap:6px;"><span class="worker-hours-big">${hrsText}</span><span class="badge-st ${badgeCls}">● ${ev.label}</span>${showEdit ? `<button class="btn-outline btn-sm" onclick="openEditWorkerModal('${escapeHtml(w.id)}')">تعديل</button>` : ""}</div></div>${bodyHtml}</div>`;
+    }
+
+    function applyRoleBodyClass() {
+      document.body.classList.remove("role-owner", "role-admin", "role-cashier", "admin-route");
+      if (currentRole === "owner") document.body.classList.add("role-owner");
+      else if (currentRole === "admin") document.body.classList.add("role-admin", "admin-route");
+      else if (currentRole === "cashier") document.body.classList.add("role-cashier");
+      if (localStorage.getItem(DARK_KEY) === "1") document.body.classList.add("dark-mode");
+    }
+
+    function renderBanner() {
+      const el = document.getElementById("top-banner");
+      if (!el) return;
+      const active = state.banners.find((b) => b.active);
+      if (!active) return el.classList.add("hidden");
+      el.className = active.style === "stars" ? "banner-stars" : active.style === "moon" ? "banner-moon" : "";
+      el.style.background = active.color || "#065f46";
+      el.textContent = String(active.text || "");
+    }
+
+    function navigate(view) {
+      applyRoleBodyClass();
+      renderBanner();
+      updateHeaderClock();
+      const isAdmin = currentRole === "admin";
+      document.getElementById("public-nav").classList.toggle("hidden", isAdmin);
+      document.getElementById("admin-nav").classList.toggle("hidden", !isAdmin);
+      document.getElementById("btn-home-icon").classList.toggle("hidden", view === "home" || currentRole !== "visitor");
+      document.getElementById("btn-heart-icon").classList.toggle("hidden", currentRole !== "visitor");
+      document.getElementById("btn-role-logout").classList.toggle("hidden", !(currentRole === "owner" || currentRole === "cashier"));
+
+      ["view-home","view-pin-login","view-workspace","view-admin-login","view-admin-extra"].forEach((id) => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById(`view-${view}`).classList.remove("hidden");
+
+      if (view === "home") renderHome();
+      if (view === "pin-login") refreshLockUI();
+      if (view === "workspace") renderWorkspace();
+    }
+
+    function handleHeartTripleClick() {
+      heartClicks += 1;
+      clearTimeout(heartTimer);
+      heartTimer = setTimeout(() => { heartClicks = 0; }, 900);
+      if (heartClicks >= 3) { heartClicks = 0; navigate("pin-login"); }
+    }
+
+    function getLockState() {
+      try { return JSON.parse(localStorage.getItem(LOCK_KEY) || '{"fails":0,"until":0}'); }
+      catch { return { fails: 0, until: 0 }; }
+    }
+    function setLockState(v) { localStorage.setItem(LOCK_KEY, JSON.stringify(v)); }
+    function refreshLockUI() {
+      const st = getLockState();
+      document.getElementById("pin-lock-msg").textContent = st.until > Date.now() ? "مغلق مؤقتاً" : "أدخل رمز الدخول";
+      document.getElementById("btn-pin-submit").disabled = st.until > Date.now();
+    }
+    function initPinPad() {
+      const keys = ["1","2","3","4","5","6","7","8","9","مسح","0","⌫"];
+      document.getElementById("pin-pad").innerHTML = keys.map((k) => `<button type="button" class="btn-secondary" onclick="pressPin('${k}')">${k}</button>`).join("");
+    }
+    function pressPin(k) {
+      const el = document.getElementById("pin-input");
+      if (k === "مسح") el.value = "";
+      else if (k === "⌫") el.value = el.value.slice(0, -1);
+      else if (el.value.length < 5) el.value += k;
+    }
+
+    async function loginByPin() {
+      const st = getLockState();
+      if (st.until > Date.now()) return refreshLockUI();
+      const pin = normalizeDigits(document.getElementById("pin-input").value).trim();
+      if (!/^\d{4,5}$/.test(pin)) return toast("أدخل رمز الدخول");
+
+      let hash = "";
+      try { hash = await sha256Hex(pin); }
+      catch { return toast("تعذر التحقق من الرمز"); }
+
+      if (pin.length === 5 && state.kafilPinHash && hash === state.kafilPinHash) {
+        setLockState({ fails: 0, until: 0 });
+        currentRole = "owner"; sessionCashier = null;
+        activeShopId = "all";
+        debtShopFilter = "all";
+        activeWorkspaceTab = state.permissions.ownerPerformance ? "performance" : "zubayin";
+        document.getElementById("pin-input").value = "";
+        return navigate("workspace");
+      }
+      if (pin.length === 4) {
+        try {
+          const snap = await db.collection(COL.CASHIERS).where("pinHash", "==", hash).limit(1).get();
+          if (!snap.empty) {
+            const raw = snap.docs[0].data() || {};
+            setLockState({ fails: 0, until: 0 });
+            sessionCashier = {
+              id: snap.docs[0].id,
+              shopId: raw.shopId,
+              name: sanitizeActorLabel(raw.name, "cashier"),
+              greeting: String(raw.greeting || "")
+            };
+            currentRole = "cashier";
+            activeShopId = sessionCashier.shopId;
+            debtShopFilter = sessionCashier.shopId;
+            activeWorkspaceTab = "zubayin";
+            document.getElementById("pin-input").value = "";
+            return navigate("workspace");
+          }
+        } catch {
+          return toast("تحقق من الاتصال بـ Firebase");
+        }
+      }
+      const fails = safeNum(st.fails) + 1;
+      setLockState(fails >= 4 ? { fails: 0, until: Date.now() + 300000 } : { fails, until: 0 });
+      refreshLockUI();
+      toast("رمز الدخول غير صحيح");
+    }
+
+    function logoutRole() { currentRole = "visitor"; sessionCashier = null; activeShopId = "all"; debtShopFilter = "all"; navigate("home"); }
+
+    let adminBooting = false;
+    async function loginAdmin(e) {
+      e.preventDefault();
+      if (adminBooting) return;
+      adminBooting = true;
+      try {
+        await auth.signInWithEmailAndPassword(
+          document.getElementById("admin-email").value.trim(),
+          document.getElementById("admin-password").value
+        );
+        document.getElementById("admin-password").value = "";
+        await loadFirestoreState(true);
+        currentRole = "admin";
+        activeShopId = "all";
+        debtShopFilter = "all";
+        activeWorkspaceTab = "performance";
+        document.getElementById("btn-admin-logout").classList.remove("hidden");
+        navigate("workspace");
+      } catch {
+        toast("بيانات الدخول غير صحيحة");
+      } finally {
+        adminBooting = false;
+      }
+    }
+    async function logoutAdmin() {
+      await auth.signOut();
+      currentRole = "visitor";
+      document.getElementById("btn-admin-logout").classList.add("hidden");
+      navigate("admin-login");
+    }
+
+    function hasPerm(key) {
+      if (currentRole === "admin") return true;
+      return Boolean(state.permissions?.[key]);
+    }
+    function canEditShop(shopId) {
+      if (currentRole === "admin") return true;
+      if (currentRole === "cashier") return Boolean(sessionCashier && shopId === sessionCashier.shopId);
+      return false;
+    }
+    function isDayLockedForCashier(shopId, dateStr) {
+      if (currentRole !== "cashier") return false;
+      const targetDate = dateStr || saudiTodayKey();
+      return state.iqfals.some((r) => r.shopId === shopId && r.date === targetDate && r.locked);
+    }
+
+    async function saveSettingsDoc() {
+      await db.collection(COL.SETTINGS).doc("main").set({
+        shops: state.shops,
+        paymentTabs: state.paymentTabs,
+        closedMonths: state.closedMonths,
+        kafilPinHash: state.kafilPinHash,
+        kafilName: sanitizeActorLabel(state.kafilName, "owner"),
+        kafilGreeting: state.kafilGreeting,
+        indicators: state.indicators,
+        permissions: state.permissions
+      }, { merge: true });
+    }
+
+    async function writeAudit(action, details) {
+      const actor = sanitizeActorLabel(currentRole === "admin" ? "المدير" : sessionCashier?.name, currentRole);
+      try {
+        await db.collection(COL.AUDIT).add({ actor, role: currentRole, action, details, at: new Date().toISOString() });
+      } catch {}
+    }
+
+    async function loadFirestoreState(includeCashiers = false) {
+      try {
+        const sDoc = await db.collection(COL.SETTINGS).doc("main").get();
+        if (sDoc.exists) {
+          const d = sDoc.data() || {};
+          state.shops = Array.isArray(d.shops) && d.shops.length ? d.shops : safeClone(DEFAULT_SETTINGS.shops);
+          state.paymentTabs = Array.isArray(d.paymentTabs) && d.paymentTabs.length ? d.paymentTabs : [...DEFAULT_PAYMENT_TABS];
+          state.closedMonths = Array.isArray(d.closedMonths) ? d.closedMonths : [];
+          state.kafilPinHash = d.kafilPinHash || "";
+          state.kafilName = sanitizeActorLabel(d.kafilName, "owner");
+          state.kafilGreeting = d.kafilGreeting || "أهلاً وسهلاً بك";
+          state.indicators = { ...DEFAULT_INDICATORS, ...(d.indicators || {}) };
+          state.permissions = { ...DEFAULT_PERMISSIONS, ...(d.permissions || {}) };
+        }
+        const [cdS, cuS, baS, duS, iqS, obS, caEvS, seS, ctS] = await Promise.all([
+          db.collection(COL.COMPANY_DEBTS).get(),
+          db.collection(COL.CUSTOMER_DEBTS).get(),
+          db.collection(COL.BANNERS).get(),
+          db.collection(COL.DUTY).get(),
+          db.collection(COL.IQFALS).get(),
+          db.collection(COL.OBLIGATIONS).get(),
+          db.collection(COL.CALENDAR).get(),
+          db.collection(COL.SADAD_EXTRA).get(),
+          db.collection(COL.CONTACTS).get()
+        ]);
+        state.companyDebts = cdS.docs.map((x) => ({ id: x.id, history: [], ...x.data() }));
+        state.customerDebts = cuS.docs.map((x) => ({ id: x.id, history: [], ...x.data() }));
+        state.banners = baS.docs.map((x) => ({ id: x.id, ...x.data() }));
+        state.duty = duS.docs.map((x) => ({ id: x.id, ...x.data() }));
+        state.iqfals = iqS.docs.map((x) => ({ id: x.id, ...x.data() }));
+        state.obligations = obS.docs.map((x) => ({ id: x.id, ...x.data() }));
+        state.calendarEvents = caEvS.docs.map((x) => ({ id: x.id, ...x.data() }));
+        state.sadadExtra = seS.docs.map((x) => ({ id: x.id, ...x.data() }));
+        state.contacts = ctS.docs.map((x) => ({ id: x.id, ...x.data() }));
+
+        if (includeCashiers && auth.currentUser) {
+          try {
+            const caS = await db.collection(COL.CASHIERS).get();
+            state.cashiers = caS.docs.map((x) => {
+              const raw = x.data() || {};
+              return { id: x.id, ...raw, name: sanitizeActorLabel(raw.name, "cashier") };
+            });
+          } catch {
+            state.cashiers = [];
+          }
+        }
+      } catch {
+        toast("تحقق من الاتصال بـ Firebase");
+      }
+    }
+
+    function computeIqfal(shop, rec) {
+      const cash = safeNum(rec?.cash);
+      const shabaka = safeNum(rec?.shabaka);
+      const dain = safeNum(rec?.dain);
+      const total = cash + shabaka + dain;
+      const invoices = safeNum(rec?.invoices);
+      const delCash = shop?.tawseelEnabled ? safeNum(rec?.delCash) : 0;
+      const delShabaka = shop?.tawseelEnabled ? safeNum(rec?.delShabaka) : 0;
+      const delDain = shop?.tawseelEnabled ? safeNum(rec?.delDain) : 0;
+      const delTotal = delCash + delShabaka + delDain;
+      const netCash = cash - delCash, netShabaka = shabaka - delShabaka, netDain = dain - delDain;
+      return { cash, shabaka, dain, total, invoices, delCash, delShabaka, delDain, delTotal, netCash, netShabaka, netDain, netTotal: netCash + netShabaka + netDain };
+    }
+
+    function getDaySadad(shopId, dateStr) {
+      let cash = 0, shabaka = 0, count = 0;
+      state.customerDebts.filter((c) => c.shopId === shopId).forEach((c) => {
+        (c.history || []).forEach((h) => {
+          if (h.date === dateStr && safeNum(h.amount) < 0) {
+            const amt = Math.abs(safeNum(h.amount));
+            if (h.method === "shabaka") shabaka += amt; else cash += amt;
+            count += 1;
+          }
+        });
+      });
+      const extras = state.sadadExtra.filter((x) => x.shopId === shopId && x.date === dateStr);
+      extras.forEach((x) => {
+        const amt = safeNum(x.amount);
+        if (x.method === "shabaka") shabaka += amt; else cash += amt;
+        count += 1;
+      });
+      return { cash, shabaka, total: cash + shabaka, count, extras };
+    }
+
+    function renderHome() {
+      const today = saudiTodayKey();
+      document.getElementById("visitor-date").textContent = `${today} | ${formatHijriDate123()}`;
+      let gSales = 0, gZu = 0, gCo = 0;
+      document.getElementById("visitor-shops-grid").innerHTML = state.shops.map((s) => {
+        const st = evalShopOpenStatus(s);
+        const c = computeIqfal(s, state.iqfals.find((r) => r.shopId === s.id && r.date === today));
+        const zu = state.customerDebts.filter((d) => d.shopId === s.id).reduce((a, b) => a + safeNum(b.amount), 0);
+        const co = state.companyDebts.filter((d) => d.shopId === s.id && safeNum(d.amount) > 0).reduce((a, b) => a + safeNum(b.amount), 0);
+        gSales += c.total; gZu += zu; gCo += co;
+        return `<div class="item-card">
+          <div class="shop-status-row">
+            <div><strong>${escapeHtml(s.name)}</strong><div class="muted" style="font-size:0.75rem;direction:ltr;text-align:right;">${escapeHtml(st.hoursText)}</div></div>
+            <span class="status-pill ${st.cls}">${escapeHtml(st.label)}</span>
+          </div>
+          ${hasPerm("visitorIqfal") ? `<div class="list-row"><span>إجمالي اليوم</span><strong>${fmt(c.total)}</strong></div>` : ""}
+          ${hasPerm("visitorZubayin") ? `<div class="list-row"><span>ديون الزبائن</span><strong>${fmt(zu)}</strong></div>` : ""}
+          ${hasPerm("visitorSharikat") ? `<div class="list-row"><span>ديون الشركات</span><strong>${fmt(co)}</strong></div>` : ""}
+        </div>`;
+      }).join("");
+      document.getElementById("visitor-totals-card").classList.toggle("hidden", !hasPerm("visitorTotals"));
+      document.getElementById("visitor-totals-summary").innerHTML = `<div class="duty-stat"><span class="lbl">المبيعات</span><span class="num">${fmt(gSales)}</span></div><div class="duty-stat"><span class="lbl">الزبائن</span><span class="num">${fmt(gZu)}</span></div><div class="duty-stat"><span class="lbl">الشركات</span><span class="num">${fmt(gCo)}</span></div>`;
+      document.getElementById("visitor-duty-card").classList.toggle("hidden", !hasPerm("visitorDuty"));
+      document.getElementById("visitor-duty-list").innerHTML = state.duty.map((w) => renderWorkerCardHTML(w, false)).join("") || `<p class="muted">—</p>`;
+    }
+
+    function selectBranch(shopId) {
+      activeShopId = shopId;
+      debtShopFilter = shopId;
+      renderBranchBar();
+      switchWorkspaceTab(activeWorkspaceTab);
+    }
+
+    function renderBranchBar() {
+      const bar = document.getElementById("ws-branch-bar");
+      if (!bar) return;
+      if (currentRole === "cashier") {
+        const s = shopById(sessionCashier.shopId);
+        const st = evalShopOpenStatus(s);
+        bar.innerHTML = `<span class="branch-pill active">🏪 ${escapeHtml(s.name)}</span><span class="status-pill ${st.cls}">${escapeHtml(st.label)}</span>`;
+        return;
+      }
+      const allActive = activeShopId === "all";
+      const allPill = `<button class="branch-pill ${allActive ? "active" : ""}" onclick="selectBranch('all')">🏪 الكل</button>`;
+      const shopPills = state.shops.map((s) => {
+        const st = evalShopOpenStatus(s);
+        const active = !allActive && s.id === activeShopId;
+        return `<button class="branch-pill ${active ? "active" : ""}" onclick="selectBranch('${escapeHtml(s.id)}')">🏪 ${escapeHtml(s.name)} <span class="status-pill ${st.cls}" style="font-size:0.68rem;padding:1px 7px;">${escapeHtml(st.label)}</span></button>`;
+      }).join("");
+      bar.innerHTML = allPill + shopPills;
+    }
+
+    function renderWorkspace() {
+      const titleEl = document.getElementById("ws-title"), subEl = document.getElementById("ws-sub");
+      const badgeEl = document.getElementById("ws-badge"), greetEl = document.getElementById("ws-greeting");
+      const isOwner = currentRole === "owner", isAdmin = currentRole === "admin";
+
+      greetEl.classList.add("hidden");
+      if (isOwner) {
+        const kName = sanitizeActorLabel(state.kafilName, "owner");
+        if (state.kafilGreeting) { greetEl.textContent = `${state.kafilGreeting} — ${kName}`; greetEl.classList.remove("hidden"); }
+        titleEl.textContent = "صفحة الكفيل"; subEl.textContent = "متابعة شاملة للفروع والأداء والديون";
+        badgeEl.textContent = "للعرض فقط"; badgeEl.className = "role-badge badge-view";
+      } else if (isAdmin) {
+        titleEl.textContent = "صفحة المدير"; subEl.textContent = "إدارة شاملة لعمليات المتجر والفروع";
+        badgeEl.textContent = "صلاحية كاملة"; badgeEl.className = "role-badge badge-full";
+      } else {
+        const shop = shopById(sessionCashier.shopId); activeShopId = shop.id;
+        debtShopFilter = shop.id;
+        const cName = sanitizeActorLabel(sessionCashier.name, "cashier");
+        if (sessionCashier.greeting) { greetEl.textContent = `${sessionCashier.greeting} — ${cName}`; greetEl.classList.remove("hidden"); }
+        titleEl.textContent = "صفحة الكاشير"; subEl.textContent = `${shop.name} — ${cName}`;
+        badgeEl.textContent = "صفحة الكاشير"; badgeEl.className = "role-badge badge-cashier";
+      }
+
+      renderBranchBar();
+
+      const canPdf = isAdmin || (isOwner && hasPerm("ownerExportPdf")) || currentRole === "cashier";
+      document.getElementById("btn-ws-pdf").classList.toggle("hidden", !canPdf);
+      document.getElementById("btn-ws-admin-full").classList.toggle("hidden", !isAdmin);
+
+      const tabMap = {
+        performance: currentRole !== "cashier" && (!isOwner || hasPerm("ownerPerformance")),
+        zubayin: !isOwner || hasPerm("ownerZubayin"),
+        sharikat: !isOwner || hasPerm("ownerSharikat"),
+        iqfal: !isOwner || hasPerm("ownerIqfal"),
+        duty: !isOwner || hasPerm("ownerDuty"),
+        obligations: !isOwner || hasPerm("ownerObligations"),
+        compare: currentRole !== "cashier",
+        calendar: currentRole !== "cashier",
+        numbers: isAdmin || (isOwner && hasPerm("ownerNumbers")) || (currentRole === "cashier" && hasPerm("cashierNumbers"))
+      };
+
+      document.querySelectorAll(".nav-tile").forEach((b) => {
+        b.classList.toggle("hidden", !tabMap[b.dataset.wtab]);
+      });
+      if (!tabMap[activeWorkspaceTab]) {
+        activeWorkspaceTab = Object.keys(tabMap).find((k) => tabMap[k]) || "zubayin";
+      }
+      switchWorkspaceTab(activeWorkspaceTab);
+    }
+
+    function switchWorkspaceTab(tab) {
+      activeWorkspaceTab = tab;
+      document.querySelectorAll(".nav-tile").forEach((b) => b.classList.toggle("active", b.dataset.wtab === tab));
+      if (tab === "performance") renderPerformanceDashboard();
+      if (tab === "zubayin") renderWorkspaceZubayin();
+      if (tab === "sharikat") renderWorkspaceSharikat();
+      if (tab === "iqfal") renderWorkspaceIqfal();
+      if (tab === "duty") renderWorkspaceDuty();
+      if (tab === "obligations") renderWorkspaceObligations();
+      if (tab === "compare") renderWorkspaceCompare();
+      if (tab === "calendar") renderWorkspaceCalendar();
+      if (tab === "numbers") renderWorkspaceNumbers();
+    }
+
+    function buildDebtFilterBar(rerenderFnName) {
+      return `<div class="filter-row">
+        <div class="filter-field">
+          <label>الشهر</label>
+          <input type="month" value="${escapeHtml(debtMonthFilter)}" onchange="debtMonthFilter=this.value; ${rerenderFnName}();" />
+        </div>
+        ${debtMonthFilter ? `<button class="btn-outline btn-sm" onclick="debtMonthFilter=''; ${rerenderFnName}();">عرض كل الأشهر</button>` : ""}
+      </div>`;
+    }
+
+    function buildDebtTrendChart(rows, title) {
+      const map = new Map();
+      rows.forEach((d) => {
+        (d.history || []).forEach((h) => {
+          const dt = String(h.date || d.date || saudiTodayKey());
+          const ym = dt.slice(0, 7);
+          if (debtMonthFilter && ym !== debtMonthFilter) return;
+          const bucket = debtMonthFilter ? dt.slice(5, 10) : ym;
+          if (!map.has(bucket)) map.set(bucket, { add: 0, pay: 0 });
+          const amt = safeNum(h.amount);
+          if (amt >= 0) map.get(bucket).add += amt;
+          else map.get(bucket).pay += Math.abs(amt);
+        });
+      });
+
+      const entries = [...map.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-8);
+      const totalAdd = entries.reduce((a, [, v]) => a + v.add, 0);
+      const totalPay = entries.reduce((a, [, v]) => a + v.pay, 0);
+      const netDelta = totalAdd - totalPay;
+
+      const trendCls = netDelta > 0 ? "trend-up" : netDelta < 0 ? "trend-down" : "trend-flat";
+      const trendLabel = netDelta > 0 ? `في ازدياد (+${fmtNum(netDelta)})` : netDelta < 0 ? `في انخفاض (-${fmtNum(Math.abs(netDelta))})` : "مستقر (0)";
+      const maxVal = Math.max(1, ...entries.map(([, v]) => Math.max(v.add, v.pay)));
+
+      const colsHtml = entries.length
+        ? entries.map(([lbl, v]) => {
+            const hAdd = Math.max(3, Math.round((v.add / maxVal) * 84));
+            const hPay = Math.max(3, Math.round((v.pay / maxVal) * 84));
+            return `<div class="chart-col" title="${escapeHtml(lbl)}: +${fmtNum(v.add)} / -${fmtNum(v.pay)}">
+              <div class="chart-pair">
+                <div class="bar-add" style="height:${v.add > 0 ? hAdd : 3}px;"></div>
+                <div class="bar-pay" style="height:${v.pay > 0 ? hPay : 3}px;"></div>
+              </div>
+              <span class="chart-lbl">${escapeHtml(lbl)}</span>
+            </div>`;
+          }).join("")
+        : `<p class="muted" style="grid-column:1/-1;text-align:center;">لا توجد حركة مسجلة للفترة المحددة</p>`;
+
+      return `<div class="chart-box">
+        <div class="chart-top">
+          <div>
+            <strong>${escapeHtml(title)}</strong>
+            <span class="trend-badge ${trendCls}" style="margin-inline-start:6px;">${trendLabel}</span>
+          </div>
+          <div class="chart-legend">
+            <span><i class="legend-dot" style="background:#ef4444;"></i>إضافة (+${fmtNum(totalAdd)})</span>
+            <span><i class="legend-dot" style="background:#10b981;"></i>سداد (-${fmtNum(totalPay)})</span>
+          </div>
+        </div>
+        <div class="chart-bars">${colsHtml}</div>
+      </div>`;
+    }
+
+    function renderWorkspaceCompare() {
+      const today = saudiTodayKey();
+      const shops = getScopedShops();
+      const cards = shops.map((s) => {
+        const zuRows = state.customerDebts.filter((d) => d.shopId === s.id);
+        const zuCount = zuRows.length;
+        const zuTotal = zuRows.reduce((a, d) => a + safeNum(d.amount), 0);
+
+        const coRows = state.companyDebts.filter((d) => d.shopId === s.id && safeNum(d.amount) > 0);
+        const coCount = coRows.length;
+        const coTotal = coRows.reduce((a, d) => a + safeNum(d.amount), 0);
+
+        const rec = state.iqfals.find((r) => r.shopId === s.id && r.date === today) || {};
+        const iqTotal = computeIqfal(s, rec).total;
+
+        const obTotal = state.obligations
+          .filter((o) => o.shopId === s.id)
+          .reduce((a, o) => a + (o.cycle === "yearly" ? safeNum(o.amount) / 12 : safeNum(o.amount)), 0);
+
+        const st = evalShopOpenStatus(s);
+        return `<div class="card">
+          <div class="shop-status-row">
+            <div><h3 style="font-weight:800;">${escapeHtml(s.name)}</h3><span class="muted" style="font-size:0.76rem;direction:ltr;">${escapeHtml(st.hoursText)}</span></div>
+            <span class="status-pill ${st.cls}">${escapeHtml(st.label)}</span>
+          </div>
+          <div class="list-row"><span>الزبائن (${zuCount})</span><strong>${fmt(zuTotal)}</strong></div>
+          <div class="list-row"><span>ديون الشركات (${coCount})</span><strong>${fmt(coTotal)}</strong></div>
+          <div class="list-row"><span>التقفيل اليومي</span><strong>${fmt(iqTotal)}</strong></div>
+          <div class="list-row"><span>إجمالي الالتزامات</span><strong>${fmt(obTotal)}</strong></div>
+        </div>`;
+      }).join("");
+
+      document.getElementById("ws-section-content").innerHTML = `<div class="grid-2">${cards}</div>`;
+    }
+
+    function renderWorkspaceCalendar() {
+      const isAdmin = currentRole === "admin";
+      const tabs = Array.isArray(state.paymentTabs) && state.paymentTabs.length ? state.paymentTabs : DEFAULT_PAYMENT_TABS;
+      if (activeCalendarTab !== "all" && !tabs.includes(activeCalendarTab)) activeCalendarTab = "all";
+
+      const tabBar = `<div class="tabs">
+        <button class="btn-outline tab-btn ${activeCalendarTab === "all" ? "active" : ""}" onclick="activeCalendarTab='all'; renderWorkspaceCalendar();">الكل</button>
+        ${tabs.map((t) => `<button class="btn-outline tab-btn ${activeCalendarTab === t ? "active" : ""}" onclick="activeCalendarTab='${escapeHtml(t)}'; renderWorkspaceCalendar();">${escapeHtml(t)}</button>`).join("")}
+      </div>`;
+
+      const adminTabsBar = isAdmin ? `
+        <div class="card" style="padding:10px;margin-bottom:10px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <input id="new-pay-tab" placeholder="تبويب جديد" style="flex:1;min-width:140px;" />
+            <button class="btn-primary btn-sm" onclick="addPaymentTabAdmin()">+ إضافة تبويب</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${tabs.map((t) => `<span class="badge-st st-off" style="gap:6px;">${escapeHtml(t)} <button type="button" class="btn-danger btn-sm" style="padding:1px 6px;font-size:0.7rem;" onclick="deletePaymentTabAdmin('${escapeHtml(t)}')">×</button></span>`).join("")}
+          </div>
+        </div>` : "";
+
+      const addEventForm = isAdmin ? `
+        <div class="grid-2" style="margin-bottom:10px;">
+          <select id="cal-cat">${tabs.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("")}</select>
+          <input id="cal-title" placeholder="البيان" />
+          <input type="number" step="0.01" id="cal-amt" value="0" />
+          <input type="date" id="cal-date" value="${saudiTodayKey()}" />
+        </div>
+        <button class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="addCalendarEventAdmin()">+ إضافة</button>` : "";
+
+      const filtered = state.calendarEvents
+        .filter((ev) => activeCalendarTab === "all" || ev.category === activeCalendarTab)
+        .sort((a, b) => String(a.dueDate || "").localeCompare(String(b.dueDate || "")));
+
+      const alertCount = state.calendarEvents.filter((ev) => daysUntil(ev.dueDate) <= 7).length;
+      const alertBanner = alertCount > 0 ? `<div class="cal-alert">تنبيه: ${alertCount} موعد خلال 7 أيام أو متأخر</div>` : "";
+
+      const listHtml = filtered.map((ev) => {
+        const left = daysUntil(ev.dueDate);
+        const isSoon = left <= 7;
+        const badgeText = left < 0 ? `متأخر ${Math.abs(left)} يوم` : left === 0 ? "اليوم" : `باقي ${left} يوم`;
+        return `<div class="item-card ${isSoon ? "due-soon" : ""}">
+          <div class="item-top">
+            <div>
+              <strong>${escapeHtml(ev.title || ev.category)}</strong>
+              <span class="muted"> — ${escapeHtml(ev.category)}</span>
+              <div class="muted" style="direction:ltr;text-align:right;">${escapeHtml(ev.dueDate || "")}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong>${fmt(ev.amount)}</strong>
+              <span class="due-badge ${isSoon ? "due-red" : "due-ok"}">${badgeText}</span>
+              ${isAdmin ? `<button class="btn-danger btn-sm" onclick="deleteCalendarEventAdmin('${escapeHtml(ev.id)}')">حذف</button>` : ""}
+            </div>
+          </div>
+        </div>`;
+      }).join("") || `<p class="muted">—</p>`;
+
+      document.getElementById("ws-section-content").innerHTML = `
+        <div class="card">
+          <h3 style="font-weight:800;margin-bottom:8px;">تقويم المدفوعات</h3>
+          ${alertBanner}
+          ${tabBar}
+          ${adminTabsBar}
+          ${addEventForm}
+          ${listHtml}
+        </div>`;
+    }
+
+    async function addPaymentTabAdmin() {
+      if (currentRole !== "admin") return;
+      const name = document.getElementById("new-pay-tab")?.value.trim();
+      if (!name) return toast("أدخل الاسم");
+      if (state.paymentTabs.includes(name)) return toast("موجود مسبقاً");
+      state.paymentTabs.push(name);
+      await saveSettingsDoc();
+      renderWorkspaceCalendar();
+      toast("تمت الإضافة");
+    }
+    async function deletePaymentTabAdmin(name) {
+      if (currentRole !== "admin" || !confirm("حذف؟")) return;
+      state.paymentTabs = state.paymentTabs.filter((t) => t !== name);
+      if (activeCalendarTab === name) activeCalendarTab = "all";
+      await saveSettingsDoc();
+      renderWorkspaceCalendar();
+      toast("تم الحذف");
+    }
+    async function addCalendarEventAdmin() {
+      if (currentRole !== "admin") return;
+      const category = document.getElementById("cal-cat").value;
+      const title = document.getElementById("cal-title").value.trim() || category;
+      const amount = safeNum(document.getElementById("cal-amt").value);
+      const dueDate = document.getElementById("cal-date").value || saudiTodayKey();
+      const p = { category, title, amount, dueDate, createdAt: new Date().toISOString() };
+      const ref = await db.collection(COL.CALENDAR).add(p);
+      state.calendarEvents.push({ id: ref.id, ...p });
+      renderWorkspaceCalendar();
+      toast("تم الحفظ");
+    }
+    async function deleteCalendarEventAdmin(id) {
+      if (currentRole !== "admin" || !confirm("حذف؟")) return;
+      await db.collection(COL.CALENDAR).doc(id).delete();
+      state.calendarEvents = state.calendarEvents.filter((x) => x.id !== id);
+      renderWorkspaceCalendar();
+    }
+
+    function getAllNumbersUnified() {
+      const list = [];
+      state.contacts.forEach((c) => {
+        list.push({
+          id: c.id, source: "contacts",
+          name: c.name || "—",
+          type: c.type || "customer",
+          phone: c.phone || "",
+          shopId: c.shopId || state.shops[0]?.id || "s1"
+        });
+      });
+      state.duty.forEach((w) => {
+        if (w.phone) {
+          list.push({
+            id: "duty_" + w.id, source: "duty",
+            name: w.name || "عامل",
+            type: "worker",
+            phone: w.phone,
+            shopId: w.shopId || state.shops[0]?.id || "s1"
+          });
+        }
+      });
+      state.customerDebts.forEach((d) => {
+        if (d.phone) {
+          list.push({
+            id: "cust_" + d.id, source: "customer",
+            name: d.name || "زبون",
+            type: "customer",
+            phone: d.phone,
+            shopId: d.shopId || state.shops[0]?.id || "s1"
+          });
+        }
+      });
+      state.companyDebts.forEach((d) => {
+        if (d.phone) {
+          list.push({
+            id: "comp_" + d.id, source: "company",
+            name: d.companyName || "شركة",
+            type: "company",
+            phone: d.phone,
+            shopId: d.shopId || state.shops[0]?.id || "s1"
+          });
+        }
+      });
+      return list;
+    }
+
+    function numberTypeLabel(type) {
+      if (type === "worker") return { text: "عامل", cls: "type-worker" };
+      if (type === "company") return { text: "شركة", cls: "type-company" };
+      return { text: "زبون", cls: "type-customer" };
+    }
+
+    function renderWorkspaceNumbers() {
+      const isAdmin = currentRole === "admin";
+      const shops = getScopedShops();
+      const allowedShopIds = new Set(shops.map((s) => s.id));
+      const all = getAllNumbersUnified().filter((x) => allowedShopIds.has(x.shopId));
+      const workersCnt = all.filter((x) => x.type === "worker").length;
+      const companiesCnt = all.filter((x) => x.type === "company").length;
+      const customersCnt = all.filter((x) => x.type === "customer").length;
+
+      const q = numbersSearch.trim().toLowerCase();
+      const matchesFilter = (x) => {
+        const matchType = activeNumbersTab === "all" || x.type === activeNumbersTab;
+        const matchQ = !q || String(x.name).toLowerCase().includes(q) || String(x.phone).toLowerCase().includes(q);
+        return matchType && matchQ;
+      };
+
+      const defaultAddShopId = shops[0]?.id || state.shops[0]?.id || "s1";
+      const addForm = (isAdmin || currentRole === "cashier") ? `
+        <div class="grid-3" style="margin-bottom:10px;">
+          <input id="num-name" placeholder="الاسم" />
+          <select id="num-type">
+            <option value="worker">عامل</option>
+            <option value="customer">زبون</option>
+            <option value="company">شركة</option>
+          </select>
+          <input id="num-phone" placeholder="05xxxxxxxx" dir="ltr" />
+        </div>
+        <button class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="addNumberContact('${escapeHtml(defaultAddShopId)}')">+ إضافة رقم</button>` : "";
+
+      const sectionsHtml = shops.map((s) => {
+        const sRows = all.filter((x) => x.shopId === s.id && matchesFilter(x));
+        const rowsHtml = sRows.map((x) => {
+          const t = numberTypeLabel(x.type);
+          const delBtn = (isAdmin && x.source === "contacts")
+            ? `<button class="btn-danger btn-sm" onclick="deleteNumberContact('${escapeHtml(x.id)}')">حذف</button>` : "";
+          return `<div class="list-row">
+            <div>
+              <strong>${escapeHtml(x.name)}</strong>
+              <span class="type-badge ${t.cls}" style="margin-inline-start:6px;">${t.text}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong style="direction:ltr;">📞 ${escapeHtml(x.phone || "—")}</strong>
+              ${delBtn}
+            </div>
+          </div>`;
+        }).join("") || `<p class="muted">—</p>`;
+
+        return `<div class="card" style="margin-bottom:10px;">
+          <h4 style="font-weight:800;margin-bottom:6px;">${escapeHtml(s.name)} (${sRows.length})</h4>
+          ${rowsHtml}
+        </div>`;
+      }).join("");
+
+      const pdfShopArg = activeShopId === "all" && currentRole !== "cashier" ? "all" : defaultAddShopId;
+
+      document.getElementById("ws-section-content").innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <h3 style="font-weight:800;">الأرقام</h3>
+            <button class="btn-outline btn-sm" onclick="exportNumbersPDF('${escapeHtml(pdfShopArg)}')">📄 تقرير الأرقام PDF</button>
+          </div>
+          <div class="analytics-box">
+            <div class="analytics-cell"><span class="lbl">إجمالي الأرقام</span><div class="val">${all.length}</div></div>
+            <div class="analytics-cell"><span class="lbl">العمال</span><div class="val">${workersCnt}</div></div>
+            <div class="analytics-cell"><span class="lbl">الشركات</span><div class="val">${companiesCnt}</div></div>
+            <div class="analytics-cell"><span class="lbl">الزبائن</span><div class="val">${customersCnt}</div></div>
+          </div>
+          <div class="tabs">
+            <button class="btn-outline tab-btn ${activeNumbersTab === "all" ? "active" : ""}" onclick="activeNumbersTab='all'; renderWorkspaceNumbers();">الكل (${all.length})</button>
+            <button class="btn-outline tab-btn ${activeNumbersTab === "worker" ? "active" : ""}" onclick="activeNumbersTab='worker'; renderWorkspaceNumbers();">العمال (${workersCnt})</button>
+            <button class="btn-outline tab-btn ${activeNumbersTab === "company" ? "active" : ""}" onclick="activeNumbersTab='company'; renderWorkspaceNumbers();">الشركات (${companiesCnt})</button>
+            <button class="btn-outline tab-btn ${activeNumbersTab === "customer" ? "active" : ""}" onclick="activeNumbersTab='customer'; renderWorkspaceNumbers();">الزبائن (${customersCnt})</button>
+          </div>
+          <input placeholder="بحث بالاسم أو الرقم..." value="${escapeHtml(numbersSearch)}" oninput="numbersSearch=this.value; renderWorkspaceNumbers();" style="margin-bottom:10px;" />
+          ${addForm}
+          ${sectionsHtml}
+        </div>`;
+    }
+
+    async function addNumberContact(shopId) {
+      const name = document.getElementById("num-name").value.trim();
+      const type = document.getElementById("num-type").value;
+      const phone = normalizeDigits(document.getElementById("num-phone").value).trim();
+      if (!name || !phone) return toast("أدخل الاسم والرقم");
+      const p = { shopId, name, type, phone, createdAt: new Date().toISOString() };
+      const ref = await db.collection(COL.CONTACTS).add(p);
+      state.contacts.push({ id: ref.id, ...p });
+      await writeAudit("إضافة رقم", `${name} (${phone})`);
+      renderWorkspaceNumbers();
+      toast("تم الحفظ");
+    }
+    async function deleteNumberContact(id) {
+      if (currentRole !== "admin" || !confirm("حذف؟")) return;
+      await db.collection(COL.CONTACTS).doc(id).delete();
+      state.contacts = state.contacts.filter((x) => x.id !== id);
+      renderWorkspaceNumbers();
+      toast("تم الحذف");
+    }
+
+    function buildZubayinAnalytics(rows) {
+      const today = saudiTodayKey();
+      const activePositive = rows.filter((d) => safeNum(d.amount) > 0);
+      const totalCount = activePositive.length;
+      let maxTotalCustomer = null, minTotalCustomer = null;
+      const todayEntries = [];
+
+      activePositive.forEach((d) => {
+        const amt = safeNum(d.amount);
+        if (!maxTotalCustomer || amt > safeNum(maxTotalCustomer.amount)) maxTotalCustomer = d;
+        if (!minTotalCustomer || amt < safeNum(minTotalCustomer.amount)) minTotalCustomer = d;
+      });
+
+      rows.forEach((d) => {
+        const todayAdd = (d.history || [])
+          .filter((h) => h.date === today && safeNum(h.amount) > 0)
+          .reduce((a, h) => a + safeNum(h.amount), 0);
+        if (todayAdd > 0) todayEntries.push({ name: d.name || "زبون", amount: todayAdd });
+      });
+
+      const todayCount = todayEntries.length;
+      const todayTotal = todayEntries.reduce((a, x) => a + x.amount, 0);
+      let maxToday = null, minToday = null;
+      todayEntries.forEach((x) => {
+        if (!maxToday || x.amount > maxToday.amount) maxToday = x;
+        if (!minToday || x.amount < minToday.amount) minToday = x;
+      });
+
+      return `
+        <div class="analytics-box">
+          <div class="analytics-cell"><span class="lbl">العدد النشط</span><div class="val">${totalCount}</div></div>
+          <div class="analytics-cell"><span class="lbl">الأعلى</span><div class="val">${maxTotalCustomer ? fmt(maxTotalCustomer.amount) : "0 " + CURRENCY}</div>${maxTotalCustomer?.name ? `<div class="sub">${escapeHtml(maxTotalCustomer.name)}</div>` : ""}</div>
+          <div class="analytics-cell"><span class="lbl">الأدنى (فعال)</span><div class="val">${minTotalCustomer ? fmt(minTotalCustomer.amount) : "0 " + CURRENCY}</div>${minTotalCustomer?.name ? `<div class="sub">${escapeHtml(minTotalCustomer.name)}</div>` : ""}</div>
+          <div class="analytics-cell"><span class="lbl">اليوم (${todayCount})</span><div class="val">${fmt(todayTotal)}</div></div>
+          <div class="analytics-cell" style="grid-column:1/-1;"><span class="lbl">أعلى / أدنى اليوم</span><div class="val">${maxToday ? fmtNum(maxToday.amount) : "0"} / ${minToday ? fmtNum(minToday.amount) : "0"} ${CURRENCY}</div>${maxToday?.name ? `<div class="sub">${escapeHtml(maxToday.name)}</div>` : ""}</div>
+        </div>`;
+    }
+
+    function renderShopZubayinBlock(shop, canAdd, canPay) {
+      const scopedRows = state.customerDebts.filter((d) => d.shopId === shop.id);
+      const rows = scopedRows.filter((d) => !customerSearch || String(d.name || "").includes(customerSearch));
+      const shopTotal = scopedRows.reduce((a, b) => a + safeNum(b.amount), 0);
+      const locked = isDayLockedForCashier(shop.id, saudiTodayKey());
+
+      const listHtml = rows.map((d) => {
+        const buttons = (currentRole === "admin" || currentRole === "cashier")
+          ? `<div class="btn-row-4">
+              <button class="btn-primary btn-sm" ${locked || !canAdd ? "disabled" : ""} onclick="openDebtAdjustModal('customer','${escapeHtml(d.id)}','add')">+ دين</button>
+              <button class="btn-secondary btn-sm" ${locked || !canPay ? "disabled" : ""} onclick="openDebtAdjustModal('customer','${escapeHtml(d.id)}','pay')">- سداد</button>
+              <button class="btn-outline btn-sm" onclick="openHistoryModal('customer','${escapeHtml(d.id)}')">السجل</button>
+              <button class="btn-danger btn-sm" ${locked || currentRole !== "admin" ? "disabled" : ""} onclick="confirmDeleteRecord('customer','${escapeHtml(d.id)}')">حذف</button>
+            </div>`
+          : `<button class="btn-outline btn-sm" style="width:100%;margin-top:8px;" onclick="openHistoryModal('customer','${escapeHtml(d.id)}')">السجل</button>`;
+        return `<div class="item-card"><div class="item-top"><strong>${escapeHtml(d.name)}</strong><span class="item-amt">${fmt(d.amount)}</span></div>${buttons}</div>`;
+      }).join("") || `<p class="muted">—</p>`;
+
+      return `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h4 style="font-weight:800;">${escapeHtml(shop.name)}</h4>
+          <strong>${fmt(shopTotal)}</strong>
+        </div>
+        ${buildZubayinAnalytics(scopedRows)}
+        ${buildDebtTrendChart(scopedRows, "حركة ديون الزبائن")}
+        ${canAdd ? `<button class="btn-primary" style="width:100%;margin-bottom:10px;" onclick="openAddEntityModal('customer','${escapeHtml(shop.id)}')">+ إضافة</button>` : ""}
+        ${listHtml}
+      </div>`;
+    }
+
+    function renderWorkspaceZubayin() {
+      const canAdd = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierAddZubayin"));
+      const canPay = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierPayZubayin"));
+      const shops = getScopedShops();
+      const grandZu = state.customerDebts.filter((d) => shops.some((s) => s.id === d.shopId)).reduce((a, b) => a + safeNum(b.amount), 0);
+
+      document.getElementById("ws-section-content").innerHTML = `
+        <div class="card">
+          <h3 style="font-weight:800;margin-bottom:8px;">ديون الزبائن</h3>
+          ${buildDebtFilterBar("renderWorkspaceZubayin")}
+          <input placeholder="بحث..." value="${escapeHtml(customerSearch)}" oninput="customerSearch=this.value.trim(); renderWorkspaceZubayin();" style="margin-bottom:10px;" />
+          <div class="total-grand"><span>المجموع</span><strong>${fmt(grandZu)}</strong></div>
+        </div>
+        ${shops.map((s) => renderShopZubayinBlock(s, canAdd, canPay)).join("")}`;
+    }
+
+    function buildSharikatAnalytics(rows) {
+      const positive = rows.filter((d) => safeNum(d.amount) > 0);
+      const count = positive.length;
+      const total = positive.reduce((a, d) => a + safeNum(d.amount), 0);
+      let maxRec = null, minRec = null;
+      positive.forEach((d) => {
+        const amt = safeNum(d.amount);
+        if (!maxRec || amt > safeNum(maxRec.amount)) maxRec = d;
+        if (!minRec || amt < safeNum(minRec.amount)) minRec = d;
+      });
+      return `
+        <div class="analytics-box">
+          <div class="analytics-cell"><span class="lbl">العدد</span><div class="val">${count}</div></div>
+          <div class="analytics-cell"><span class="lbl">المجموع</span><div class="val">${fmt(total)}</div></div>
+          <div class="analytics-cell"><span class="lbl">الأعلى</span><div class="val">${maxRec ? fmt(maxRec.amount) : "0 " + CURRENCY}</div>${maxRec?.companyName ? `<div class="sub">${escapeHtml(maxRec.companyName)}</div>` : ""}</div>
+          <div class="analytics-cell"><span class="lbl">الأدنى (فعال)</span><div class="val">${minRec ? fmt(minRec.amount) : "0 " + CURRENCY}</div>${minRec?.companyName ? `<div class="sub">${escapeHtml(minRec.companyName)}</div>` : ""}</div>
+        </div>`;
+    }
+
+    function renderShopSharikatBlock(shop, canAdd, canPay) {
+      const scopedRows = state.companyDebts.filter((d) => d.shopId === shop.id);
+      const shopTotal = scopedRows.filter((d) => safeNum(d.amount) > 0).reduce((a, b) => a + safeNum(b.amount), 0);
+      const locked = isDayLockedForCashier(shop.id, saudiTodayKey());
+
+      const listHtml = scopedRows.map((d) => {
+        const buttons = (currentRole === "admin" || currentRole === "cashier")
+          ? `<div class="btn-row-4">
+              <button class="btn-primary btn-sm" ${locked || !canAdd ? "disabled" : ""} onclick="openDebtAdjustModal('company','${escapeHtml(d.id)}','add')">+ دين</button>
+              <button class="btn-secondary btn-sm" ${locked || !canPay ? "disabled" : ""} onclick="openDebtAdjustModal('company','${escapeHtml(d.id)}','pay')">- سداد</button>
+              <button class="btn-outline btn-sm" onclick="openHistoryModal('company','${escapeHtml(d.id)}')">السجل</button>
+              <button class="btn-danger btn-sm" ${locked || currentRole !== "admin" ? "disabled" : ""} onclick="confirmDeleteRecord('company','${escapeHtml(d.id)}')">حذف</button>
+            </div>`
+          : `<button class="btn-outline btn-sm" style="width:100%;margin-top:8px;" onclick="openHistoryModal('company','${escapeHtml(d.id)}')">السجل</button>`;
+        return `<div class="item-card"><div class="item-top"><strong>${escapeHtml(d.companyName || "شركة")}</strong><span class="item-amt">${fmt(d.amount)}</span></div>${buttons}</div>`;
+      }).join("") || `<p class="muted">—</p>`;
+
+      return `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <h4 style="font-weight:800;">${escapeHtml(shop.name)} — ${fmt(shopTotal)}</h4>
+          <button class="btn-outline btn-sm" onclick="exportCompanyDebtsPDF('${escapeHtml(shop.id)}')">📄 تقرير ديون الشركات PDF</button>
+        </div>
+        ${buildSharikatAnalytics(scopedRows)}
+        ${buildDebtTrendChart(scopedRows, "حركة ديون الشركات")}
+        ${canAdd ? `<button class="btn-primary" style="width:100%;margin-bottom:10px;" onclick="openAddEntityModal('company','${escapeHtml(shop.id)}')">+ إضافة</button>` : ""}
+        ${listHtml}
+      </div>`;
+    }
+
+    function renderWorkspaceSharikat() {
+      const canAdd = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierAddSharikat"));
+      const canPay = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierPaySharikat"));
+      const shops = getScopedShops();
+      const grandCo = state.companyDebts.filter((d) => shops.some((s) => s.id === d.shopId) && safeNum(d.amount) > 0).reduce((a, b) => a + safeNum(b.amount), 0);
+
+      document.getElementById("ws-section-content").innerHTML = `
+        <div class="card">
+          <h3 style="font-weight:800;margin-bottom:8px;">ديون الشركات</h3>
+          ${buildDebtFilterBar("renderWorkspaceSharikat")}
+          <div class="total-grand"><span>المجموع</span><strong>${fmt(grandCo)}</strong></div>
+        </div>
+        ${shops.map((s) => renderShopSharikatBlock(s, canAdd, canPay)).join("")}`;
+    }
+
+    function renderShopIqfalCard(shop, canSave, canAddSadad, canEditDate, canReopen, showDateInput) {
+      const sid = shop.id;
+      const rec = state.iqfals.find((r) => r.shopId === sid && r.date === iqfalDate) || {};
+      const c = computeIqfal(shop, rec);
+      const sadad = getDaySadad(sid, iqfalDate);
+      const isLocked = Boolean(rec.locked);
+      const isDisabled = currentRole === "owner" || (currentRole === "cashier" && isLocked) || !canSave;
+      const disabledAttr = isDisabled ? "disabled" : "";
+
+      const deliveryHtml = shop.tawseelEnabled ? `
+        <div class="iqfal-card-delivery">
+          <div style="text-align:center;"><span class="iqfal-ribbon">التوصيل</span></div>
+          <div class="iqfal-3-cols">
+            <div class="iqfal-cell"><label>كاش</label><input type="number" step="0.01" id="iq-del-cash-${escapeHtml(sid)}" value="${safeNum(rec.delCash)}" ${disabledAttr} oninput="recalcIqfalBox('${escapeHtml(sid)}')" /></div>
+            <div class="iqfal-cell"><label>شبكة</label><input type="number" step="0.01" id="iq-del-shabaka-${escapeHtml(sid)}" value="${safeNum(rec.delShabaka)}" ${disabledAttr} oninput="recalcIqfalBox('${escapeHtml(sid)}')" /></div>
+            <div class="iqfal-cell"><label>دين</label><input type="number" step="0.01" id="iq-del-dain-${escapeHtml(sid)}" value="${safeNum(rec.delDain)}" ${disabledAttr} oninput="recalcIqfalBox('${escapeHtml(sid)}')" /></div>
+          </div>
+          <div class="iqfal-total-pill" id="iq-del-total-pill-${escapeHtml(sid)}">${fmt(c.delTotal)}</div>
+        </div>
+        <div class="iqfal-card-net" id="iq-net-card-${escapeHtml(sid)}"></div>
+        <div class="iqfal-bottom-bar" id="iq-bottom-bar-${escapeHtml(sid)}"></div>` : "";
+
+      const showSadad = currentRole === "admin" || (currentRole === "owner" && hasPerm("ownerSadad")) || (currentRole === "visitor" && hasPerm("visitorSadad")) || currentRole === "cashier";
+      const sadadListHtml = sadad.extras.map((x) => {
+        const actorLabel = sanitizeActorLabel(x.actor, "cashier");
+        return `<div class="list-row"><span>${x.method === "shabaka" ? "شبكة" : "كاش"} — <strong>${fmt(x.amount)}</strong> <span class="muted">${escapeHtml(actorLabel)}</span></span>${currentRole === "admin" ? `<button class="btn-danger btn-sm" onclick="deleteSadadExtra('${escapeHtml(x.id)}')">حذف</button>` : ""}</div>`;
+      }).join("");
+
+      return `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h3 style="font-weight:800;">${escapeHtml(shop.name)}</h3>
+          ${showDateInput ? `<input type="date" id="iq-date" value="${escapeHtml(iqfalDate)}" style="max-width:170px;" ${!canEditDate ? "readonly" : ""} onchange="iqfalDate=this.value; renderWorkspaceIqfal();" />` : `<span class="muted" style="direction:ltr;">${escapeHtml(iqfalDate)}</span>`}
+        </div>
+        <div class="iqfal-card-main">
+          <div style="text-align:center;"><span class="iqfal-ribbon">مبيعات البقالة</span></div>
+          <div class="iqfal-3-cols">
+            <div class="iqfal-cell"><label>كاش</label><input type="number" step="0.01" id="iq-cash-${escapeHtml(sid)}" value="${safeNum(rec.cash)}" ${disabledAttr} oninput="recalcIqfalBox('${escapeHtml(sid)}')" /></div>
+            <div class="iqfal-cell"><label>شبكة</label><input type="number" step="0.01" id="iq-shabaka-${escapeHtml(sid)}" value="${safeNum(rec.shabaka)}" ${disabledAttr} oninput="recalcIqfalBox('${escapeHtml(sid)}')" /></div>
+            <div class="iqfal-cell"><label>دين</label><input type="number" step="0.01" id="iq-dain-${escapeHtml(sid)}" value="${safeNum(rec.dain)}" ${disabledAttr} oninput="recalcIqfalBox('${escapeHtml(sid)}')" /></div>
+          </div>
+          <div class="iqfal-total-pill" id="iq-main-total-pill-${escapeHtml(sid)}">${fmt(c.total)}</div>
+          <div class="iqfal-sep-row">
+            <strong>فواتير</strong>
+            <input type="number" step="0.01" id="iq-invoices-${escapeHtml(sid)}" value="${safeNum(rec.invoices)}" ${disabledAttr} style="max-width:140px;text-align:center;font-weight:800;" />
+          </div>
+          ${showSadad ? `<div class="iqfal-sep-row" style="flex-direction:column;align-items:stretch;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <strong>سداد الديون</strong>
+              ${currentRole !== "owner" && canAddSadad ? `<button class="btn-primary btn-sm" onclick="openAddSadadModal('${escapeHtml(sid)}','${escapeHtml(iqfalDate)}')">+ سداد</button>` : ""}
+            </div>
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.86rem;margin-top:4px;">
+              <span>${fmt(sadad.total)} (${sadad.count})</span>
+              <span>كاش: ${fmt(sadad.cash)} | شبكة: ${fmt(sadad.shabaka)}</span>
+            </div>
+            ${sadadListHtml ? `<div style="margin-top:6px;">${sadadListHtml}</div>` : ""}
+          </div>` : ""}
+        </div>
+        ${deliveryHtml}
+        ${currentRole !== "owner" ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn-primary" style="flex:1;" ${disabledAttr} onclick="saveIqfal('${escapeHtml(sid)}')">حفظ</button>
+          ${currentRole === "admin" && isLocked && canReopen ? `<button class="btn-danger" onclick="reopenIqfal('${escapeHtml(sid)}')">فتح التقفيل</button>` : ""}
+        </div>` : ""}
+      </div>`;
+    }
+
+    function renderWorkspaceIqfal() {
+      const shops = getScopedShops();
+      const canSave = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierSaveIqfal"));
+      const canAddSadad = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierAddSadad"));
+      const canEditDate = currentRole === "admin" || (currentRole === "cashier" && hasPerm("cashierEditIqfalDate"));
+      const canReopen = currentRole === "admin" || (currentRole === "owner" && hasPerm("ownerSadad")) || (currentRole === "visitor" && hasPerm("visitorReopenIqfal"));
+
+      const dateBar = shops.length > 1
+        ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><strong>التاريخ</strong><input type="date" id="iq-date" value="${escapeHtml(iqfalDate)}" style="max-width:170px;" ${!canEditDate ? "readonly" : ""} onchange="iqfalDate=this.value; renderWorkspaceIqfal();" /></div>`
+        : "";
+
+      document.getElementById("ws-section-content").innerHTML = dateBar + shops.map((s) => renderShopIqfalCard(s, canSave, canAddSadad, canEditDate, canReopen, shops.length === 1)).join("");
+      shops.forEach((s) => recalcIqfalBox(s.id));
+    }
+
+    function recalcIqfalBox(sid) {
+      const shop = shopById(sid);
+      const c = computeIqfal(shop, {
+        cash: safeNum(document.getElementById(`iq-cash-${sid}`)?.value),
+        shabaka: safeNum(document.getElementById(`iq-shabaka-${sid}`)?.value),
+        dain: safeNum(document.getElementById(`iq-dain-${sid}`)?.value),
+        delCash: safeNum(document.getElementById(`iq-del-cash-${sid}`)?.value),
+        delShabaka: safeNum(document.getElementById(`iq-del-shabaka-${sid}`)?.value),
+        delDain: safeNum(document.getElementById(`iq-del-dain-${sid}`)?.value)
+      });
+      const mainPill = document.getElementById(`iq-main-total-pill-${sid}`);
+      if (mainPill) mainPill.textContent = fmt(c.total);
+      if (shop.tawseelEnabled) {
+        const delPill = document.getElementById(`iq-del-total-pill-${sid}`);
+        if (delPill) delPill.textContent = fmt(c.delTotal);
+        const netCard = document.getElementById(`iq-net-card-${sid}`);
+        if (netCard) netCard.innerHTML = `<div style="text-align:center;"><span class="iqfal-ribbon">بدون التوصيل</span></div><div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px;font-weight:800;margin:6px 0;"><span>كاش: ${fmt(c.netCash)}</span><span>شبكة: ${fmt(c.netShabaka)}</span><span>دين: ${fmt(c.netDain)}</span></div><div style="font-size:1.12rem;font-weight:800;">${fmt(c.netTotal)}</div>`;
+        const bBar = document.getElementById(`iq-bottom-bar-${sid}`);
+        if (bBar) bBar.innerHTML = `<div class="iqfal-bottom-pill">${fmt(c.delTotal)}</div><div class="iqfal-bottom-pill">${fmt(c.total)}</div>`;
+      }
+    }
+
+    function openAddSadadModal(shopId, dateStr) {
+      document.getElementById("action-title").textContent = "سداد الديون";
+      document.getElementById("action-body").innerHTML = `<div class="field"><label>المبلغ</label><input type="number" step="0.01" id="sd-amt" value="0" /></div><div class="field"><label>الطريقة</label><select id="sd-method"><option value="cash">كاش</option><option value="shabaka">شبكة</option></select></div><button class="btn-primary" style="width:100%" onclick="submitAddSadad('${escapeHtml(shopId)}','${escapeHtml(dateStr)}')">حفظ</button>`;
+      document.getElementById("action-modal").classList.remove("hidden");
+    }
+    async function submitAddSadad(shopId, dateStr) {
+      const amount = safeNum(document.getElementById("sd-amt").value);
+      if (amount <= 0) return toast("أدخل المبلغ");
+      const method = document.getElementById("sd-method").value;
+      const actor = sanitizeActorLabel(currentRole === "admin" ? "المدير" : sessionCashier?.name, currentRole);
+      const p = { shopId, date: dateStr, amount, method, actor, createdAt: new Date().toISOString() };
+      const ref = await db.collection(COL.SADAD_EXTRA).add(p);
+      state.sadadExtra.push({ id: ref.id, ...p });
+      await writeAudit("سداد", `${amount} (${method}) — ${shopName(shopId)}`);
+      closeModal("action-modal");
+      renderWorkspaceIqfal();
+      toast("تم الحفظ");
+    }
+    async function deleteSadadExtra(id) {
+      if (currentRole !== "admin" || !confirm("حذف؟")) return;
+      await db.collection(COL.SADAD_EXTRA).doc(id).delete();
+      state.sadadExtra = state.sadadExtra.filter((x) => x.id !== id);
+      renderWorkspaceIqfal();
+    }
+
+    async function saveIqfal(shopId) {
+      if (!canEditShop(shopId)) return toast("غير مسموح");
+      const date = document.getElementById("iq-date")?.value || iqfalDate;
+      if (state.closedMonths.includes(monthKey(date)) && currentRole !== "admin") return toast("الشهر مغلق");
+      const payload = {
+        shopId, date, locked: true,
+        cash: safeNum(document.getElementById(`iq-cash-${shopId}`)?.value),
+        shabaka: safeNum(document.getElementById(`iq-shabaka-${shopId}`)?.value),
+        dain: safeNum(document.getElementById(`iq-dain-${shopId}`)?.value),
+        invoices: safeNum(document.getElementById(`iq-invoices-${shopId}`)?.value),
+        delCash: safeNum(document.getElementById(`iq-del-cash-${shopId}`)?.value),
+        delShabaka: safeNum(document.getElementById(`iq-del-shabaka-${shopId}`)?.value),
+        delDain: safeNum(document.getElementById(`iq-del-dain-${shopId}`)?.value)
+      };
+      const docId = `${shopId}_${date}`;
+      await db.collection(COL.IQFALS).doc(docId).set(payload, { merge: true });
+      const idx = state.iqfals.findIndex((r) => r.id === docId || (r.shopId === shopId && r.date === date));
+      if (idx >= 0) state.iqfals[idx] = { ...state.iqfals[idx], id: docId, ...payload };
+      else state.iqfals.push({ id: docId, ...payload });
+      await writeAudit("تقفيل", `${shopName(shopId)} — ${date}`);
+      toast("تم الحفظ");
+      renderWorkspace();
+    }
+    async function reopenIqfal(shopId) {
+      if (currentRole !== "admin") return;
+      await db.collection(COL.IQFALS).doc(`${shopId}_${iqfalDate}`).set({ locked: false }, { merge: true });
+      const rec = state.iqfals.find((r) => r.shopId === shopId && r.date === iqfalDate);
+      if (rec) rec.locked = false;
+      await writeAudit("فتح التقفيل", `${shopName(shopId)} — ${iqfalDate}`);
+      toast("تم الفتح");
+      renderWorkspace();
+    }
+
+    function renderWorkspaceDuty() {
+      const shops = getScopedShops();
+      const allowedShopIds = new Set(shops.map((s) => s.id));
+      const evaluated = state.duty.filter((w) => allowedShopIds.has(w.shopId)).map((w) => ({ w, ev: evalWorkerDuty(w) }));
+      const activeCnt = evaluated.filter((x) => x.ev.status === "active").length;
+      const breakCnt = evaluated.filter((x) => x.ev.status === "break").length;
+      const offCnt = evaluated.filter((x) => x.ev.status === "off").length;
+      const totalHours = evaluated.reduce((a, x) => a + x.ev.totalMins, 0) / 60;
+      const showEdit = currentRole === "admin";
+
+      const shopsHtml = shops.map((s) => {
+        const workers = evaluated.filter((x) => x.w.shopId === s.id).sort((a, b) => a.ev.order - b.ev.order);
+        const sAct = workers.filter((x) => x.ev.status === "active").length;
+        return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><h3 style="font-weight:800;">${escapeHtml(s.name)}</h3><span class="badge-st st-active">${sAct} / ${workers.length}</span></div><div class="duty-green-line"></div>${workers.map((x) => renderWorkerCardHTML(x.w, showEdit)).join("") || `<p class="muted">—</p>`}</div>`;
+      }).join("");
+
+      const addBtn = showEdit ? `<button class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="openEditWorkerModal('')">+ إضافة</button>` : "";
+
+      document.getElementById("ws-section-content").innerHTML = `
+        <div class="card">
+          <div class="duty-green-line"></div>
+          <div class="duty-hours-hero"><div class="big">${totalHours.toFixed(1)} ساعة</div></div>
+          <div class="duty-summary-grid">
+            <div class="duty-stat"><span class="lbl">نشط</span><span class="num c-green">${activeCnt}</span></div>
+            <div class="duty-stat"><span class="lbl">استراحة</span><span class="num c-orange">${breakCnt}</span></div>
+            <div class="duty-stat"><span class="lbl">خارج</span><span class="num">${offCnt}</span></div>
+          </div>
+        </div>
+        ${addBtn}
+        ${shopsHtml}`;
+    }
+
+    function openEditWorkerModal(id) {
+      if (currentRole !== "admin") return;
+      const w = state.duty.find((x) => x.id === id) || { name: "", shopId: state.shops[0]?.id || "s1", job: "كاشير", phone: "", start: "07:00", end: "15:00", start2: "", end2: "" };
+      document.getElementById("action-title").textContent = id ? w.name : "+ إضافة";
+      document.getElementById("action-body").innerHTML = `
+        <div class="field"><label>الاسم</label><input id="wk-name" value="${escapeHtml(w.name)}" /></div>
+        <div class="field"><label>البقالة</label><select id="wk-shop">${state.shops.map((s) => `<option value="${escapeHtml(s.id)}" ${s.id === w.shopId ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}</select></div>
+        <div class="field"><label>المهنة</label><input id="wk-job" value="${escapeHtml(w.job || "كاشير")}" /></div>
+        <div class="field"><label>رقم الجوال</label><input id="wk-phone" value="${escapeHtml(w.phone || "")}" dir="ltr" /></div>
+        <div class="grid-2">
+          <div class="field"><label>بداية الفترة 1</label><input type="time" id="wk-s1" value="${escapeHtml(w.start || "07:00")}" /></div>
+          <div class="field"><label>نهاية الفترة 1</label><input type="time" id="wk-e1" value="${escapeHtml(w.end || "15:00")}" /></div>
+          <div class="field"><label>بداية الفترة 2</label><input type="time" id="wk-s2" value="${escapeHtml(w.start2 || "")}" /></div>
+          <div class="field"><label>نهاية الفترة 2</label><input type="time" id="wk-e2" value="${escapeHtml(w.end2 || "")}" /></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn-primary" style="flex:1;" onclick="saveWorkerEdit('${escapeHtml(id)}')">حفظ</button>
+          ${id ? `<button class="btn-danger" onclick="deleteWorker('${escapeHtml(id)}')">حذف</button>` : ""}
+        </div>`;
+      document.getElementById("action-modal").classList.remove("hidden");
+    }
+
+    async function saveWorkerEdit(id) {
+      const name = document.getElementById("wk-name").value.trim();
+      const shopId = document.getElementById("wk-shop").value;
+      const job = document.getElementById("wk-job").value.trim() || "كاشير";
+      const phone = normalizeDigits(document.getElementById("wk-phone").value).trim();
+      const start = document.getElementById("wk-s1").value;
+      const end = document.getElementById("wk-e1").value;
+      const start2 = document.getElementById("wk-s2").value;
+      const end2 = document.getElementById("wk-e2").value;
+      if (!name || !start || !end) return toast("أكمل البيانات");
+      if (start2 && end2 && periodsOverlap({ start, end }, { start: start2, end: end2 })) return toast("تعارض في الأوقات");
+      const existing = state.duty.find((x) => x.id === id);
+      const payload = { name, shopId, job, phone, start, end, start2: start2 || "", end2: end2 || "" };
+      if (id && existing) {
+        await writeAudit("تعديل دوام", `${name} — ${shopName(shopId)}`);
+        await db.collection(COL.DUTY).doc(id).set(payload, { merge: true });
+        Object.assign(existing, payload);
+      } else {
+        const ref = await db.collection(COL.DUTY).add(payload);
+        state.duty.push({ id: ref.id, ...payload });
+      }
+      closeModal("action-modal");
+      renderWorkspaceDuty();
+      toast("تم الحفظ");
+    }
+    async function deleteWorker(id) {
+      if (!confirm("حذف؟")) return;
+      await db.collection(COL.DUTY).doc(id).delete();
+      state.duty = state.duty.filter((x) => x.id !== id);
+      closeModal("action-modal");
+      renderWorkspaceDuty();
+    }
+
+    function renderWorkspaceObligations() {
+      const isAdmin = currentRole === "admin";
+      const isOwner = currentRole === "owner";
+      const canAdd = isAdmin || (currentRole === "cashier" && hasPerm("cashierAddObligation"));
+      const shops = getScopedShops();
+
+      const shopOptions = shops.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("");
+      const addForm = canAdd ? `<div class="grid-2" style="margin-bottom:10px;"><input id="ob-name" placeholder="البند" /><input type="number" step="0.01" id="ob-amt" value="0" /><select id="ob-shop">${shopOptions}</select><select id="ob-cycle"><option value="monthly">شهري</option><option value="yearly">سنوي</option></select></div><button class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="addObligation()">+ إضافة</button>` : "";
+
+      const sectionsHtml = shops.map((s) => {
+        const rows = state.obligations.filter((o) => o.shopId === s.id);
+        const tot = rows.reduce((a, o) => a + (o.cycle === "yearly" ? safeNum(o.amount) / 12 : safeNum(o.amount)), 0);
+        const listHtml = rows.map((o) => {
+          const monthly = o.cycle === "yearly" ? safeNum(o.amount) / 12 : safeNum(o.amount);
+          return `<div class="list-row"><div><strong>${escapeHtml(o.name)}</strong>${isAdmin || isOwner ? `<div class="muted">${fmt(monthly)}</div>` : ""}</div><div style="display:flex;align-items:center;gap:6px;"><strong>${fmt(o.amount)}</strong>${isAdmin ? `<button class="btn-danger btn-sm" onclick="deleteObligation('${escapeHtml(o.id)}')">حذف</button>` : ""}</div></div>`;
+        }).join("") || `<p class="muted">—</p>`;
+        return `<div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h4 style="font-weight:800;">${escapeHtml(s.name)}</h4>
+            ${isAdmin || isOwner ? `<strong>${fmt(tot)}</strong>` : ""}
+          </div>
+          ${listHtml}
+        </div>`;
+      }).join("");
+
+      const summary = (isAdmin || isOwner) ? (() => {
+        const tot = state.obligations.filter((o) => shops.some((s) => s.id === o.shopId)).reduce((a, o) => a + (o.cycle === "yearly" ? safeNum(o.amount) / 12 : safeNum(o.amount)), 0);
+        return `<div class="total-grand"><span>المجموع</span><strong>${fmt(tot)}</strong></div>`;
+      })() : "";
+
+      document.getElementById("ws-section-content").innerHTML = `<div class="card"><h3 style="font-weight:800;margin-bottom:10px;">الالتزامات</h3>${summary}${addForm}</div>${sectionsHtml}`;
+    }
+    async function addObligation() {
+      const name = document.getElementById("ob-name").value.trim();
+      const amount = safeNum(document.getElementById("ob-amt").value);
+      const shopId = document.getElementById("ob-shop").value;
+      const cycle = document.getElementById("ob-cycle").value;
+      if (!name || amount <= 0) return toast("أكمل البيانات");
+      const actor = sanitizeActorLabel(currentRole === "admin" ? "المدير" : sessionCashier?.name, currentRole);
+      const p = { name, amount, shopId, cycle, effectiveMonth: monthKey(), actor, createdAt: new Date().toISOString() };
+      const ref = await db.collection(COL.OBLIGATIONS).add(p);
+      state.obligations.push({ id: ref.id, ...p });
+      await writeAudit("التزام", `${name} - ${amount}`);
+      renderWorkspaceObligations();
+      toast("تم الحفظ");
+    }
+    async function deleteObligation(id) {
+      if (currentRole !== "admin" || !confirm("حذف؟")) return;
+      await db.collection(COL.OBLIGATIONS).doc(id).delete();
+      state.obligations = state.obligations.filter((x) => x.id !== id);
+      renderWorkspaceObligations();
+    }
+
+    function renderPerformanceDashboard() {
+      if (currentRole === "cashier") return;
+      const ind = { ...DEFAULT_INDICATORS, ...(state.indicators || {}) };
+      const margin = safeNum(ind.profitMargin, 15) / 100;
+      const ym = monthKey();
+      const totalDays = daysInMonth(ym);
+      const dayOfMonth = Math.max(1, Number(saudiTodayKey().slice(8, 10)));
+      const remainingDays = Math.max(0, totalDays - dayOfMonth);
+
+      const shops = getScopedShops();
+      const shopIds = new Set(shops.map((s) => s.id));
+
+      const calcMonthlyOb = (shopId) => {
+        const obs = state.obligations.filter((o) => o.shopId === shopId).reduce((a, o) => a + (o.cycle === "yearly" ? safeNum(o.amount) / 12 : safeNum(o.amount)), 0);
+        const workers = state.duty.filter((w) => w.shopId === shopId).reduce((a, w) => a + safeNum(w.salary) + safeNum(w.gosi) + safeNum(w.medical) + (safeNum(w.annualFees) / 12) + safeNum(w.housing), 0);
+        return obs + workers;
+      };
+
+      const totalOb = shops.reduce((a, s) => a + calcMonthlyOb(s.id), 0);
+      const monthRecs = state.iqfals.filter((r) => shopIds.has(r.shopId) && String(r.date || "").startsWith(ym));
+      const actualMonthSales = monthRecs.reduce((a, r) => a + computeIqfal(shopById(r.shopId), r).total, 0);
+      const reqMonthSales = margin > 0 ? totalOb / margin : 0;
+      const reqDailySales = totalDays > 0 ? reqMonthSales / totalDays : 0;
+      const actualDailyAvg = actualMonthSales / dayOfMonth;
+      const estProfit = (actualMonthSales * margin) - totalOb;
+      const bePct = reqMonthSales > 0 ? Math.round((actualMonthSales / reqMonthSales) * 100) : 0;
+      const barPct = Math.min(100, Math.max(0, bePct > 130 ? 100 : (bePct / 130) * 100));
+      const beMarkerPct = Math.min(96, (100 / 130) * 100);
+
+      const laborCost = state.duty.filter((w) => shopIds.has(w.shopId)).reduce((a, w) => a + safeNum(w.salary) + safeNum(w.gosi) + safeNum(w.medical) + (safeNum(w.annualFees) / 12) + safeNum(w.housing), 0);
+      const laborPct = actualMonthSales > 0 ? (laborCost / actualMonthSales) * 100 : 0;
+      const rentElecCost = state.obligations.filter((o) => shopIds.has(o.shopId) && /إيجار|كهرباء|كراء|ايجار/.test(String(o.name || ""))).reduce((a, o) => a + (o.cycle === "yearly" ? safeNum(o.amount) / 12 : safeNum(o.amount)), 0);
+      const rentElecPct = actualMonthSales > 0 ? (rentElecCost / actualMonthSales) * 100 : 0;
+      const wastePct = 0;
+
+      const colorRange = (v, min, max) => (v >= min && v <= max) ? "c-green" : (v >= min - 1.5 && v <= max + 1.5) ? "c-orange" : "c-red";
+      const paceAlert = (reqMonthSales > actualMonthSales && remainingDays > 0)
+        ? `<div class="perf-alert-red">${fmt(Math.ceil((reqMonthSales - actualMonthSales) / remainingDays))} / ${remainingDays}</div>`
+        : "";
+
+      let aboveCnt = 0;
+      const perShopRows = shops.map((s) => {
+        const sOb = calcMonthlyOb(s.id);
+        const sReqDay = totalDays > 0 ? (sOb / margin) / totalDays : 0;
+        const sActDay = state.iqfals.filter((r) => r.shopId === s.id && String(r.date || "").startsWith(ym)).reduce((a, r) => a + computeIqfal(s, r).total, 0) / dayOfMonth;
+        if (sActDay >= sReqDay) aboveCnt += 1;
+        return `<div class="perf-row"><strong style="color:#f1f5f9;">${escapeHtml(s.name)}</strong><span class="muted">${fmtNum(Math.round(sReqDay))}</span><strong class="${sActDay >= sReqDay ? "c-green" : "c-red"}">${fmtNum(Math.round(sActDay))}</strong></div>`;
+      }).join("");
+
+      const allScopedIq = state.iqfals.filter((r) => shopIds.has(r.shopId));
+      const series = perfPeriodMode === "weekly"
+        ? ["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"].map((lbl, idx) => {
+            const val = monthRecs.filter((_, i) => i % 7 === idx).reduce((a, r) => a + computeIqfal(shopById(r.shopId), r).total, 0);
+            return { lbl, val };
+          })
+        : (() => {
+            const map = new Map();
+            allScopedIq.forEach((r) => {
+              const k = String(r.date || "").slice(0, 7);
+              if (!k) return;
+              map.set(k, (map.get(k) || 0) + computeIqfal(shopById(r.shopId), r).total);
+            });
+            return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-6).map(([lbl, val]) => ({ lbl, val }));
+          })();
+      const maxSer = Math.max(1, ...series.map((x) => x.val));
+      const chartHtml = `<div class="chart-box" style="margin-top:10px;">
+        <div class="chart-top">
+          <strong>حركة المبيعات</strong>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-sm ${perfPeriodMode === "monthly" ? "btn-primary" : "btn-outline"}" onclick="perfPeriodMode='monthly'; renderPerformanceDashboard();">شهري</button>
+            <button class="btn-sm ${perfPeriodMode === "weekly" ? "btn-primary" : "btn-outline"}" onclick="perfPeriodMode='weekly'; renderPerformanceDashboard();">أسبوعي</button>
+          </div>
+        </div>
+        <div class="chart-bars">${series.map((pt) => `<div class="chart-col"><div class="chart-pair"><div class="bar-pay" style="width:24px;height:${Math.max(4, Math.round((pt.val / maxSer) * 86))}px;"></div></div><span class="chart-lbl">${escapeHtml(pt.lbl)}</span></div>`).join("")}</div>
+      </div>`;
+
+      document.getElementById("ws-section-content").innerHTML = `
+        <div class="perf-shell">
+          <div class="perf-header"><h2>لوحة الأداء</h2><span class="muted" style="direction:ltr;">${escapeHtml(ym)} | ${escapeHtml(formatHijriDate123())}</span></div>
+          <div class="perf-card">
+            <div class="perf-big-sales">${fmtNum(Math.round(actualMonthSales))}<span class="perf-unit">${CURRENCY}</span></div>
+            <div class="perf-row" style="margin-top:8px;"><span>المطلوب</span><strong>${fmtNum(Math.round(reqMonthSales))}<span class="perf-unit">${CURRENCY}</span></strong></div>
+            <div class="perf-track"><div class="perf-fill" style="width:${barPct.toFixed(1)}%"></div><div class="perf-be-marker" style="inset-inline-start:${beMarkerPct.toFixed(1)}%"></div></div>
+            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:0.9rem;"><span>التعادل</span><span class="${bePct >= 100 ? "c-green" : "c-orange"}">${bePct}%</span></div>
+            <div class="perf-row" style="margin-top:10px;"><span>الربح</span><strong style="font-size:1.25rem;" class="${estProfit >= 0 ? "c-green" : "c-red"}">${fmtNum(Math.round(estProfit))}<span class="perf-unit">${CURRENCY}</span></strong></div>
+            ${paceAlert}
+            ${chartHtml}
+          </div>
+          <div class="perf-card">
+            <table class="perf-ind-table">
+              <tr><td class="perf-ind-name">العمال</td><td class="perf-ind-val ${colorRange(laborPct, ind.laborMin, ind.laborMax)}">${laborPct.toFixed(1)}%</td><td class="perf-ind-limit">${ind.laborMin}-${ind.laborMax}%</td></tr>
+              <tr><td class="perf-ind-name">الإيجار والكهرباء</td><td class="perf-ind-val ${colorRange(rentElecPct, ind.rentElecMin, ind.rentElecMax)}">${rentElecPct.toFixed(1)}%</td><td class="perf-ind-limit">${ind.rentElecMin}-${ind.rentElecMax}%</td></tr>
+              <tr><td class="perf-ind-name">الهالك</td><td class="perf-ind-val ${wastePct <= ind.wasteMax ? "c-green" : "c-red"}">${wastePct.toFixed(1)}%</td><td class="perf-ind-limit">${ind.wasteMax}%</td></tr>
+              <tr><td class="perf-ind-name">الهامش</td><td class="perf-ind-val ${colorRange(ind.profitMargin, ind.marginMin, ind.marginMax)}">${ind.profitMargin}%</td><td class="perf-ind-limit">${ind.marginMin}-${ind.marginMax}%</td></tr>
+              <tr><td class="perf-ind-name">اليومي</td><td class="perf-ind-val c-green">${fmtNum(Math.round(actualDailyAvg))}</td><td class="perf-ind-limit">${fmtNum(Math.round(reqDailySales))}</td></tr>
+            </table>
+          </div>
+          <div class="perf-card">${perShopRows}<div style="text-align:right;margin-top:8px;font-weight:800;" class="${aboveCnt === shops.length ? "c-green" : "c-orange"}">${aboveCnt} / ${shops.length}</div></div>
+        </div>`;
+    }
+
+    function openAddEntityModal(type, shopId) {
+      if (!canEditShop(shopId)) return toast("غير مسموح");
+      document.getElementById("action-title").textContent = type === "customer" ? "+ زبون" : "+ شركة";
+      document.getElementById("action-body").innerHTML = `
+        <div class="field"><label>الاسم</label><input id="act-name" /></div>
+        <div class="field"><label>رقم الجوال (اختياري)</label><input id="act-phone" dir="ltr" /></div>
+        <div class="field"><label>المبلغ</label><input type="number" step="0.01" id="act-amt" value="0" /></div>
+        <button class="btn-primary" style="width:100%" onclick="submitAddEntity('${escapeHtml(type)}','${escapeHtml(shopId)}')">حفظ</button>`;
+      document.getElementById("action-modal").classList.remove("hidden");
+    }
+    async function submitAddEntity(type, shopId) {
+      const name = document.getElementById("act-name").value.trim();
+      if (!name) return toast("أدخل الاسم");
+      const phone = normalizeDigits(document.getElementById("act-phone")?.value || "").trim();
+      const amt = safeNum(document.getElementById("act-amt").value), today = saudiTodayKey();
+      if (type === "customer") {
+        const p = { shopId, name, phone, amount: amt, date: today, history: [{ date: today, amount: amt, note: "إضافة" }] };
+        const ref = await db.collection(COL.CUSTOMER_DEBTS).add(p);
+        state.customerDebts.push({ id: ref.id, ...p });
+      } else {
+        const p = { shopId, companyName: name, phone, amount: amt, date: today, history: [{ date: today, amount: amt, note: "إضافة" }] };
+        const ref = await db.collection(COL.COMPANY_DEBTS).add(p);
+        state.companyDebts.push({ id: ref.id, ...p });
+      }
+      closeModal("action-modal");
+      renderWorkspace();
+      toast("تم الحفظ");
+    }
+
+    function openDebtAdjustModal(type, id, mode) {
+      const rec = (type === "customer" ? state.customerDebts : state.companyDebts).find((x) => x.id === id);
+      if (!rec || !canEditShop(rec.shopId)) return toast("غير مسموح");
+      document.getElementById("action-title").textContent = mode === "add" ? "+ دين" : "- سداد";
+      const methodSel = (type === "customer" && mode === "pay") ? `<div class="field"><label>الطريقة</label><select id="adj-method"><option value="cash">كاش</option><option value="shabaka">شبكة</option></select></div>` : "";
+      document.getElementById("action-body").innerHTML = `<div class="field"><label>المبلغ</label><input type="number" step="0.01" id="adj-amt" value="0" /></div>${methodSel}<button class="btn-primary" style="width:100%" onclick="submitDebtAdjust('${escapeHtml(type)}','${escapeHtml(id)}','${escapeHtml(mode)}')">تأكيد</button>`;
+      document.getElementById("action-modal").classList.remove("hidden");
+    }
+    async function submitDebtAdjust(type, id, mode) {
+      const col = type === "customer" ? COL.CUSTOMER_DEBTS : COL.COMPANY_DEBTS;
+      const arr = type === "customer" ? state.customerDebts : state.companyDebts;
+      const rec = arr.find((x) => x.id === id);
+      if (!rec) return;
+      const amt = safeNum(document.getElementById("adj-amt").value);
+      if (amt <= 0) return toast("أدخل المبلغ");
+      const delta = mode === "add" ? amt : -amt, today = saudiTodayKey();
+      const method = document.getElementById("adj-method")?.value || "cash";
+      const history = [...(rec.history || []), { date: today, amount: delta, method, note: mode === "add" ? "دين" : "سداد" }];
+      const nextAmt = safeNum(rec.amount) + delta;
+      await db.collection(col).doc(id).set({ amount: nextAmt, history, date: today }, { merge: true });
+      rec.amount = nextAmt; rec.history = history; rec.date = today;
+      closeModal("action-modal");
+      renderWorkspace();
+      toast("تم التحديث");
+    }
+
+    function openHistoryModal(type, id) {
+      const rec = (type === "customer" ? state.customerDebts : state.companyDebts).find((x) => x.id === id);
+      if (!rec) return;
+      const rows = (rec.history || []).map((h) => `<tr><td>${escapeHtml(h.date || "-")}</td><td>${fmt(h.amount)}</td><td>${h.method === "shabaka" ? "شبكة" : h.method === "cash" ? "كاش" : "-"}</td></tr>`).join("");
+      document.getElementById("history-title").textContent = rec.name || rec.companyName || "";
+      document.getElementById("history-body").innerHTML = `<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th></tr></thead><tbody>${rows || `<tr><td colspan="3" class="muted">—</td></tr>`}</tbody></table></div>`;
+      document.getElementById("history-modal").classList.remove("hidden");
+    }
+    async function confirmDeleteRecord(type, id) {
+      if (currentRole !== "admin" || !confirm("حذف؟")) return;
+      const col = type === "customer" ? COL.CUSTOMER_DEBTS : COL.COMPANY_DEBTS;
+      await db.collection(col).doc(id).delete();
+      if (type === "customer") state.customerDebts = state.customerDebts.filter((x) => x.id !== id);
+      else state.companyDebts = state.companyDebts.filter((x) => x.id !== id);
+      renderWorkspace();
+    }
+
+    function openAdminExtra(tab) { if (currentRole !== "admin") return; navigate("admin-extra"); switchAdminExtraTab(tab); }
+    function switchAdminExtraTab(tab) {
+      document.querySelectorAll("[data-atab]").forEach((b) => b.classList.toggle("active", b.dataset.atab === tab));
+      ["permissions","indicators","kafilCosts","cashiers","shops","banners","months","backup"].forEach((t) => document.getElementById(`aextra-${t}`).classList.add("hidden"));
+      document.getElementById(`aextra-${tab}`).classList.remove("hidden");
+      if (tab === "permissions") renderAdminPermissionsTab();
+      if (tab === "indicators") renderAdminIndicatorsTab();
+      if (tab === "kafilCosts") renderAdminKafilCostsTab();
+      if (tab === "cashiers") renderAdminCashiersTab();
+      if (tab === "shops") renderAdminShopsTab();
+      if (tab === "banners") renderAdminBannersTab();
+      if (tab === "months") renderAdminMonthsTab();
+      if (tab === "backup") renderAdminBackupTab();
+    }
+
+    function renderAdminPermissionsTab() {
+      const subTabs = [["visitor", "الزائر"], ["owner", "الكفيل"], ["cashier", "الكاشير"]];
+      const items = PERM_GROUPS[activePermSubTab] || PERM_GROUPS.visitor;
+      document.getElementById("aextra-permissions").innerHTML = `
+        <h3 style="font-weight:800;margin-bottom:8px;">الصلاحيات</h3>
+        <div class="tabs">${subTabs.map(([k, lbl]) => `<button class="btn-outline tab-btn ${activePermSubTab === k ? "active" : ""}" onclick="activePermSubTab='${k}'; renderAdminPermissionsTab();">${lbl}</button>`).join("")}</div>
+        ${items.map(([key, label]) => `<label class="check-row" style="justify-content:space-between;border-bottom:1px solid var(--border-soft);padding:8px 0;"><span>${escapeHtml(label)}</span><input type="checkbox" ${hasPerm(key) ? "checked" : ""} onchange="togglePermissionAdmin('${escapeHtml(key)}', this.checked)" /></label>`).join("")}`;
+    }
+    async function togglePermissionAdmin(key, val) {
+      state.permissions = { ...DEFAULT_PERMISSIONS, ...(state.permissions || {}), [key]: Boolean(val) };
+      await saveSettingsDoc();
+      toast("تم الحفظ");
+    }
+
+    function renderAdminIndicatorsTab() {
+      const ind = { ...DEFAULT_INDICATORS, ...(state.indicators || {}) };
+      document.getElementById("aextra-indicators").innerHTML = `
+        <h3 style="font-weight:800;margin-bottom:10px;">حدود المؤشرات</h3>
+        <div class="grid-2">
+          <div class="field"><label>الهامش (%)</label><input type="number" step="0.1" id="ind-pm" value="${ind.profitMargin}" /></div>
+          <div class="field"><label>الهالك (%)</label><input type="number" step="0.1" id="ind-wm" value="${ind.wasteMax}" /></div>
+          <div class="field"><label>العمال - أدنى (%)</label><input type="number" step="0.1" id="ind-lmin" value="${ind.laborMin}" /></div>
+          <div class="field"><label>العمال - أعلى (%)</label><input type="number" step="0.1" id="ind-lmax" value="${ind.laborMax}" /></div>
+          <div class="field"><label>الإيجار والكهرباء - أدنى (%)</label><input type="number" step="0.1" id="ind-rmin" value="${ind.rentElecMin}" /></div>
+          <div class="field"><label>الإيجار والكهرباء - أعلى (%)</label><input type="number" step="0.1" id="ind-rmax" value="${ind.rentElecMax}" /></div>
+          <div class="field"><label>الهامش - أدنى (%)</label><input type="number" step="0.1" id="ind-mmin" value="${ind.marginMin}" /></div>
+          <div class="field"><label>الهامش - أعلى (%)</label><input type="number" step="0.1" id="ind-mmax" value="${ind.marginMax}" /></div>
+        </div>
+        <button class="btn-primary" style="width:100%" onclick="saveAdminIndicators()">حفظ</button>`;
+    }
+    async function saveAdminIndicators() {
+      state.indicators = {
+        profitMargin: safeNum(document.getElementById("ind-pm").value, 15),
+        wasteMax: safeNum(document.getElementById("ind-wm").value, 2),
+        laborMin: safeNum(document.getElementById("ind-lmin").value, 8),
+        laborMax: safeNum(document.getElementById("ind-lmax").value, 12),
+        rentElecMin: safeNum(document.getElementById("ind-rmin").value, 3),
+        rentElecMax: safeNum(document.getElementById("ind-rmax").value, 5),
+        marginMin: safeNum(document.getElementById("ind-mmin").value, 12),
+        marginMax: safeNum(document.getElementById("ind-mmax").value, 18)
+      };
+      await saveSettingsDoc();
+      toast("تم الحفظ");
+    }
+
+    function renderAdminKafilCostsTab() {
+      const cards = state.duty.map((w) => `
+        <div class="item-card">
+          <strong>${escapeHtml(w.name)}</strong> <span class="muted">${escapeHtml(shopName(w.shopId))}</span>
+          <div class="grid-3" style="margin-top:8px;">
+            <div class="field"><label>الراتب</label><input type="number" id="kc-sal-${escapeHtml(w.id)}" value="${safeNum(w.salary)}" /></div>
+            <div class="field"><label>تأمينات</label><input type="number" id="kc-gosi-${escapeHtml(w.id)}" value="${safeNum(w.gosi)}" /></div>
+            <div class="field"><label>طبي</label><input type="number" id="kc-med-${escapeHtml(w.id)}" value="${safeNum(w.medical)}" /></div>
+            <div class="field"><label>سنوي</label><input type="number" id="kc-ann-${escapeHtml(w.id)}" value="${safeNum(w.annualFees)}" /></div>
+            <div class="field"><label>سكن</label><input type="number" id="kc-hs-${escapeHtml(w.id)}" value="${safeNum(w.housing)}" /></div>
+          </div>
+          <button class="btn-primary btn-sm" onclick="saveWorkerCost('${escapeHtml(w.id)}')">حفظ</button>
+        </div>`).join("") || `<p class="muted">—</p>`;
+      document.getElementById("aextra-kafilCosts").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">تكاليف العمال</h3>${cards}`;
+    }
+    async function saveWorkerCost(id) {
+      const w = state.duty.find((x) => x.id === id);
+      if (!w) return;
+      const p = {
+        salary: safeNum(document.getElementById(`kc-sal-${id}`).value),
+        gosi: safeNum(document.getElementById(`kc-gosi-${id}`).value),
+        medical: safeNum(document.getElementById(`kc-med-${id}`).value),
+        annualFees: safeNum(document.getElementById(`kc-ann-${id}`).value),
+        housing: safeNum(document.getElementById(`kc-hs-${id}`).value)
+      };
+      await db.collection(COL.DUTY).doc(id).set(p, { merge: true });
+      Object.assign(w, p);
+      toast("تم الحفظ");
+    }
+
+    function renderAdminCashiersTab() {
+      document.getElementById("aextra-cashiers").innerHTML = `
+        <h3 style="font-weight:800;">الكاشير</h3>
+        <div class="grid-2" style="margin:8px 0;">
+          <input id="nc-name" placeholder="الاسم" />
+          <select id="nc-shop">${state.shops.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("")}</select>
+          <input id="nc-pin" maxlength="4" placeholder="PIN" />
+          <input id="nc-greet" placeholder="الترحيب" />
+        </div>
+        <button class="btn-primary" onclick="addCashierAdmin()">إضافة</button>
+        <div style="margin-top:10px;">${state.cashiers.map((c) => `<div class="list-row"><div><strong>${escapeHtml(c.name)}</strong> — ${escapeHtml(shopName(c.shopId))}<div class="muted">${escapeHtml(c.greeting || "")}</div></div><button class="btn-danger btn-sm" onclick="delCashierAdmin('${escapeHtml(c.id)}')">حذف</button></div>`).join("")}</div>
+        <h3 style="font-weight:800;margin-top:16px;">الكفيل</h3>
+        <div class="grid-3" style="margin:8px 0;">
+          <input id="nk-name" value="${escapeHtml(state.kafilName || "صاحب المحلات")}" />
+          <input id="nk-greet" value="${escapeHtml(state.kafilGreeting || "")}" />
+          <input id="nk-pin" maxlength="5" placeholder="PIN" />
+        </div>
+        <button class="btn-primary" onclick="saveKafilAdmin()">حفظ</button>`;
+    }
+    async function addCashierAdmin() {
+      const name = document.getElementById("nc-name").value.trim();
+      const shopId = document.getElementById("nc-shop").value;
+      const pin = normalizeDigits(document.getElementById("nc-pin").value).trim();
+      const greeting = document.getElementById("nc-greet").value.trim();
+      if (!name || !/^\d{4}$/.test(pin)) return toast("أدخل الاسم و4 أرقام");
+      const pinHash = await sha256Hex(pin);
+      const ref = await db.collection(COL.CASHIERS).add({ name, shopId, pinHash, greeting });
+      state.cashiers.push({ id: ref.id, name, shopId, pinHash, greeting });
+      renderAdminCashiersTab();
+      toast("تمت الإضافة");
+    }
+    async function delCashierAdmin(id) {
+      if (!confirm("حذف؟")) return;
+      await db.collection(COL.CASHIERS).doc(id).delete();
+      state.cashiers = state.cashiers.filter((c) => c.id !== id);
+      renderAdminCashiersTab();
+    }
+    async function saveKafilAdmin() {
+      state.kafilName = document.getElementById("nk-name").value.trim() || "صاحب المحلات";
+      state.kafilGreeting = document.getElementById("nk-greet").value.trim();
+      const pin = normalizeDigits(document.getElementById("nk-pin").value).trim();
+      if (pin) {
+        if (!/^\d{5}$/.test(pin)) return toast("5 أرقام");
+        state.kafilPinHash = await sha256Hex(pin);
+      }
+      await saveSettingsDoc();
+      toast("تم الحفظ");
+    }
+
+    function renderAdminShopsTab() {
+      const addForm = `<div class="card">
+        <div class="grid-3">
+          <input id="new-shop-name" placeholder="الاسم" />
+          <input type="color" id="new-shop-color" value="#16a34a" />
+          <label class="check-row"><input type="checkbox" id="new-shop-taw" /> التوصيل</label>
+          <label class="check-row"><input type="checkbox" id="new-shop-24h" /> مفتوح 24 ساعة</label>
+          <input type="time" id="new-shop-open" value="07:00" />
+          <input type="time" id="new-shop-close" value="23:59" />
+        </div>
+        <button class="btn-primary" style="margin-top:8px;" onclick="addNewShopAdmin()">+ إضافة</button>
+      </div>`;
+      const cards = state.shops.map((s) => `<div class="item-card">
+        <div class="grid-2">
+          <input data-sh-name="${escapeHtml(s.id)}" value="${escapeHtml(s.name)}" />
+          <input type="color" data-sh-color="${escapeHtml(s.id)}" value="${escapeHtml(s.color || "#16a34a")}" />
+        </div>
+        <div class="grid-2" style="margin-top:6px;">
+          <label class="check-row"><input type="checkbox" data-sh-taw="${escapeHtml(s.id)}" ${s.tawseelEnabled ? "checked" : ""} /> التوصيل</label>
+          <label class="check-row"><input type="checkbox" data-sh-24h="${escapeHtml(s.id)}" ${s.is24h ? "checked" : ""} onchange="toggleShopTimeInputs('${escapeHtml(s.id)}', this.checked)" /> مفتوح 24 ساعة</label>
+        </div>
+        <div class="grid-2" style="margin-top:6px;" id="sh-times-${escapeHtml(s.id)}">
+          <div class="field"><label>فتح</label><input type="time" data-sh-open="${escapeHtml(s.id)}" value="${escapeHtml(s.openTime || "07:00")}" ${s.is24h ? "disabled" : ""} /></div>
+          <div class="field"><label>إغلاق</label><input type="time" data-sh-close="${escapeHtml(s.id)}" value="${escapeHtml(s.closeTime || "23:59")}" ${s.is24h ? "disabled" : ""} /></div>
+        </div>
+      </div>`).join("");
+      document.getElementById("aextra-shops").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">البقالات</h3>${addForm}${cards}<button class="btn-primary" onclick="saveShopsAdmin()">حفظ</button>`;
+    }
+    function toggleShopTimeInputs(id, is24h) {
+      const op = document.querySelector(`[data-sh-open="${id}"]`);
+      const cl = document.querySelector(`[data-sh-close="${id}"]`);
+      if (op) op.disabled = Boolean(is24h);
+      if (cl) cl.disabled = Boolean(is24h);
+    }
+    async function addNewShopAdmin() {
+      const name = document.getElementById("new-shop-name").value.trim();
+      if (!name) return;
+      state.shops.push({
+        id: "s" + Date.now(),
+        name,
+        color: document.getElementById("new-shop-color").value,
+        tawseelEnabled: document.getElementById("new-shop-taw").checked,
+        is24h: document.getElementById("new-shop-24h").checked,
+        openTime: document.getElementById("new-shop-open").value || "07:00",
+        closeTime: document.getElementById("new-shop-close").value || "23:59"
+      });
+      await saveSettingsDoc();
+      renderAdminShopsTab();
+      toast("تمت الإضافة");
+    }
+    async function saveShopsAdmin() {
+      state.shops.forEach((s) => {
+        const nameEl = document.querySelector(`[data-sh-name="${s.id}"]`);
+        const colorEl = document.querySelector(`[data-sh-color="${s.id}"]`);
+        const tawEl = document.querySelector(`[data-sh-taw="${s.id}"]`);
+        const h24El = document.querySelector(`[data-sh-24h="${s.id}"]`);
+        const openEl = document.querySelector(`[data-sh-open="${s.id}"]`);
+        const closeEl = document.querySelector(`[data-sh-close="${s.id}"]`);
+        if (nameEl) s.name = nameEl.value.trim() || s.name;
+        if (colorEl) s.color = colorEl.value;
+        if (tawEl) s.tawseelEnabled = tawEl.checked;
+        if (h24El) s.is24h = h24El.checked;
+        if (openEl) s.openTime = openEl.value || "07:00";
+        if (closeEl) s.closeTime = closeEl.value || "23:59";
+      });
+      await saveSettingsDoc();
+      renderBranchBar();
+      toast("تم الحفظ");
+    }
+
+    function renderAdminBannersTab() {
+      const list = state.banners.map((b) => `<div class="banner-preview-card" style="background:${escapeHtml(b.color || "#065f46")};"><div><strong>${escapeHtml(b.text)}</strong></div><div style="display:flex;gap:6px;"><button class="btn-secondary btn-sm" onclick="toggleBannerAdmin('${escapeHtml(b.id)}')">${b.active ? "إيقاف" : "تفعيل"}</button><button class="btn-danger btn-sm" onclick="deleteBannerAdmin('${escapeHtml(b.id)}')">حذف</button></div></div>`).join("") || `<p class="muted">—</p>`;
+      document.getElementById("aextra-banners").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">البنرات</h3><div class="grid-3" style="margin-bottom:8px;"><input id="bn-text" /><select id="bn-color"><option value="#065f46">أخضر</option><option value="#b45309">ذهبي</option><option value="#0369a1">أزرق</option></select><select id="bn-style"><option value="simple">بسيط</option><option value="stars">✦</option><option value="moon">🌙</option></select></div><button class="btn-primary" style="margin-bottom:10px;" onclick="addBannerAdmin()">+ إضافة</button>${list}`;
+    }
+    async function addBannerAdmin() {
+      const text = document.getElementById("bn-text").value.trim();
+      if (!text) return;
+      const p = { text, color: document.getElementById("bn-color").value, style: document.getElementById("bn-style").value, active: true };
+      const ref = await db.collection(COL.BANNERS).add(p);
+      state.banners.unshift({ id: ref.id, ...p });
+      renderAdminBannersTab();
+      renderBanner();
+    }
+    async function toggleBannerAdmin(id) {
+      const b = state.banners.find((x) => x.id === id);
+      if (!b) return;
+      b.active = !b.active;
+      await db.collection(COL.BANNERS).doc(id).update({ active: b.active });
+      renderAdminBannersTab();
+      renderBanner();
+    }
+    async function deleteBannerAdmin(id) {
+      if (!confirm("حذف؟")) return;
+      await db.collection(COL.BANNERS).doc(id).delete();
+      state.banners = state.banners.filter((x) => x.id !== id);
+      renderAdminBannersTab();
+      renderBanner();
+    }
+
+    function renderAdminMonthsTab() {
+      const months = [...new Set([monthKey(), ...state.iqfals.map((r) => String(r.date || "").slice(0, 7)).filter(Boolean)])].sort().reverse();
+      document.getElementById("aextra-months").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">الأشهر</h3>` + months.map((m) => {
+        const closed = state.closedMonths.includes(m);
+        return `<div class="list-row"><strong>${escapeHtml(m)}</strong><button class="${closed ? "btn-primary" : "btn-danger"} btn-sm" onclick="toggleMonthAdmin('${escapeHtml(m)}')">${closed ? "فتح" : "إغلاق"}</button></div>`;
+      }).join("");
+    }
+    async function toggleMonthAdmin(m) {
+      state.closedMonths = state.closedMonths.includes(m) ? state.closedMonths.filter((x) => x !== m) : [...state.closedMonths, m];
+      await saveSettingsDoc();
+      renderAdminMonthsTab();
+    }
+
+    function buildLuxuryPdfShell(title, shopLabel, periodLabel, bodyHtml, footerLabel = "بقالاتي") {
+      const now = new Date();
+      const gDate = toAsciiDigits(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", day: "2-digit", month: "2-digit", year: "numeric" }).format(now));
+      const hDate = formatHijriDate123(now);
+      const timeTxt = toAsciiDigits(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).format(now)).replace(/am/i, "ص").replace(/pm/i, "م");
+
+      return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title><style>
+        *{box-sizing:border-box}
+        body{font-family:"Cairo","Tajawal",sans-serif;background:#faf6ee;color:#0f172a;margin:0;padding:18px}
+        .sheet{background:#fff;border:2px solid #d4af37;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(6,78,59,.08)}
+        .hero{background:linear-gradient(135deg,#042f24 0%,#064e3b 55%,#0f766e 100%);color:#fff;padding:20px 24px;border-bottom:3px solid #d4af37;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+        .hero h1{margin:0;font-size:24px;font-weight:900;color:#fef08a}
+        .hero .sub{font-size:13px;color:#d1fae5;margin-top:2px}
+        .meta-pills{display:flex;flex-direction:column;gap:4px;font-size:12px;direction:ltr;text-align:left}
+        .meta-pill{background:rgba(255,255,255,.12);border:1px solid rgba(212,175,55,.45);border-radius:8px;padding:3px 10px;color:#fef08a;font-weight:700}
+        .body{padding:20px 24px}
+        .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+        .kpi{border:1.5px solid #d4af37;border-radius:14px;padding:12px 14px;background:#fcfaf4}
+        .kpi .lbl{font-size:12px;color:#475569;font-weight:700}
+        .kpi .val{font-size:20px;font-weight:900;color:#064e3b;margin-top:4px;font-variant-numeric:tabular-nums}
+        .kpi .note{font-size:11px;color:#64748b;margin-top:2px}
+        .chart-card{border:1px solid #cbd5e1;border-radius:14px;padding:14px;margin-bottom:16px;background:#f8fafc}
+        .chart-title{font-weight:800;color:#064e3b;margin-bottom:10px;font-size:14px}
+        h2{font-size:17px;margin:18px 0 8px;color:#064e3b;border-bottom:2px solid #d4af37;padding-bottom:4px}
+        h3{font-size:14px;margin:12px 0 6px;color:#064e3b}
+        .summary-box{background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:10px;color:#064e3b}
+        table{width:100%;border-collapse:collapse;margin-top:6px;margin-bottom:14px}
+        th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+        th{background:#064e3b;color:#fef08a;font-weight:800}
+        tr:nth-child(even) td{background:#fafaf9}
+        .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800}
+        .b-green{background:#dcfce7;color:#166534}.b-amber{background:#fef3c7;color:#92400e}.b-red{background:#fee2e2;color:#991b1b}.b-blue{background:#e0f2fe;color:#075985}
+        .total-bar{background:linear-gradient(135deg,#064e3b,#0f766e);color:#fef08a;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:16px;margin-top:10px}
+        .footer{background:#064e3b;color:#fef08a;padding:10px 22px;display:flex;justify-content:space-between;align-items:center;font-size:12px;border-top:2px solid #d4af37}
+        @media print{body{background:#fff;padding:0}.sheet{border:none;box-shadow:none}}
+      </style></head><body><div class="sheet">
+        <div class="hero">
+          <div>
+            <h1>بقالاتي — ${escapeHtml(title)}</h1>
+            <div class="sub">${escapeHtml(shopLabel)} | ${escapeHtml(periodLabel)}</div>
+          </div>
+          <div class="meta-pills">
+            <span class="meta-pill">${escapeHtml(gDate)}</span>
+            <span class="meta-pill">${escapeHtml(hDate)}</span>
+            <span class="meta-pill">${escapeHtml(timeTxt)}</span>
+          </div>
+        </div>
+        <div class="body">${bodyHtml}</div>
+        <div class="footer"><span>${escapeHtml(footerLabel)}</span><span>صفحة 1 من 1</span></div>
+      </div></body></html>`;
+    }
+
+    function openPrintWindow(html) {
+      const win = window.open("", "_blank");
+      if (!win) return toast("اسمح بالنوافذ المنبثقة");
+      win.document.write(html);
+      win.document.close();
+      win.focus();
+      setTimeout(() => win.print(), 350);
+    }
+
+    function buildCompanyDebtsLineChartSVG(rows) {
+      const positive = rows.filter((d) => safeNum(d.amount) > 0).slice(0, 7);
+      if (!positive.length) return "";
+      const maxVal = Math.max(1, ...positive.map((d) => safeNum(d.amount)));
+      const w = 560, h = 150, padX = 36, padY = 24;
+      const step = positive.length > 1 ? (w - padX * 2) / (positive.length - 1) : 0;
+      const pts = positive.map((d, i) => {
+        const x = padX + i * step;
+        const y = h - padY - ((safeNum(d.amount) / maxVal) * (h - padY * 2));
+        return { x, y, amt: safeNum(d.amount), lbl: d.companyName || "شركة" };
+      });
+      const poly = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+      const circles = pts.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#d4af37" stroke="#064e3b" stroke-width="2"/><text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" font-size="10" font-weight="700" text-anchor="middle" fill="#064e3b">${fmtNum(p.amt)}</text><text x="${p.x.toFixed(1)}" y="${h - 4}" font-size="9.5" text-anchor="middle" fill="#475569">${escapeHtml(p.lbl.slice(0, 10))}</text>`).join("");
+      return `<div class="chart-card"><div class="chart-title">تطور ديون الشركات</div><svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;"><polyline fill="none" stroke="#059669" stroke-width="3" points="${poly}"/>${circles}</svg></div>`;
+    }
+
+    function exportCompanyDebtsPDF(shopId = "all") {
+      const shop = shopId !== "all" ? shopById(shopId) : null;
+      const rows = state.companyDebts.filter((d) => (!shop || d.shopId === shop.id) && safeNum(d.amount) > 0);
+      const total = rows.reduce((a, d) => a + safeNum(d.amount), 0);
+      const maxRec = rows.reduce((best, d) => (!best || safeNum(d.amount) > safeNum(best.amount)) ? d : best, null);
+      const kpis = `<div class="kpi-grid">
+        <div class="kpi"><div class="lbl">إجمالي الديون</div><div class="val">${fmt(total)}</div><div class="note">رصيد مستحق</div></div>
+        <div class="kpi"><div class="lbl">عدد الشركات</div><div class="val">${rows.length}</div><div class="note">شركة مسجلة</div></div>
+        <div class="kpi"><div class="lbl">أكبر دين</div><div class="val">${maxRec ? fmt(maxRec.amount) : "0 " + CURRENCY}</div><div class="note">${escapeHtml(maxRec?.companyName || "—")}</div></div>
+      </div>`;
+      const trs = rows.map((d) => {
+        const lastHist = (d.history || []).slice(-1)[0];
+        const dt = lastHist?.date || d.date || "—";
+        const diff = dt !== "—" ? daysUntil
