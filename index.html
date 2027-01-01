@@ -75,6 +75,40 @@
     }
     .hidden { display: none !important; }
 
+    /* Shutter Lock Overlay */
+    #shutter-overlay {
+      position: fixed; inset: 0; z-index: 9000;
+      background: repeating-linear-gradient(
+        180deg,
+        #071e17 0px, #071e17 24px,
+        #0b2c22 24px, #0b2c22 28px,
+        #04130e 28px, #04130e 30px
+      );
+      border-bottom: 6px solid #d4af37;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+    #shutter-overlay.shutter-open {
+      transform: translateY(-105%);
+      pointer-events: none;
+    }
+    .shutter-lock-btn {
+      width: 96px; height: 96px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fef08a 0%, #d4af37 55%, #92400e 100%);
+      border: 3px solid #fef08a;
+      color: #062017; font-size: 2.5rem;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 30px rgba(212, 175, 55, 0.35), inset 0 2px 6px rgba(255,255,255,0.5);
+      cursor: pointer; user-select: none;
+      transition: transform 0.12s ease;
+    }
+    .shutter-lock-btn:active { transform: scale(0.93); }
+    .shutter-brand {
+      color: #fef08a; font-size: 1.5rem; font-weight: 900; letter-spacing: 0.5px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+    }
+
     #top-banner { padding: 10px 14px; text-align: center; font-weight: 800; font-size: 0.92rem; color: #fff; }
     .banner-stars::after { content: " ✦ ✧"; }
     .banner-moon::after { content: " 🌙 🏮"; }
@@ -85,10 +119,16 @@
       position: sticky; top: 0; z-index: 50;
       box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22);
     }
-    .header-inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .header-inner {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .header-corner-left, .header-corner-right {
+      display: flex; align-items: center; gap: 7px; flex-shrink: 0;
+    }
+    .brand { text-align: center; flex: 1; min-width: 0; }
     .brand h1 { font-size: 1.28rem; font-weight: 900; line-height: 1.2; color: #fef08a; }
-    .brand p { font-size: 0.78rem; opacity: 0.96; font-variant-numeric: tabular-nums; direction: ltr; text-align: right; }
-    .header-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .brand p { font-size: 0.76rem; opacity: 0.96; font-variant-numeric: tabular-nums; direction: ltr; text-align: center; }
     .icon-btn {
       width: 38px; height: 38px; border-radius: 11px;
       background: rgba(255,255,255,0.12); color: #fff;
@@ -328,6 +368,12 @@
     .btn-outline { background: transparent; border: 1px solid var(--border-soft); color: var(--text-main); }
     .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
 
+    .pdf-sub-panel {
+      display: grid; gap: 6px; padding: 8px 10px;
+      border-radius: 12px; border: 1px solid var(--border-soft);
+      background: rgba(16, 185, 129, 0.08); margin-top: 4px; margin-bottom: 4px;
+    }
+
     .field { margin-bottom: 10px; }
     .field label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 0.84rem; }
     input, select { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border-soft); background: rgba(255,255,255,0.96); color: #0f172a; font-size: 0.94rem; }
@@ -361,21 +407,29 @@
     <div style="font-weight:800;font-size:1.15rem;">بقالاتي</div>
   </div>
 
+  <!-- Shutter Lock Overlay -->
+  <div id="shutter-overlay">
+    <div class="shutter-brand">بقالاتي</div>
+    <button type="button" class="shutter-lock-btn" aria-label="قفل" onclick="handleShutterTripleClick()">🔒</button>
+  </div>
+
   <div id="top-banner" class="hidden"></div>
 
   <header class="app-header">
     <div class="header-inner">
+      <div class="header-corner-right">
+        <button id="btn-heart-icon" class="icon-btn" title="دخول" onclick="handleHeartTripleClick()">♥️</button>
+        <button id="btn-home-icon" class="icon-btn hidden" title="الرئيسية" onclick="navigate('home')">🏠</button>
+      </div>
       <div class="brand" onclick="if(!isAdminRoute()) navigate('home')" style="cursor:pointer;">
         <h1>بقالاتي</h1>
         <p id="header-subtitle"></p>
       </div>
-      <div id="public-nav" class="header-actions">
+      <div id="public-nav" class="header-corner-left">
         <button class="icon-btn" title="الوضع الليلي" onclick="toggleHomeDarkMode()">🌙</button>
-        <button id="btn-home-icon" class="icon-btn hidden" title="الرئيسية" onclick="navigate('home')">🏠</button>
-        <button id="btn-heart-icon" class="icon-btn" title="دخول" onclick="handleHeartTripleClick()">♥️</button>
         <button id="btn-role-logout" class="btn-danger btn-sm hidden" onclick="logoutRole()">خروج</button>
       </div>
-      <div id="admin-nav" class="header-actions hidden">
+      <div id="admin-nav" class="header-corner-left hidden">
         <button class="icon-btn" title="الوضع الليلي" onclick="toggleHomeDarkMode()">🌙</button>
         <button id="btn-admin-logout" class="btn-danger btn-sm hidden" onclick="logoutAdmin()">خروج المدير</button>
       </div>
@@ -659,6 +713,18 @@
     let perfPeriodMode = "monthly";
     let iqfalDate = saudiTodayKey();
     let heartClicks = 0, heartTimer = null;
+    let shutterClicks = 0, shutterTimer = null;
+
+    function handleShutterTripleClick() {
+      shutterClicks += 1;
+      clearTimeout(shutterTimer);
+      shutterTimer = setTimeout(() => { shutterClicks = 0; }, 1000);
+      if (shutterClicks >= 3) {
+        shutterClicks = 0;
+        const ov = document.getElementById("shutter-overlay");
+        if (ov) ov.classList.add("shutter-open");
+      }
+    }
 
     function saudiNowParts() {
       const fmtParts = new Intl.DateTimeFormat("en-GB", {
@@ -735,7 +801,6 @@
       };
     }
 
-    // All amounts displayed without repeating ريال; header note states "جميع المبالغ بالريال"
     function fmt(n) { return safeNum(n).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
     function fmtNum(n) { return safeNum(n).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
     function inputVal(v) { const n = safeNum(v, 0); return n === 0 ? "" : String(n); }
@@ -1167,7 +1232,6 @@
         badgeEl.textContent = "للعرض فقط"; badgeEl.className = "role-badge badge-view"; badgeEl.classList.remove("hidden");
       } else if (isAdmin) {
         titleEl.textContent = "صفحة المدير"; subEl.textContent = "إدارة الفروع";
-        // Removed redundant "صلاحية كاملة" non-interactive badge
       } else {
         const shop = shopById(sessionCashier.shopId); activeShopId = shop.id;
         const cName = sanitizeActorLabel(sessionCashier.name, "cashier");
@@ -1189,7 +1253,7 @@
         duty: !isOwner || hasPerm("ownerDuty"),
         obligations: !isOwner || hasPerm("ownerObligations"),
         compare: currentRole !== "cashier",
-        calendar: currentRole !== "cashier",
+        calendar: true,
         numbers: isAdmin || (isOwner && hasPerm("ownerNumbers")) || (currentRole === "cashier" && hasPerm("cashierNumbers"))
       };
 
@@ -1312,8 +1376,14 @@
       document.getElementById("ws-section-content").innerHTML = `<div class="grid-2">${cards}</div>`;
     }
 
+    function calendarEventScopeLabel(ev) {
+      if (!ev.shopId || ev.shopId === "all") return "الكل";
+      return shopName(ev.shopId);
+    }
+
     function renderWorkspaceCalendar() {
       const isAdmin = currentRole === "admin";
+      const isCashier = currentRole === "cashier";
       const tabs = Array.isArray(state.paymentTabs) && state.paymentTabs.length ? state.paymentTabs : DEFAULT_PAYMENT_TABS;
       if (activeCalendarTab !== "all" && !tabs.includes(activeCalendarTab)) activeCalendarTab = "all";
 
@@ -1333,32 +1403,46 @@
           </div>
         </div>` : "";
 
+      const shopOptionsForAdmin = `<option value="all">الكل</option>` + state.shops.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("");
       const addEventForm = isAdmin ? `
         <div class="grid-2" style="margin-bottom:10px;">
           <select id="cal-cat">${tabs.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("")}</select>
-          <input id="cal-title" placeholder="البيان" />
+          <select id="cal-shop">${shopOptionsForAdmin}</select>
           <input type="number" step="0.01" id="cal-amt" placeholder="0" />
           <input type="date" id="cal-date" value="${saudiTodayKey()}" />
         </div>
         <button class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="addCalendarEventAdmin()">+ إضافة</button>` : "";
 
-      const filtered = state.calendarEvents
+      const scopedEvents = state.calendarEvents.filter((ev) => {
+        if (isCashier) {
+          return ev.shopId === sessionCashier.shopId || !ev.shopId || ev.shopId === "all";
+        }
+        if (activeShopId === "all") return true;
+        return ev.shopId === activeShopId || !ev.shopId || ev.shopId === "all";
+      });
+
+      const filtered = scopedEvents
         .filter((ev) => activeCalendarTab === "all" || ev.category === activeCalendarTab)
         .sort((a, b) => String(a.dueDate || "").localeCompare(String(b.dueDate || "")));
 
-      const alertCount = state.calendarEvents.filter((ev) => daysUntil(ev.dueDate) <= 7).length;
+      const alertCount = scopedEvents.filter((ev) => daysUntil(ev.dueDate) <= 7).length;
       const alertBanner = alertCount > 0 ? `<div class="cal-alert">تنبيه: ${alertCount} موعد خلال 7 أيام أو متأخر</div>` : "";
 
       const listHtml = filtered.map((ev) => {
         const left = daysUntil(ev.dueDate);
         const isSoon = left <= 7;
         const badgeText = left < 0 ? `متأخر ${Math.abs(left)} يوم` : left === 0 ? "اليوم" : `باقي ${left} يوم`;
+        const scopeLabel = isCashier ? shopName(sessionCashier.shopId) : calendarEventScopeLabel(ev);
+        const dateControl = (isAdmin || isCashier)
+          ? `<input type="date" value="${escapeHtml(ev.dueDate || saudiTodayKey())}" style="width:auto;max-width:155px;padding:4px 8px;font-size:0.8rem;" onchange="setCalendarEventDueDate('${escapeHtml(ev.id)}', this.value)" />`
+          : `<div class="muted" style="direction:ltr;text-align:right;">${escapeHtml(ev.dueDate || "")}</div>`;
+
         return `<div class="item-card ${isSoon ? "due-soon" : ""}">
           <div class="item-top">
             <div>
-              <strong>${escapeHtml(ev.title || ev.category)}</strong>
+              <strong>${escapeHtml(scopeLabel)}</strong>
               <span class="muted"> — ${escapeHtml(ev.category)}</span>
-              <div class="muted" style="direction:ltr;text-align:right;">${escapeHtml(ev.dueDate || "")}</div>
+              <div style="margin-top:4px;">${dateControl}</div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <strong>${fmt(ev.amount)}</strong>
@@ -1401,14 +1485,25 @@
     async function addCalendarEventAdmin() {
       if (currentRole !== "admin") return;
       const category = document.getElementById("cal-cat").value;
-      const title = document.getElementById("cal-title").value.trim() || category;
+      const shopId = document.getElementById("cal-shop").value || "all";
+      const title = shopId === "all" ? "الكل" : shopName(shopId);
       const amount = safeNum(document.getElementById("cal-amt").value);
       const dueDate = document.getElementById("cal-date").value || saudiTodayKey();
-      const p = { category, title, amount, dueDate, createdAt: new Date().toISOString() };
+      const p = { category, shopId, title, amount, dueDate, createdAt: new Date().toISOString() };
       const ref = await db.collection(COL.CALENDAR).add(p);
       state.calendarEvents.push({ id: ref.id, ...p });
       renderWorkspaceCalendar();
       toast("تم الحفظ");
+    }
+    async function setCalendarEventDueDate(id, newDate) {
+      if (!(currentRole === "admin" || currentRole === "cashier") || !newDate) return;
+      const ev = state.calendarEvents.find((x) => x.id === id);
+      if (!ev) return;
+      await db.collection(COL.CALENDAR).doc(id).set({ dueDate: newDate }, { merge: true });
+      ev.dueDate = newDate;
+      await writeAudit("تحديد تاريخ استحقاق", `${ev.category} — ${newDate}`);
+      renderWorkspaceCalendar();
+      toast("تم تحديد التاريخ");
     }
     async function deleteCalendarEventAdmin(id) {
       if (currentRole !== "admin" || !confirm("حذف؟")) return;
@@ -1491,7 +1586,7 @@
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <h3 style="font-weight:800;">الأرقام</h3>
-            <button class="btn-outline btn-sm" onclick="exportNumbersPDF('${escapeHtml(pdfShopArg)}')">📄 تقرير الأرقام PDF</button>
+            <button class="btn-outline btn-sm" onclick="exportNumbersPDF('${escapeHtml(pdfShopArg)}','all')">📄 تقرير الأرقام PDF</button>
           </div>
           <div class="analytics-box">
             <div class="analytics-cell"><span class="lbl">الإجمالي</span><div class="val">${all.length}</div></div>
@@ -2414,13 +2509,13 @@
         *{box-sizing:border-box}
         body{font-family:"Cairo","Tajawal",sans-serif;background:#faf6ee;color:#0f172a;margin:0;padding:18px}
         .sheet{background:#fff;border:2px solid #d4af37;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(6,78,59,.08)}
-        .hero{background:linear-gradient(135deg,#042f24 0%,#064e3b 55%,#0f766e 100%);color:#fff;padding:20px 24px;border-bottom:3px solid #d4af37;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-        .hero h1{margin:0;font-size:24px;font-weight:900;color:#fef08a}
+        .bismillah{text-align:center;font-size:18px;font-weight:800;color:#064e3b;padding:10px 14px 4px;background:#faf6ee}
+        .hero{background:linear-gradient(135deg,#042f24 0%,#064e3b 55%,#0f766e 100%);color:#fff;padding:18px 24px;border-bottom:3px solid #d4af37;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+        .hero h1{margin:0;font-size:22px;font-weight:900;color:#fef08a}
         .hero .sub{font-size:13px;color:#d1fae5;margin-top:2px}
         .meta-pills{display:flex;flex-direction:column;gap:4px;font-size:12px;direction:ltr;text-align:left}
         .meta-pill{background:rgba(255,255,255,.12);border:1px solid rgba(212,175,55,.45);border-radius:8px;padding:3px 10px;color:#fef08a;font-weight:700}
-        .body{padding:20px 24px}
-        .currency-bar{font-size:12px;font-weight:800;color:#064e3b;background:#fef9c3;border:1px solid #d4af37;border-radius:8px;padding:5px 10px;display:inline-block;margin-bottom:14px}
+        .body{padding:18px 22px}
         .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
         .kpi{border:1.5px solid #d4af37;border-radius:14px;padding:12px 14px;background:#fcfaf4}
         .kpi .lbl{font-size:12px;color:#475569;font-weight:700}
@@ -2428,18 +2523,17 @@
         .kpi .note{font-size:11px;color:#64748b;margin-top:2px}
         .chart-card{border:1px solid #cbd5e1;border-radius:14px;padding:14px;margin-bottom:16px;background:#f8fafc}
         .chart-title{font-weight:800;color:#064e3b;margin-bottom:10px;font-size:14px}
-        h2{font-size:17px;margin:18px 0 8px;color:#064e3b;border-bottom:2px solid #d4af37;padding-bottom:4px}
-        h3{font-size:14px;margin:12px 0 6px;color:#064e3b}
+        h2{font-size:16px;margin:16px 0 8px;color:#064e3b;border-bottom:2px solid #d4af37;padding-bottom:4px}
         table{width:100%;border-collapse:collapse;margin-top:6px;margin-bottom:14px}
         th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
         th{background:#064e3b;color:#fef08a;font-weight:800}
         tr:nth-child(even) td{background:#fafaf9}
         .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800}
         .b-green{background:#dcfce7;color:#166534}.b-red{background:#fee2e2;color:#991b1b}.b-blue{background:#e0f2fe;color:#075985}
-        .total-bar{background:linear-gradient(135deg,#064e3b,#0f766e);color:#fef08a;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:16px;margin-top:10px}
         .footer{background:#064e3b;color:#fef08a;padding:10px 22px;display:flex;justify-content:space-between;align-items:center;font-size:12px;border-top:2px solid #d4af37}
         @media print{body{background:#fff;padding:0}.sheet{border:none;box-shadow:none}}
       </style></head><body><div class="sheet">
+        <div class="bismillah">بسم الله الرحمن الرحيم</div>
         <div class="hero">
           <div>
             <h1>بقالاتي — ${escapeHtml(title)}</h1>
@@ -2452,10 +2546,9 @@
           </div>
         </div>
         <div class="body">
-          <div class="currency-bar">جميع المبالغ بالريال</div>
           ${bodyHtml}
         </div>
-        <div class="footer"><span>${escapeHtml(footerLabel)}</span><span>صفحة 1 من 1</span></div>
+        <div class="footer"><span>${escapeHtml(footerLabel)}</span><span>${escapeHtml(gDate)}</span></div>
       </div></body></html>`;
     }
 
@@ -2466,6 +2559,12 @@
       win.document.close();
       win.focus();
       setTimeout(() => win.print(), 350);
+    }
+
+    function getPdfScopedShops(shopId) {
+      if (currentRole === "cashier") return [shopById(sessionCashier.shopId)];
+      if (shopId === "all") return state.shops;
+      return [shopById(shopId)];
     }
 
     function buildCompanyDebtsLineChartSVG(rows) {
@@ -2484,18 +2583,10 @@
       return `<div class="chart-card"><div class="chart-title">تطور ديون الشركات</div><svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;"><polyline fill="none" stroke="#059669" stroke-width="3" points="${poly}"/>${circles}</svg></div>`;
     }
 
-    function exportCompanyDebtsPDF(shopId = "all") {
-      const shop = shopId !== "all" ? shopById(shopId) : null;
-      const rows = state.companyDebts.filter((d) => (!shop || d.shopId === shop.id) && safeNum(d.amount) > 0);
-      const settled = state.companyDebts.filter((d) => (!shop || d.shopId === shop.id) && safeNum(d.amount) <= 0);
-      const total = rows.reduce((a, d) => a + safeNum(d.amount), 0);
-      const maxRec = rows.reduce((best, d) => (!best || safeNum(d.amount) > safeNum(best.amount)) ? d : best, null);
-      const kpis = `<div class="kpi-grid">
-        <div class="kpi"><div class="lbl">إجمالي الديون</div><div class="val">${fmt(total)}</div></div>
-        <div class="kpi"><div class="lbl">الشركات النشطة</div><div class="val">${rows.length}</div></div>
-        <div class="kpi"><div class="lbl">تم السداد</div><div class="val">${settled.length}</div></div>
-        <div class="kpi"><div class="lbl">أكبر دين</div><div class="val">${maxRec ? fmt(maxRec.amount) : "0"}</div>${maxRec?.companyName ? `<div class="note">${escapeHtml(maxRec.companyName)}</div>` : ""}</div>
-      </div>`;
+    function buildCompanyDebtsSectionHtml(shops) {
+      const ids = new Set(shops.map((s) => s.id));
+      const rows = state.companyDebts.filter((d) => ids.has(d.shopId) && safeNum(d.amount) > 0);
+      const settled = state.companyDebts.filter((d) => ids.has(d.shopId) && safeNum(d.amount) <= 0);
       const trs = rows.map((d) => {
         const lastHist = (d.history || []).slice(-1)[0];
         const dt = lastHist?.date || d.date || saudiTodayKey();
@@ -2504,15 +2595,19 @@
       const settledHtml = settled.length
         ? `<h2>تم السداد (${settled.length})</h2><table><thead><tr><th>البقالة</th><th>الشركة</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>${settled.map((d) => `<tr><td>${escapeHtml(shopName(d.shopId))}</td><td>${escapeHtml(d.companyName || "شركة")}</td><td>0</td><td><span class="badge b-green">مسدد</span></td></tr>`).join("")}</tbody></table>`
         : "";
-      const body = `${kpis}${buildCompanyDebtsLineChartSVG(rows)}<h2>ديون الشركات النشطة</h2><table><thead><tr><th>البقالة</th><th>الشركة</th><th>المبلغ</th><th>آخر حركة</th><th>الحالة</th></tr></thead><tbody>${trs}</tbody></table>${settledHtml}<div class="total-bar"><span>إجمالي الديون</span><span>${fmt(total)}</span></div>`;
-      openPrintWindow(buildLuxuryPdfShell("تقرير ديون الشركات", shop ? shop.name : "جميع البقالات", saudiTodayKey(), body));
+      return `${buildCompanyDebtsLineChartSVG(rows)}<h2>ديون الشركات</h2><table><thead><tr><th>البقالة</th><th>الشركة</th><th>المبلغ</th><th>آخر حركة</th><th>الحالة</th></tr></thead><tbody>${trs}</tbody></table>${settledHtml}`;
     }
 
-    function exportCustomerDebtsPDF(shopId = "all") {
-      const shop = shopId !== "all" ? shopById(shopId) : null;
-      const rows = state.customerDebts.filter((d) => (!shop || d.shopId === shop.id) && safeNum(d.amount) > 0);
-      const settled = state.customerDebts.filter((d) => (!shop || d.shopId === shop.id) && safeNum(d.amount) <= 0);
-      const total = rows.reduce((a, d) => a + safeNum(d.amount), 0);
+    function exportCompanyDebtsPDF(shopId = "all") {
+      const shops = getPdfScopedShops(shopId);
+      const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+      openPrintWindow(buildLuxuryPdfShell("تقرير ديون الشركات", label, saudiTodayKey(), buildCompanyDebtsSectionHtml(shops)));
+    }
+
+    function buildCustomerDebtsSectionHtml(shops) {
+      const ids = new Set(shops.map((s) => s.id));
+      const rows = state.customerDebts.filter((d) => ids.has(d.shopId) && safeNum(d.amount) > 0);
+      const settled = state.customerDebts.filter((d) => ids.has(d.shopId) && safeNum(d.amount) <= 0);
       const trs = rows.map((d) => {
         const lastHist = (d.history || []).slice(-1)[0];
         const dt = lastHist?.date || d.date || saudiTodayKey();
@@ -2521,49 +2616,166 @@
       const settledHtml = settled.length
         ? `<h2>تم السداد (${settled.length})</h2><table><thead><tr><th>البقالة</th><th>الزبون</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>${settled.map((d) => `<tr><td>${escapeHtml(shopName(d.shopId))}</td><td>${escapeHtml(d.name || "زبون")}</td><td>0</td><td><span class="badge b-green">مسدد</span></td></tr>`).join("")}</tbody></table>`
         : "";
-      const body = `<div class="kpi-grid"><div class="kpi"><div class="lbl">إجمالي الديون</div><div class="val">${fmt(total)}</div></div><div class="kpi"><div class="lbl">الزبائن النشطون</div><div class="val">${rows.length}</div></div><div class="kpi"><div class="lbl">تم السداد</div><div class="val">${settled.length}</div></div></div><h2>ديون الزبائن النشطة</h2><table><thead><tr><th>البقالة</th><th>الزبون</th><th>المبلغ</th><th>آخر حركة</th><th>الحالة</th></tr></thead><tbody>${trs}</tbody></table>${settledHtml}<div class="total-bar"><span>إجمالي الديون</span><span>${fmt(total)}</span></div>`;
-      openPrintWindow(buildLuxuryPdfShell("تقرير ديون الزبائن", shop ? shop.name : "جميع البقالات", saudiTodayKey(), body));
+      return `<h2>ديون الزبائن</h2><table><thead><tr><th>البقالة</th><th>الزبون</th><th>المبلغ</th><th>آخر حركة</th><th>الحالة</th></tr></thead><tbody>${trs}</tbody></table>${settledHtml}`;
     }
 
-    function exportIqfalPDF(shopId = "all") {
-      const shops = shopId === "all" ? state.shops : [shopById(shopId)];
-      let grand = 0;
-      const body = shops.map((s) => {
-        const rec = state.iqfals.find((r) => r.shopId === s.id && r.date === iqfalDate) || {};
+    function exportCustomerDebtsPDF(shopId = "all") {
+      const shops = getPdfScopedShops(shopId);
+      const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+      openPrintWindow(buildLuxuryPdfShell("تقرير ديون الزبائن", label, saudiTodayKey(), buildCustomerDebtsSectionHtml(shops)));
+    }
+
+    function buildIqfalSectionHtml(shops, mode = "today", value = "") {
+      const targetDate = mode === "date" && value ? value : saudiTodayKey();
+      const targetMonth = mode === "month" && value ? value : monthKey();
+      if (mode === "month") {
+        return shops.map((s) => {
+          const recs = state.iqfals
+            .filter((r) => r.shopId === s.id && String(r.date || "").startsWith(targetMonth))
+            .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+          const trs = recs.map((r) => {
+            const c = computeIqfal(s, r);
+            return `<tr><td style="direction:ltr;">${escapeHtml(r.date)}</td><td>${fmt(c.cash)}</td><td>${fmt(c.shabaka)}</td><td>${fmt(c.dain)}</td><td><strong>${fmt(c.total)}</strong></td><td>${fmt(c.invoices)}</td></tr>`;
+          }).join("") || `<tr><td colspan="6">0</td></tr>`;
+          return `<h2>التقفيل اليومي — ${escapeHtml(s.name)} (${escapeHtml(targetMonth)})</h2><table><thead><tr><th>التاريخ</th><th>كاش</th><th>شبكة</th><th>دين</th><th>الإجمالي</th><th>فواتير</th></tr></thead><tbody>${trs}</tbody></table>`;
+        }).join("");
+      }
+      return shops.map((s) => {
+        const rec = state.iqfals.find((r) => r.shopId === s.id && r.date === targetDate) || {};
         const c = computeIqfal(s, rec);
-        const sadad = getDaySadad(s.id, iqfalDate);
-        grand += c.total;
+        const sadad = getDaySadad(s.id, targetDate);
         const delRow = s.tawseelEnabled
           ? `<tr><td>التوصيل</td><td>${fmt(c.delCash)}</td><td>${fmt(c.delShabaka)}</td><td>${fmt(c.delDain)}</td><td><strong>${fmt(c.delTotal)}</strong></td></tr><tr><td>بدون التوصيل</td><td>${fmt(c.netCash)}</td><td>${fmt(c.netShabaka)}</td><td>${fmt(c.netDain)}</td><td><strong>${fmt(c.netTotal)}</strong></td></tr>`
           : "";
-        return `<h2>${escapeHtml(s.name)}</h2><table><thead><tr><th>البيان</th><th>كاش</th><th>شبكة</th><th>دين</th><th>الإجمالي</th></tr></thead><tbody><tr><td>مبيعات البقالة</td><td>${fmt(c.cash)}</td><td>${fmt(c.shabaka)}</td><td>${fmt(c.dain)}</td><td><strong>${fmt(c.total)}</strong></td></tr>${delRow}</tbody></table><p><strong>فواتير:</strong> ${fmt(c.invoices)} | <strong>سداد الديون:</strong> ${fmt(sadad.total)} (${sadad.count})</p>`;
-      }).join("") + `<div class="total-bar"><span>إجمالي</span><span>${fmt(grand)}</span></div>`;
-      openPrintWindow(buildLuxuryPdfShell("التقفيل اليومي", shopId === "all" ? "جميع البقالات" : shopById(shopId).name, iqfalDate, body));
+        return `<h2>التقفيل اليومي — ${escapeHtml(s.name)}</h2><table><thead><tr><th>البيان</th><th>كاش</th><th>شبكة</th><th>دين</th><th>الإجمالي</th></tr></thead><tbody><tr><td>مبيعات البقالة</td><td>${fmt(c.cash)}</td><td>${fmt(c.shabaka)}</td><td>${fmt(c.dain)}</td><td><strong>${fmt(c.total)}</strong></td></tr>${delRow}</tbody></table><p><strong>فواتير:</strong> ${fmt(c.invoices)} | <strong>سداد الديون:</strong> ${fmt(sadad.total)} (${sadad.count})</p>`;
+      }).join("");
     }
 
-    function exportNumbersPDF(shopId = "all") {
-      const shops = shopId === "all" ? state.shops : [shopById(shopId)];
+    function exportIqfalPDF(shopId = "all", mode = "today", value = "") {
+      const shops = getPdfScopedShops(shopId);
+      const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+      const period = mode === "month" ? (value || monthKey()) : mode === "date" ? (value || saudiTodayKey()) : saudiTodayKey();
+      openPrintWindow(buildLuxuryPdfShell("التقفيل اليومي", label, period, buildIqfalSectionHtml(shops, mode, value)));
+    }
+
+    function buildNumbersSectionHtml(shops, category = "all") {
       const allowedIds = new Set(shops.map((s) => s.id));
-      const all = getAllNumbersUnified().filter((x) => allowedIds.has(x.shopId));
+      const all = getAllNumbersUnified().filter((x) => allowedIds.has(x.shopId) && (category === "all" || x.type === category));
       const rowsHtml = all.map((x) => {
         const t = numberTypeLabel(x.type);
         const bCls = x.type === "worker" ? "b-green" : x.type === "company" ? "b-blue" : "b-red";
         return `<tr><td>${escapeHtml(shopName(x.shopId))}</td><td>${escapeHtml(x.name)}</td><td><span class="badge ${bCls}">${t.text}</span></td><td style="direction:ltr;">${escapeHtml(x.phone)}</td></tr>`;
       }).join("") || `<tr><td colspan="4">0</td></tr>`;
-      const body = `<div class="kpi-grid"><div class="kpi"><div class="lbl">الإجمالي</div><div class="val">${all.length}</div></div></div><table><thead><tr><th>البقالة</th><th>الاسم</th><th>الفئة</th><th>الرقم</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
-      openPrintWindow(buildLuxuryPdfShell("تقرير الأرقام", shopId === "all" ? "جميع البقالات" : shopById(shopId).name, saudiTodayKey(), body));
+      const catName = category === "worker" ? "العمال" : category === "company" ? "الشركات" : category === "customer" ? "الزبائن" : "الكل";
+      return `<h2>الأرقام (${catName})</h2><table><thead><tr><th>البقالة</th><th>الاسم</th><th>الفئة</th><th>الرقم</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+    }
+
+    function exportNumbersPDF(shopId = "all", category = "all") {
+      const shops = getPdfScopedShops(shopId);
+      const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+      openPrintWindow(buildLuxuryPdfShell("تقرير الأرقام", label, saudiTodayKey(), buildNumbersSectionHtml(shops, category)));
+    }
+
+    function buildObligationsSectionHtml(shops) {
+      const ids = new Set(shops.map((s) => s.id));
+      const rows = state.obligations.filter((o) => ids.has(o.shopId));
+      const trs = rows.map((o) => `<tr><td>${escapeHtml(shopName(o.shopId))}</td><td>${escapeHtml(o.name)}</td><td>${o.cycle === "yearly" ? "سنوي" : "شهري"}</td><td><strong>${fmt(o.amount)}</strong></td></tr>`).join("") || `<tr><td colspan="4">0</td></tr>`;
+      return `<h2>الالتزامات</h2><table><thead><tr><th>البقالة</th><th>البند</th><th>الدورة</th><th>المبلغ</th></tr></thead><tbody>${trs}</tbody></table>`;
+    }
+
+    function exportObligationsPDF(shopId = "all") {
+      const shops = getPdfScopedShops(shopId);
+      const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+      openPrintWindow(buildLuxuryPdfShell("تقرير الالتزامات", label, saudiTodayKey(), buildObligationsSectionHtml(shops)));
+    }
+
+    function buildDutySectionHtml(shops) {
+      const ids = new Set(shops.map((s) => s.id));
+      const rows = state.duty.filter((w) => ids.has(w.shopId));
+      const trs = rows.map((w) => {
+        const timeTag = w.start2 && w.end2 ? `${w.start}-${w.end} | ${w.start2}-${w.end2}` : `${w.start}-${w.end}`;
+        return `<tr><td>${escapeHtml(shopName(w.shopId))}</td><td>${escapeHtml(w.name)}</td><td>${escapeHtml(w.job || "كاشير")}</td><td style="direction:ltr;">${escapeHtml(timeTag)}</td></tr>`;
+      }).join("") || `<tr><td colspan="4">0</td></tr>`;
+      return `<h2>دوامات العمال</h2><table><thead><tr><th>البقالة</th><th>العامل</th><th>المهنة</th><th>الأوقات</th></tr></thead><tbody>${trs}</tbody></table>`;
+    }
+
+    function exportDutyPDF(shopId = "all") {
+      const shops = getPdfScopedShops(shopId);
+      const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+      openPrintWindow(buildLuxuryPdfShell("تقرير دوامات العمال", label, saudiTodayKey(), buildDutySectionHtml(shops)));
+    }
+
+    function buildCalendarSectionHtml(shops) {
+      const ids = new Set(shops.map((s) => s.id));
+      const rows = state.calendarEvents
+        .filter((ev) => !ev.shopId || ev.shopId === "all" || ids.has(ev.shopId))
+        .sort((a, b) => String(a.dueDate || "").localeCompare(String(b.dueDate || "")));
+      const trs = rows.map((ev) => {
+        const scope = calendarEventScopeLabel(ev);
+        return `<tr><td>${escapeHtml(scope)}</td><td>${escapeHtml(ev.category)}</td><td><strong>${fmt(ev.amount)}</strong></td><td style="direction:ltr;">${escapeHtml(ev.dueDate || "")}</td></tr>`;
+      }).join("") || `<tr><td colspan="4">0</td></tr>`;
+      return `<h2>تقويم المدفوعات</h2><table><thead><tr><th>النطاق</th><th>الفئة</th><th>المبلغ</th><th>تاريخ الاستحقاق</th></tr></thead><tbody>${trs}</tbody></table>`;
+    }
+
+    function exportCalendarPDF(shopId = "all") {
+      const shops = getPdfScopedShops(shopId);
+      const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+      openPrintWindow(buildLuxuryPdfShell("تقرير تقويم المدفوعات", label, saudiTodayKey(), buildCalendarSectionHtml(shops)));
+    }
+
+    function exportAllPDF(shopId = "all") {
+      const shops = getPdfScopedShops(shopId);
+      const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+      const body =
+        buildIqfalSectionHtml(shops, "today", "") +
+        buildCustomerDebtsSectionHtml(shops) +
+        buildCompanyDebtsSectionHtml(shops) +
+        buildObligationsSectionHtml(shops) +
+        buildDutySectionHtml(shops) +
+        buildCalendarSectionHtml(shops) +
+        buildNumbersSectionHtml(shops, "all");
+      openPrintWindow(buildLuxuryPdfShell("التقرير الشامل", label, saudiTodayKey(), body));
+    }
+
+    function togglePdfSubPanel(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("hidden");
     }
 
     function openPdfSelectionModal() {
       const shops = getScopedShops();
-      const targetShop = activeShopId === "all" ? "all" : (shops[0]?.id || "all");
+      const targetShop = currentRole === "cashier" ? sessionCashier.shopId : (activeShopId === "all" ? "all" : (shops[0]?.id || "all"));
       document.getElementById("action-title").textContent = "تصدير PDF";
       document.getElementById("action-body").innerHTML = `
         <div style="display:grid;gap:8px;">
-          <button class="btn-primary" onclick="closeModal('action-modal'); exportIqfalPDF('${escapeHtml(targetShop)}')">التقفيل اليومي</button>
+          <button class="btn-primary" onclick="togglePdfSubPanel('pdf-iqfal-opts')">التقفيل اليومي</button>
+          <div id="pdf-iqfal-opts" class="pdf-sub-panel hidden">
+            <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportIqfalPDF('${escapeHtml(targetShop)}','today','')">اليوم</button>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="date" id="pdf-iqfal-date" value="${escapeHtml(iqfalDate)}" style="flex:1;" />
+              <button class="btn-primary btn-sm" onclick="closeModal('action-modal'); exportIqfalPDF('${escapeHtml(targetShop)}','date',document.getElementById('pdf-iqfal-date').value)">اختر تاريخاً</button>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="month" id="pdf-iqfal-month" value="${escapeHtml(monthKey())}" style="flex:1;" />
+              <button class="btn-primary btn-sm" onclick="closeModal('action-modal'); exportIqfalPDF('${escapeHtml(targetShop)}','month',document.getElementById('pdf-iqfal-month').value)">اختر شهراً</button>
+            </div>
+          </div>
+
           <button class="btn-outline" onclick="closeModal('action-modal'); exportCustomerDebtsPDF('${escapeHtml(targetShop)}')">ديون الزبائن</button>
           <button class="btn-outline" onclick="closeModal('action-modal'); exportCompanyDebtsPDF('${escapeHtml(targetShop)}')">ديون الشركات</button>
-          <button class="btn-outline" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}')">الأرقام</button>
+
+          <button class="btn-outline" onclick="togglePdfSubPanel('pdf-numbers-opts')">الأرقام</button>
+          <div id="pdf-numbers-opts" class="pdf-sub-panel hidden">
+            <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}','all')">الكل</button>
+            <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}','worker')">العمال</button>
+            <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}','company')">الشركات</button>
+            <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}','customer')">الزبائن</button>
+          </div>
+
+          <button class="btn-outline" onclick="closeModal('action-modal'); exportObligationsPDF('${escapeHtml(targetShop)}')">الالتزامات</button>
+          <button class="btn-outline" onclick="closeModal('action-modal'); exportDutyPDF('${escapeHtml(targetShop)}')">دوامات العمال</button>
+          <button class="btn-outline" onclick="closeModal('action-modal'); exportCalendarPDF('${escapeHtml(targetShop)}')">تقويم المدفوعات</button>
+          <button class="btn-primary" onclick="closeModal('action-modal'); exportAllPDF('${escapeHtml(targetShop)}')">الكل</button>
         </div>`;
       document.getElementById("action-modal").classList.remove("hidden");
     }
@@ -2588,6 +2800,8 @@
       if (loader) { loader.classList.add("fade-out"); setTimeout(() => loader.remove(), 300); }
 
       if (isAdminRoute()) {
+        const ov = document.getElementById("shutter-overlay");
+        if (ov) ov.classList.add("shutter-open");
         auth.onAuthStateChanged(async (user) => {
           if (user) {
             await loadFirestoreState(true);
