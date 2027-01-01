@@ -75,7 +75,6 @@
     }
     .hidden { display: none !important; }
 
-    /* Shutter Lock Overlay */
     #shutter-overlay {
       position: fixed; inset: 0; z-index: 9000;
       background: repeating-linear-gradient(
@@ -89,10 +88,7 @@
       transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
     }
-    #shutter-overlay.shutter-open {
-      transform: translateY(-105%);
-      pointer-events: none;
-    }
+    #shutter-overlay.shutter-open { transform: translateY(-105%); pointer-events: none; }
     .shutter-lock-btn {
       width: 96px; height: 96px; border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #fef08a 0%, #d4af37 55%, #92400e 100%);
@@ -123,9 +119,7 @@
       max-width: 1120px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .header-corner-left, .header-corner-right {
-      display: flex; align-items: center; gap: 7px; flex-shrink: 0;
-    }
+    .header-corner-left, .header-corner-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
     .brand { text-align: center; flex: 1; min-width: 0; }
     .brand h1 { font-size: 1.28rem; font-weight: 900; line-height: 1.2; color: #fef08a; }
     .brand p { font-size: 0.76rem; opacity: 0.96; font-variant-numeric: tabular-nums; direction: ltr; text-align: center; }
@@ -337,18 +331,9 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .settled-block {
-      margin-top: 12px; padding-top: 10px;
-      border-top: 1.5px dashed rgba(16, 185, 129, 0.45);
-    }
-    .settled-title {
-      font-size: 0.92rem; font-weight: 800; color: #10b981; margin-bottom: 8px;
-      display: flex; align-items: center; gap: 6px;
-    }
-    .cal-alert {
-      background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.5);
-      color: #fca5a5; border-radius: 12px; padding: 8px 12px; font-weight: 800; font-size: 0.84rem; margin-bottom: 10px;
-    }
+    .settled-block { margin-top: 12px; padding-top: 10px; border-top: 1.5px dashed rgba(16, 185, 129, 0.45); }
+    .settled-title { font-size: 0.92rem; font-weight: 800; color: #10b981; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .cal-alert { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; border-radius: 12px; padding: 8px 12px; font-weight: 800; font-size: 0.84rem; margin-bottom: 10px; }
     .due-badge { padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
     .due-red { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
     .due-ok { background: rgba(16, 185, 129, 0.2); color: #34d399; }
@@ -407,7 +392,6 @@
     <div style="font-weight:800;font-size:1.15rem;">بقالاتي</div>
   </div>
 
-  <!-- Shutter Lock Overlay -->
   <div id="shutter-overlay">
     <div class="shutter-brand">بقالاتي</div>
     <button type="button" class="shutter-lock-btn" aria-label="قفل" onclick="handleShutterTripleClick()">🔒</button>
@@ -2413,6 +2397,9 @@
           <div class="field"><label>فتح</label><input type="time" data-sh-open="${escapeHtml(s.id)}" value="${escapeHtml(s.openTime || "07:00")}" ${s.is24h ? "disabled" : ""} /></div>
           <div class="field"><label>إغلاق</label><input type="time" data-sh-close="${escapeHtml(s.id)}" value="${escapeHtml(s.closeTime || "23:59")}" ${s.is24h ? "disabled" : ""} /></div>
         </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+          <button type="button" class="btn-danger btn-sm" ${state.shops.length <= 1 ? "disabled" : ""} onclick="deleteShopAdmin('${escapeHtml(s.id)}')">حذف البقالة</button>
+        </div>
       </div>`).join("");
       document.getElementById("aextra-shops").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">البقالات</h3>${addForm}${cards}<button class="btn-primary" onclick="saveShopsAdmin()">حفظ</button>`;
     }
@@ -2436,6 +2423,20 @@
       await saveSettingsDoc();
       renderAdminShopsTab();
       toast("تمت الإضافة");
+    }
+    async function deleteShopAdmin(shopId) {
+      if (currentRole !== "admin") return;
+      if (state.shops.length <= 1) return toast("يجب بقاء بقالة واحدة على الأقل");
+      const target = state.shops.find((s) => s.id === shopId);
+      if (!target) return;
+      if (!confirm(`حذف "${target.name}"؟`)) return;
+      state.shops = state.shops.filter((s) => s.id !== shopId);
+      if (activeShopId === shopId) activeShopId = "all";
+      await saveSettingsDoc();
+      await writeAudit("حذف بقالة", target.name);
+      renderAdminShopsTab();
+      renderBranchBar();
+      toast("تم الحذف");
     }
     async function saveShopsAdmin() {
       state.shops.forEach((s) => {
@@ -2516,13 +2517,6 @@
         .meta-pills{display:flex;flex-direction:column;gap:4px;font-size:12px;direction:ltr;text-align:left}
         .meta-pill{background:rgba(255,255,255,.12);border:1px solid rgba(212,175,55,.45);border-radius:8px;padding:3px 10px;color:#fef08a;font-weight:700}
         .body{padding:18px 22px}
-        .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
-        .kpi{border:1.5px solid #d4af37;border-radius:14px;padding:12px 14px;background:#fcfaf4}
-        .kpi .lbl{font-size:12px;color:#475569;font-weight:700}
-        .kpi .val{font-size:20px;font-weight:900;color:#064e3b;margin-top:4px;font-variant-numeric:tabular-nums}
-        .kpi .note{font-size:11px;color:#64748b;margin-top:2px}
-        .chart-card{border:1px solid #cbd5e1;border-radius:14px;padding:14px;margin-bottom:16px;background:#f8fafc}
-        .chart-title{font-weight:800;color:#064e3b;margin-bottom:10px;font-size:14px}
         h2{font-size:16px;margin:16px 0 8px;color:#064e3b;border-bottom:2px solid #d4af37;padding-bottom:4px}
         table{width:100%;border-collapse:collapse;margin-top:6px;margin-bottom:14px}
         th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
@@ -2545,9 +2539,7 @@
             <span class="meta-pill">${escapeHtml(timeTxt)}</span>
           </div>
         </div>
-        <div class="body">
-          ${bodyHtml}
-        </div>
+        <div class="body">${bodyHtml}</div>
         <div class="footer"><span>${escapeHtml(footerLabel)}</span><span>${escapeHtml(gDate)}</span></div>
       </div></body></html>`;
     }
