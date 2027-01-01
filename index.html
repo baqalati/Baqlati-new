@@ -131,12 +131,6 @@
     }
 
     .container { width: 100%; max-width: 1120px; margin: 14px auto; padding: 0 12px 26px; }
-    .currency-note {
-      display: inline-block; font-size: 0.78rem; font-weight: 800;
-      color: var(--text-muted); margin-bottom: 8px;
-      background: rgba(212, 175, 55, 0.12); border: 1px solid var(--border-soft);
-      padding: 3px 10px; border-radius: 999px;
-    }
     .card {
       background: var(--card-bg); border: 1px solid var(--border-soft);
       border-radius: 18px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px;
@@ -421,8 +415,6 @@
   </header>
 
   <main class="container">
-    <div style="text-align:left;"><span class="currency-note">جميع المبالغ بالريال</span></div>
-
     <section id="view-home">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
@@ -461,7 +453,6 @@
           <p id="ws-sub" class="sub"></p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <span id="ws-badge" class="role-badge hidden"></span>
           <button id="btn-ws-pdf" class="btn-outline btn-sm" style="color:#fef08a;border-color:rgba(212,175,55,0.55);" onclick="openPdfSelectionModal()">📄 تصدير PDF</button>
           <button id="btn-ws-admin-full" class="btn-primary btn-sm hidden" onclick="openAdminExtra('permissions')">⚙️ إعدادات المدير</button>
         </div>
@@ -1204,16 +1195,14 @@
 
     function renderWorkspace() {
       const titleEl = document.getElementById("ws-title"), subEl = document.getElementById("ws-sub");
-      const badgeEl = document.getElementById("ws-badge"), greetEl = document.getElementById("ws-greeting");
+      const greetEl = document.getElementById("ws-greeting");
       const isOwner = currentRole === "owner", isAdmin = currentRole === "admin";
 
       greetEl.classList.add("hidden");
-      badgeEl.classList.add("hidden");
       if (isOwner) {
         const kName = sanitizeActorLabel(state.kafilName, "owner");
         if (state.kafilGreeting) { greetEl.textContent = `${state.kafilGreeting} — ${kName}`; greetEl.classList.remove("hidden"); }
         titleEl.textContent = "صفحة الكفيل"; subEl.textContent = "متابعة الفروع والأداء والديون";
-        badgeEl.textContent = "للعرض فقط"; badgeEl.className = "role-badge badge-view"; badgeEl.classList.remove("hidden");
       } else if (isAdmin) {
         titleEl.textContent = "صفحة المدير"; subEl.textContent = "إدارة الفروع";
       } else {
@@ -1570,7 +1559,7 @@
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <h3 style="font-weight:800;">الأرقام</h3>
-            <button class="btn-outline btn-sm" onclick="exportNumbersPDF('${escapeHtml(pdfShopArg)}','all')">📄 تقرير الأرقام PDF</button>
+            <button class="btn-outline btn-sm" onclick="exportNumbersPDF('${escapeHtml(pdfShopArg)}','all')">📄 PDF</button>
           </div>
           <div class="analytics-box">
             <div class="analytics-cell"><span class="lbl">الإجمالي</span><div class="val">${all.length}</div></div>
@@ -1584,7 +1573,7 @@
             <button class="btn-outline tab-btn ${activeNumbersTab === "company" ? "active" : ""}" onclick="activeNumbersTab='company'; renderWorkspaceNumbers();">الشركات (${companiesCnt})</button>
             <button class="btn-outline tab-btn ${activeNumbersTab === "customer" ? "active" : ""}" onclick="activeNumbersTab='customer'; renderWorkspaceNumbers();">الزبائن (${customersCnt})</button>
           </div>
-          <input placeholder="بحث بالاسم أو الرقم..." value="${escapeHtml(numbersSearch)}" oninput="numbersSearch=this.value; renderWorkspaceNumbers();" style="margin-bottom:10px;" />
+          <input placeholder="بحث..." value="${escapeHtml(numbersSearch)}" oninput="numbersSearch=this.value; renderWorkspaceNumbers();" style="margin-bottom:10px;" />
           ${addForm}
           ${sectionsHtml}
         </div>`;
@@ -1736,7 +1725,7 @@
       return `<div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
           <h4 style="font-weight:800;">${escapeHtml(shop.name)} — ${fmt(shopTotal)}</h4>
-          <button class="btn-outline btn-sm" onclick="exportCompanyDebtsPDF('${escapeHtml(shop.id)}')">📄 تقرير ديون الشركات PDF</button>
+          <button class="btn-outline btn-sm" onclick="exportCompanyDebtsPDF('${escapeHtml(shop.id)}')">📄 PDF</button>
         </div>
         ${buildSharikatAnalytics(scopedRows)}
         ${buildDebtTrendChart(scopedRows, "حركة ديون الشركات")}
@@ -2093,12 +2082,919 @@
       const laborCost = state.duty.filter((w) => shopIds.has(w.shopId)).reduce((a, w) => a + safeNum(w.salary) + safeNum(w.gosi) + safeNum(w.medical) + (safeNum(w.annualFees) / 12) + safeNum(w.housing), 0);
       const laborPct = actualMonthSales > 0 ? (laborCost / actualMonthSales) * 100 : 0;
       const rentElecCost = state.obligations.filter((o) => shopIds.has(o.shopId) && /إيجار|كهرباء|كراء|ايجار/.test(String(o.name || ""))).reduce((a, o) => a + (o.cycle === "yearly" ? safeNum(o.amount) / 12 : safeNum(o.amount)), 0);
-      const rentElecPct = actualMonthSales > 0 ? (rentElecCost / actualMonthSales) * 100 : 0;
+      const rentElecPct = actualMonthSales > 0 ? (rentElecCost / actualMonthSales) * 10
+  const colorRange = (v, min, max) => (v >= min && v <= max) ? "c-green" : (v >= min - 1.5 && v <= max + 1.5) ? "c-orange" : "c-red";
+  const paceAlert = (reqMonthSales > actualMonthSales && remainingDays > 0)
+    ? `<div class="perf-alert-red">${fmt(Math.ceil((reqMonthSales - actualMonthSales) / remainingDays))} / ${remainingDays}</div>`
+    : "";
+
+  let aboveCnt = 0;
+  const perShopRows = shops.map((s) => {
+    const sOb = calcMonthlyOb(s.id);
+    const sReqDay = totalDays > 0 ? (sOb / margin) / totalDays : 0;
+    const sActDay = state.iqfals.filter((r) => r.shopId === s.id && String(r.date || "").startsWith(ym)).reduce((a, r) => a + computeIqfal(s, r).total, 0) / dayOfMonth;
+    if (sActDay >= sReqDay) aboveCnt += 1;
+    return `<div class="perf-row"><strong style="color:#f1f5f9;">${escapeHtml(s.name)}</strong><span class="muted">${fmtNum(Math.round(sReqDay))}</span><strong class="${sActDay >= sReqDay ? "c-green" : "c-red"}">${fmtNum(Math.round(sActDay))}</strong></div>`;
+  }).join("");
+
+  const allScopedIq = state.iqfals.filter((r) => shopIds.has(r.shopId));
+  const series = perfPeriodMode === "weekly"
+    ? ["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"].map((lbl, idx) => {
+        const val = monthRecs.filter((_, i) => i % 7 === idx).reduce((a, r) => a + computeIqfal(shopById(r.shopId), r).total, 0);
+        return { lbl, val };
+      })
+    : (() => {
+        const map = new Map();
+        allScopedIq.forEach((r) => {
+          const k = String(r.date || "").slice(0, 7);
+          if (!k) return;
+          map.set(k, (map.get(k) || 0) + computeIqfal(shopById(r.shopId), r).total);
+        });
+        return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-6).map(([lbl, val]) => ({ lbl, val }));
+      })();
+  const maxSer = Math.max(1, ...series.map((x) => x.val));
+  const chartHtml = `<div class="chart-box" style="margin-top:10px;">
+    <div class="chart-top">
+      <strong>📊</strong>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-sm ${perfPeriodMode === "monthly" ? "btn-primary" : "btn-outline"}" onclick="perfPeriodMode='monthly'; renderPerformanceDashboard();">شهري</button>
+        <button class="btn-sm ${perfPeriodMode === "weekly" ? "btn-primary" : "btn-outline"}" onclick="perfPeriodMode='weekly'; renderPerformanceDashboard();">أسبوعي</button>
+      </div>
+    </div>
+    <div class="chart-bars">${series.map((pt) => `<div class="chart-col"><div class="chart-pair"><div class="bar-pay" style="width:24px;height:${Math.max(4, Math.round((pt.val / maxSer) * 86))}px;"></div></div><span class="chart-lbl">${escapeHtml(pt.lbl)}</span></div>`).join("") || `<p class="muted" style="grid-column:1/-1;text-align:center;">0</p>`}</div>
+  </div>`;
+
+  document.getElementById("ws-section-content").innerHTML = `
+    <div class="perf-shell">
+      <div class="perf-header"><h2>📊 لوحة الأداء</h2><span class="muted" style="direction:ltr;">${escapeHtml(ym)} | ${escapeHtml(formatHijriDate123())}</span></div>
+      <div class="perf-card">
+        <div class="perf-big-sales">${fmtNum(Math.round(actualMonthSales))}</div>
+        <div class="perf-row" style="margin-top:8px;"><span>المطلوب</span><strong>${fmtNum(Math.round(reqMonthSales))}</strong></div>
+        <div class="perf-track"><div class="perf-fill" style="width:${barPct.toFixed(1)}%"></div><div class="perf-be-marker" style="inset-inline-start:${beMarkerPct.toFixed(1)}%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:0.9rem;"><span>التعادل</span><span class="${bePct >= 100 ? "c-green" : "c-orange"}">${bePct}%</span></div>
+        <div class="perf-row" style="margin-top:10px;"><span>الربح</span><strong style="font-size:1.25rem;" class="${estProfit >= 0 ? "c-green" : "c-red"}">${fmtNum(Math.round(estProfit))}</strong></div>
+        ${paceAlert}
+        ${chartHtml}
+      </div>
+      <div class="perf-card">
+        <table class="perf-ind-table">
+          <tr><td class="perf-ind-name">العمال</td><td class="perf-ind-val ${colorRange(laborPct, ind.laborMin, ind.laborMax)}">${laborPct.toFixed(1)}%</td><td class="perf-ind-limit">${ind.laborMin}-${ind.laborMax}%</td></tr>
+          <tr><td class="perf-ind-name">الإيجار والكهرباء</td><td class="perf-ind-val ${colorRange(rentElecPct, ind.rentElecMin, ind.rentElecMax)}">${rentElecPct.toFixed(1)}%</td><td class="perf-ind-limit">${ind.rentElecMin}-${ind.rentElecMax}%</td></tr>
+          <tr><td class="perf-ind-name">الهالك</td><td class="perf-ind-val ${wastePct <= ind.wasteMax ? "c-green" : "c-red"}">${wastePct.toFixed(1)}%</td><td class="perf-ind-limit">${ind.wasteMax}%</td></tr>
+          <tr><td class="perf-ind-name">الهامش</td><td class="perf-ind-val ${colorRange(ind.profitMargin, ind.marginMin, ind.marginMax)}">${ind.profitMargin}%</td><td class="perf-ind-limit">${ind.marginMin}-${ind.marginMax}%</td></tr>
+          <tr><td class="perf-ind-name">اليومي</td><td class="perf-ind-val c-green">${fmtNum(Math.round(actualDailyAvg))}</td><td class="perf-ind-limit">${fmtNum(Math.round(reqDailySales))}</td></tr>
+        </table>
+      </div>
+      <div class="perf-card">${perShopRows}<div style="text-align:right;margin-top:8px;font-weight:800;" class="${aboveCnt === shops.length ? "c-green" : "c-orange"}">${aboveCnt} / ${shops.length}</div></div>
+    </div>`;
+}
+
+function openAddEntityModal(type, shopId) {
+  if (!canEditShop(shopId)) return toast("غير مسموح");
+  document.getElementById("action-title").textContent = type === "customer" ? "+ زبون" : "+ شركة";
+  document.getElementById("action-body").innerHTML = `
+    <div class="field"><label>الاسم</label><input id="act-name" /></div>
+    <div class="field"><label>رقم الجوال</label><input id="act-phone" dir="ltr" /></div>
+    <div class="field"><label>المبلغ</label><input type="number" step="0.01" id="act-amt" placeholder="0" /></div>
+    <button class="btn-primary" style="width:100%" onclick="submitAddEntity('${escapeHtml(type)}','${escapeHtml(shopId)}')">حفظ</button>`;
+  document.getElementById("action-modal").classList.remove("hidden");
+}
+async function submitAddEntity(type, shopId) {
+  const name = document.getElementById("act-name").value.trim();
+  if (!name) return toast("أدخل الاسم");
+  const phone = normalizeDigits(document.getElementById("act-phone")?.value || "").trim();
+  const amt = safeNum(document.getElementById("act-amt").value), today = saudiTodayKey();
+  if (type === "customer") {
+    const p = { shopId, name, phone, amount: amt, date: today, history: [{ date: today, amount: amt, note: "إضافة" }] };
+    const ref = await db.collection(COL.CUSTOMER_DEBTS).add(p);
+    state.customerDebts.push({ id: ref.id, ...p });
+  } else {
+    const p = { shopId, companyName: name, phone, amount: amt, date: today, history: [{ date: today, amount: amt, note: "إضافة" }] };
+    const ref = await db.collection(COL.COMPANY_DEBTS).add(p);
+    state.companyDebts.push({ id: ref.id, ...p });
+  }
+  closeModal("action-modal");
+  renderWorkspace();
+  toast("تم الحفظ");
+}
+
+function openDebtAdjustModal(type, id, mode) {
+  const rec = (type === "customer" ? state.customerDebts : state.companyDebts).find((x) => x.id === id);
+  if (!rec || !canEditShop(rec.shopId)) return toast("غير مسموح");
+  document.getElementById("action-title").textContent = mode === "add" ? "+ دين" : "- سداد";
+  const methodSel = (type === "customer" && mode === "pay") ? `<div class="field"><label>الطريقة</label><select id="adj-method"><option value="cash">كاش</option><option value="shabaka">شبكة</option></select></div>` : "";
+  document.getElementById("action-body").innerHTML = `<div class="field"><label>المبلغ</label><input type="number" step="0.01" id="adj-amt" placeholder="0" /></div>${methodSel}<button class="btn-primary" style="width:100%" onclick="submitDebtAdjust('${escapeHtml(type)}','${escapeHtml(id)}','${escapeHtml(mode)}')">تأكيد</button>`;
+  document.getElementById("action-modal").classList.remove("hidden");
+}
+async function submitDebtAdjust(type, id, mode) {
+  const col = type === "customer" ? COL.CUSTOMER_DEBTS : COL.COMPANY_DEBTS;
+  const arr = type === "customer" ? state.customerDebts : state.companyDebts;
+  const rec = arr.find((x) => x.id === id);
+  if (!rec) return;
+  const amt = safeNum(document.getElementById("adj-amt").value);
+  if (amt <= 0) return toast("أدخل المبلغ");
+  const delta = mode === "add" ? amt : -amt, today = saudiTodayKey();
+  const method = document.getElementById("adj-method")?.value || "cash";
+  const history = [...(rec.history || []), { date: today, amount: delta, method, note: mode === "add" ? "دين" : "سداد" }];
+  const nextAmt = Math.max(0, safeNum(rec.amount) + delta);
+  await db.collection(col).doc(id).set({ amount: nextAmt, history, date: today }, { merge: true });
+  rec.amount = nextAmt; rec.history = history; rec.date = today;
+  closeModal("action-modal");
+  renderWorkspace();
+  toast(nextAmt === 0 ? "تم السداد بالكامل" : "تم التحديث");
+}
+
+function openHistoryModal(type, id) {
+  const rec = (type === "customer" ? state.customerDebts : state.companyDebts).find((x) => x.id === id);
+  if (!rec) return;
+  const rows = (rec.history || []).map((h) => `<tr><td>${escapeHtml(h.date || "0")}</td><td>${fmt(h.amount)}</td><td>${h.method === "shabaka" ? "شبكة" : "كاش"}</td></tr>`).join("");
+  document.getElementById("history-title").textContent = rec.name || rec.companyName || "";
+  document.getElementById("history-body").innerHTML = `<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th></tr></thead><tbody>${rows || `<tr><td colspan="3" class="muted">0</td></tr>`}</tbody></table></div>`;
+  document.getElementById("history-modal").classList.remove("hidden");
+}
+async function confirmDeleteRecord(type, id) {
+  if (currentRole !== "admin" || !confirm("حذف؟")) return;
+  const col = type === "customer" ? COL.CUSTOMER_DEBTS : COL.COMPANY_DEBTS;
+  await db.collection(col).doc(id).delete();
+  if (type === "customer") state.customerDebts = state.customerDebts.filter((x) => x.id !== id);
+  else state.companyDebts = state.companyDebts.filter((x) => x.id !== id);
+  renderWorkspace();
+}
+
+function openAdminExtra(tab) { if (currentRole !== "admin") return; navigate("admin-extra"); switchAdminExtraTab(tab); }
+function switchAdminExtraTab(tab) {
+  document.querySelectorAll("[data-atab]").forEach((b) => b.classList.toggle("active", b.dataset.atab === tab));
+  ["permissions","indicators","kafilCosts","cashiers","shops","banners","months"].forEach((t) => document.getElementById(`aextra-${t}`).classList.add("hidden"));
+  document.getElementById(`aextra-${tab}`).classList.remove("hidden");
+  if (tab === "permissions") renderAdminPermissionsTab();
+  if (tab === "indicators") renderAdminIndicatorsTab();
+  if (tab === "kafilCosts") renderAdminKafilCostsTab();
+  if (tab === "cashiers") renderAdminCashiersTab();
+  if (tab === "shops") renderAdminShopsTab();
+  if (tab === "banners") renderAdminBannersTab();
+  if (tab === "months") renderAdminMonthsTab();
+}
+
+function renderAdminPermissionsTab() {
+  const subTabs = [["visitor", "الزائر"], ["owner", "الكفيل"], ["cashier", "الكاشير"]];
+  const items = PERM_GROUPS[activePermSubTab] || PERM_GROUPS.visitor;
+  document.getElementById("aextra-permissions").innerHTML = `
+    <h3 style="font-weight:800;margin-bottom:8px;">الصلاحيات</h3>
+    <div class="tabs">${subTabs.map(([k, lbl]) => `<button class="btn-outline tab-btn ${activePermSubTab === k ? "active" : ""}" onclick="activePermSubTab='${k}'; renderAdminPermissionsTab();">${lbl}</button>`).join("")}</div>
+    ${items.map(([key, label]) => `<label class="check-row" style="justify-content:space-between;border-bottom:1px solid var(--border-soft);padding:8px 0;"><span>${escapeHtml(label)}</span><input type="checkbox" ${hasPerm(key) ? "checked" : ""} onchange="togglePermissionAdmin('${escapeHtml(key)}', this.checked)" /></label>`).join("")}`;
+}
+async function togglePermissionAdmin(key, val) {
+  state.permissions = { ...DEFAULT_PERMISSIONS, ...(state.permissions || {}), [key]: Boolean(val) };
+  await saveSettingsDoc();
+  toast("تم الحفظ");
+}
+
+function renderAdminIndicatorsTab() {
+  const ind = { ...DEFAULT_INDICATORS, ...(state.indicators || {}) };
+  document.getElementById("aextra-indicators").innerHTML = `
+    <h3 style="font-weight:800;margin-bottom:10px;">حدود المؤشرات</h3>
+    <div class="grid-2">
+      <div class="field"><label>الهامش (%)</label><input type="number" step="0.1" id="ind-pm" value="${ind.profitMargin}" /></div>
+      <div class="field"><label>الهالك (%)</label><input type="number" step="0.1" id="ind-wm" value="${ind.wasteMax}" /></div>
+      <div class="field"><label>العمال - أدنى (%)</label><input type="number" step="0.1" id="ind-lmin" value="${ind.laborMin}" /></div>
+      <div class="field"><label>العمال - أعلى (%)</label><input type="number" step="0.1" id="ind-lmax" value="${ind.laborMax}" /></div>
+      <div class="field"><label>الإيجار والكهرباء - أدنى (%)</label><input type="number" step="0.1" id="ind-rmin" value="${ind.rentElecMin}" /></div>
+      <div class="field"><label>الإيجار والكهرباء - أعلى (%)</label><input type="number" step="0.1" id="ind-rmax" value="${ind.rentElecMax}" /></div>
+      <div class="field"><label>الهامش - أدنى (%)</label><input type="number" step="0.1" id="ind-mmin" value="${ind.marginMin}" /></div>
+      <div class="field"><label>الهامش - أعلى (%)</label><input type="number" step="0.1" id="ind-mmax" value="${ind.marginMax}" /></div>
+    </div>
+    <button class="btn-primary" style="width:100%" onclick="saveAdminIndicators()">حفظ</button>`;
+}
+async function saveAdminIndicators() {
+  state.indicators = {
+    profitMargin: safeNum(document.getElementById("ind-pm").value, 15),
+    wasteMax: safeNum(document.getElementById("ind-wm").value, 2),
+    laborMin: safeNum(document.getElementById("ind-lmin").value, 8),
+    laborMax: safeNum(document.getElementById("ind-lmax").value, 12),
+    rentElecMin: safeNum(document.getElementById("ind-rmin").value, 3),
+    rentElecMax: safeNum(document.getElementById("ind-rmax").value, 5),
+    marginMin: safeNum(document.getElementById("ind-mmin").value, 12),
+    marginMax: safeNum(document.getElementById("ind-mmax").value, 18)
+  };
+  await saveSettingsDoc();
+  toast("تم الحفظ");
+}
+
+function renderAdminKafilCostsTab() {
+  const cards = state.duty.map((w) => `
+    <div class="item-card">
+      <strong>${escapeHtml(w.name)}</strong> <span class="muted">${escapeHtml(shopName(w.shopId))}</span>
+      <div class="grid-3" style="margin-top:8px;">
+        <div class="field"><label>الراتب</label><input type="number" id="kc-sal-${escapeHtml(w.id)}" value="${inputVal(w.salary)}" placeholder="0" /></div>
+        <div class="field"><label>تأمينات</label><input type="number" id="kc-gosi-${escapeHtml(w.id)}" value="${inputVal(w.gosi)}" placeholder="0" /></div>
+        <div class="field"><label>طبي</label><input type="number" id="kc-med-${escapeHtml(w.id)}" value="${inputVal(w.medical)}" placeholder="0" /></div>
+        <div class="field"><label>سنوي</label><input type="number" id="kc-ann-${escapeHtml(w.id)}" value="${inputVal(w.annualFees)}" placeholder="0" /></div>
+        <div class="field"><label>سكن</label><input type="number" id="kc-hs-${escapeHtml(w.id)}" value="${inputVal(w.housing)}" placeholder="0" /></div>
+      </div>
+      <button class="btn-primary btn-sm" onclick="saveWorkerCost('${escapeHtml(w.id)}')">حفظ</button>
+    </div>`).join("") || `<p class="muted">0</p>`;
+  document.getElementById("aextra-kafilCosts").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">تكاليف العمال</h3>${cards}`;
+}
+async function saveWorkerCost(id) {
+  const w = state.duty.find((x) => x.id === id);
+  if (!w) return;
+  const p = {
+    salary: safeNum(document.getElementById(`kc-sal-${id}`).value),
+    gosi: safeNum(document.getElementById(`kc-gosi-${id}`).value),
+    medical: safeNum(document.getElementById(`kc-med-${id}`).value),
+    annualFees: safeNum(document.getElementById(`kc-ann-${id}`).value),
+    housing: safeNum(document.getElementById(`kc-hs-${id}`).value)
+  };
+  await db.collection(COL.DUTY).doc(id).set(p, { merge: true });
+  Object.assign(w, p);
+  toast("تم الحفظ");
+}
+
+function renderAdminCashiersTab() {
+  document.getElementById("aextra-cashiers").innerHTML = `
+    <h3 style="font-weight:800;">الكاشير</h3>
+    <div class="grid-2" style="margin:8px 0;">
+      <input id="nc-name" placeholder="الاسم" />
+      <select id="nc-shop">${state.shops.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("")}</select>
+      <input id="nc-pin" maxlength="4" placeholder="PIN" />
+      <input id="nc-greet" placeholder="الترحيب" />
+    </div>
+    <button class="btn-primary" onclick="addCashierAdmin()">إضافة</button>
+    <div style="margin-top:10px;">${state.cashiers.map((c) => `<div class="list-row"><div><strong>${escapeHtml(c.name)}</strong> — ${escapeHtml(shopName(c.shopId))}${c.greeting ? `<div class="muted">${escapeHtml(c.greeting)}</div>` : ""}</div><button class="btn-danger btn-sm" onclick="delCashierAdmin('${escapeHtml(c.id)}')">حذف</button></div>`).join("")}</div>
+    <h3 style="font-weight:800;margin-top:16px;">الكفيل</h3>
+    <div class="grid-3" style="margin:8px 0;">
+      <input id="nk-name" value="${escapeHtml(state.kafilName || "صاحب المحلات")}" />
+      <input id="nk-greet" value="${escapeHtml(state.kafilGreeting || "")}" />
+      <input id="nk-pin" maxlength="5" placeholder="PIN" />
+    </div>
+    <button class="btn-primary" onclick="saveKafilAdmin()">حفظ</button>`;
+}
+async function addCashierAdmin() {
+  const name = document.getElementById("nc-name").value.trim();
+  const shopId = document.getElementById("nc-shop").value;
+  const pin = normalizeDigits(document.getElementById("nc-pin").value).trim();
+  const greeting = document.getElementById("nc-greet").value.trim();
+  if (!name || !/^\d{4}$/.test(pin)) return toast("أدخل الاسم و4 أرقام");
+  const pinHash = await sha256Hex(pin);
+  const ref = await db.collection(COL.CASHIERS).add({ name, shopId, pinHash, greeting });
+  state.cashiers.push({ id: ref.id, name, shopId, pinHash, greeting });
+  renderAdminCashiersTab();
+  toast("تمت الإضافة");
+}
+async function delCashierAdmin(id) {
+  if (!confirm("حذف؟")) return;
+  await db.collection(COL.CASHIERS).doc(id).delete();
+  state.cashiers = state.cashiers.filter((c) => c.id !== id);
+  renderAdminCashiersTab();
+}
+async function saveKafilAdmin() {
+  state.kafilName = document.getElementById("nk-name").value.trim() || "صاحب المحلات";
+  state.kafilGreeting = document.getElementById("nk-greet").value.trim();
+  const pin = normalizeDigits(document.getElementById("nk-pin").value).trim();
+  if (pin) {
+    if (!/^\d{5}$/.test(pin)) return toast("5 أرقام");
+    state.kafilPinHash = await sha256Hex(pin);
+  }
+  await saveSettingsDoc();
+  toast("تم الحفظ");
+}
+
+function renderAdminShopsTab() {
+  const addForm = `<div class="card">
+    <div class="grid-3">
+      <input id="new-shop-name" placeholder="الاسم" />
+      <input type="color" id="new-shop-color" value="#16a34a" />
+      <label class="check-row"><input type="checkbox" id="new-shop-taw" /> التوصيل</label>
+      <label class="check-row"><input type="checkbox" id="new-shop-24h" /> 24</label>
+      <input type="time" id="new-shop-open" value="07:00" />
+      <input type="time" id="new-shop-close" value="23:59" />
+    </div>
+    <button class="btn-primary" style="margin-top:8px;" onclick="addNewShopAdmin()">+ إضافة</button>
+  </div>`;
+  const cards = state.shops.map((s) => `<div class="item-card">
+    <div class="grid-2">
+      <input data-sh-name="${escapeHtml(s.id)}" value="${escapeHtml(s.name)}" />
+      <input type="color" data-sh-color="${escapeHtml(s.id)}" value="${escapeHtml(s.color || "#16a34a")}" />
+    </div>
+    <div class="grid-2" style="margin-top:6px;">
+      <label class="check-row"><input type="checkbox" data-sh-taw="${escapeHtml(s.id)}" ${s.tawseelEnabled ? "checked" : ""} /> التوصيل</label>
+      <label class="check-row"><input type="checkbox" data-sh-24h="${escapeHtml(s.id)}" ${s.is24h ? "checked" : ""} onchange="toggleShopTimeInputs('${escapeHtml(s.id)}', this.checked)" /> 24</label>
+    </div>
+    <div class="grid-2" style="margin-top:6px;" id="sh-times-${escapeHtml(s.id)}">
+      <div class="field"><label>فتح</label><input type="time" data-sh-open="${escapeHtml(s.id)}" value="${escapeHtml(s.openTime || "07:00")}" ${s.is24h ? "disabled" : ""} /></div>
+      <div class="field"><label>إغلاق</label><input type="time" data-sh-close="${escapeHtml(s.id)}" value="${escapeHtml(s.closeTime || "23:59")}" ${s.is24h ? "disabled" : ""} /></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+      <button type="button" class="btn-danger btn-sm" ${state.shops.length <= 1 ? "disabled" : ""} onclick="deleteShopAdmin('${escapeHtml(s.id)}')">حذف</button>
+    </div>
+  </div>`).join("");
+  document.getElementById("aextra-shops").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">البقالات</h3>${addForm}${cards}<button class="btn-primary" onclick="saveShopsAdmin()">حفظ</button>`;
+}
+function toggleShopTimeInputs(id, is24h) {
+  const op = document.querySelector(`[data-sh-open="${id}"]`);
+  const cl = document.querySelector(`[data-sh-close="${id}"]`);
+  if (op) op.disabled = Boolean(is24h);
+  if (cl) cl.disabled = Boolean(is24h);
+}
+async function addNewShopAdmin() {
+  const name = document.getElementById("new-shop-name").value.trim();
+  if (!name) return;
+  state.shops.push({
+    id: "s" + Date.now(), name,
+    color: document.getElementById("new-shop-color").value,
+    tawseelEnabled: document.getElementById("new-shop-taw").checked,
+    is24h: document.getElementById("new-shop-24h").checked,
+    openTime: document.getElementById("new-shop-open").value || "07:00",
+    closeTime: document.getElementById("new-shop-close").value || "23:59"
+  });
+  await saveSettingsDoc();
+  renderAdminShopsTab();
+  toast("تمت الإضافة");
+}
+async function deleteShopAdmin(shopId) {
+  if (currentRole !== "admin") return;
+  if (state.shops.length <= 1) return toast("1");
+  const target = state.shops.find((s) => s.id === shopId);
+  if (!target) return;
+  if (!confirm(`حذف "${target.name}"؟`)) return;
+  state.shops = state.shops.filter((s) => s.id !== shopId);
+  if (activeShopId === shopId) activeShopId = "all";
+  await saveSettingsDoc();
+  await writeAudit("حذف بقالة", target.name);
+  renderAdminShopsTab();
+  renderBranchBar();
+  toast("تم الحذف");
+}
+async function saveShopsAdmin() {
+  state.shops.forEach((s) => {
+    const nameEl = document.querySelector(`[data-sh-name="${s.id}"]`);
+    const colorEl = document.querySelector(`[data-sh-color="${s.id}"]`);
+    const tawEl = document.querySelector(`[data-sh-taw="${s.id}"]`);
+    const h24El = document.querySelector(`[data-sh-24h="${s.id}"]`);
+    const openEl = document.querySelector(`[data-sh-open="${s.id}"]`);
+    const closeEl = document.querySelector(`[data-sh-close="${s.id}"]`);
+    if (nameEl) s.name = nameEl.value.trim() || s.name;
+    if (colorEl) s.color = colorEl.value;
+    if (tawEl) s.tawseelEnabled = tawEl.checked;
+    if (h24El) s.is24h = h24El.checked;
+    if (openEl) s.openTime = openEl.value || "07:00";
+    if (closeEl) s.closeTime = closeEl.value || "23:59";
+  });
+  await saveSettingsDoc();
+  renderBranchBar();
+  toast("تم الحفظ");
+}
+
+function renderAdminBannersTab() {
+  const list = state.banners.map((b) => `<div class="banner-preview-card" style="background:${escapeHtml(b.color || "#065f46")};"><div><strong>${escapeHtml(b.text)}</strong></div><div style="display:flex;gap:6px;"><button class="btn-secondary btn-sm" onclick="toggleBannerAdmin('${escapeHtml(b.id)}')">${b.active ? "إيقاف" : "تفعيل"}</button><button class="btn-danger btn-sm" onclick="deleteBannerAdmin('${escapeHtml(b.id)}')">حذف</button></div></div>`).join("") || `<p class="muted">0</p>`;
+  document.getElementById("aextra-banners").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">البنرات</h3><div class="grid-3" style="margin-bottom:8px;"><input id="bn-text" /><select id="bn-color"><option value="#065f46">أخضر</option><option value="#b45309">ذهبي</option><option value="#0369a1">أزرق</option></select><select id="bn-style"><option value="simple">بسيط</option><option value="stars">✦</option><option value="moon">🌙</option></select></div><button class="btn-primary" style="margin-bottom:10px;" onclick="addBannerAdmin()">+ إضافة</button>${list}`;
+}
+async function addBannerAdmin() {
+  const text = document.getElementById("bn-text").value.trim();
+  if (!text) return;
+  const p = { text, color: document.getElementById("bn-color").value, style: document.getElementById("bn-style").value, active: true };
+  const ref = await db.collection(COL.BANNERS).add(p);
+  state.banners.unshift({ id: ref.id, ...p });
+  renderAdminBannersTab();
+  renderBanner();
+}
+async function toggleBannerAdmin(id) {
+  const b = state.banners.find((x) => x.id === id);
+  if (!b) return;
+  b.active = !b.active;
+  await db.collection(COL.BANNERS).doc(id).update({ active: b.active });
+  renderAdminBannersTab();
+  renderBanner();
+}
+async function deleteBannerAdmin(id) {
+  if (!confirm("حذف؟")) return;
+  await db.collection(COL.BANNERS).doc(id).delete();
+  state.banners = state.banners.filter((x) => x.id !== id);
+  renderAdminBannersTab();
+  renderBanner();
+}
+
+function renderAdminMonthsTab() {
+  const months = [...new Set([monthKey(), ...state.iqfals.map((r) => String(r.date || "").slice(0, 7)).filter(Boolean)])].sort().reverse();
+  document.getElementById("aextra-months").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">الأشهر</h3>` + months.map((m) => {
+    const closed = state.closedMonths.includes(m);
+    return `<div class="list-row"><strong>${escapeHtml(m)}</strong><button class="${closed ? "btn-primary" : "btn-danger"} btn-sm" onclick="toggleMonthAdmin('${escapeHtml(m)}')">${closed ? "فتح" : "إغلاق"}</button></div>`;
+  }).join("");
+}
+async function toggleMonthAdmin(m) {
+  state.closedMonths = state.closedMonths.includes(m) ? state.closedMonths.filter((x) => x !== m) : [...state.closedMonths, m];
+  await saveSettingsDoc();
+  renderAdminMonthsTab();
+}
+
+function buildTrendSvg(points, color = "#059669") {
+  if (!points || !points.length) {
+    return `<div class="trend-card"><svg viewBox="0 0 600 110" style="width:100%;height:auto;"><line x1="30" y1="82" x2="570" y2="82" stroke="#cbd5e1" stroke-width="1.5"/><text x="300" y="56" font-size="13" font-weight="700" text-anchor="middle" fill="#64748b">0</text></svg></div>`;
+  }
+  const w = 600, h = 135, padX = 36, padY = 26;
+  const maxVal = Math.max(1, ...points.map((p) => safeNum(p.val)));
+  const step = points.length > 1 ? (w - padX * 2) / (points.length - 1) : 0;
+  const coords = points.map((p, i) => {
+    const x = padX + i * step;
+    const y = h - padY - ((safeNum(p.val) / maxVal) * (h - padY * 2));
+    return { x, y, val: safeNum(p.val), lbl: String(p.lbl || "") };
+  });
+  const poly = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+  const area = `${padX},${h - padY} ${poly} ${coords[coords.length - 1].x.toFixed(1)},${h - padY}`;
+  const dots = coords.map((c) => `
+    <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#d4af37" stroke="#064e3b" stroke-width="1.8"/>
+    <text x="${c.x.toFixed(1)}" y="${(c.y - 8).toFixed(1)}" font-size="9.5" font-weight="700" text-anchor="middle" fill="#064e3b">${fmtNum(c.val)}</text>
+    <text x="${c.x.toFixed(1)}" y="${h - 6}" font-size="9" text-anchor="middle" fill="#475569">${escapeHtml(c.lbl)}</text>
+  `).join("");
+  return `<div class="trend-card"><svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;">
+    <polygon points="${area}" fill="rgba(16,185,129,0.10)"/>
+    <polyline fill="none" stroke="${color}" stroke-width="2.6" points="${poly}"/>
+    ${dots}
+  </svg></div>`;
+}
+
+function buildLuxuryPdfPagesHtml(title, shopNameLabel, periodLabel, pagesBodyArr) {
+  const now = new Date();
+  const weekday = new Intl.DateTimeFormat("ar-SA", { timeZone: "Asia/Riyadh", weekday: "long" }).format(now);
+  const gDate = toAsciiDigits(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", day: "2-digit", month: "2-digit", year: "numeric" }).format(now));
+  const hDate = formatHijriDate123(now);
+  const timeTxt = toAsciiDigits(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).format(now)).replace(/am/i, "ص").replace(/pm/i, "م");
+  const totalPages = Math.max(1, pagesBodyArr.length);
+
+  const pagesHtml = pagesBodyArr.map((bodyHtml, idx) => `
+    <section class="page${idx < totalPages - 1 ? " page-break" : ""}">
+      <div class="bismillah">بسم الله الرحمن الرحيم</div>
+      <div class="brand-strip">
+        <span class="brand-name">بقالاتي</span>
+        <span class="shop-tag">${escapeHtml(shopNameLabel)}</span>
+      </div>
+      <div class="hero">
+        <div class="hero-title">${escapeHtml(title)}</div>
+        <div class="hero-meta">${escapeHtml(weekday)} | ${escapeHtml(gDate)} | ${escapeHtml(hDate)} | ${escapeHtml(timeTxt)}${periodLabel ? ` | ${escapeHtml(periodLabel)}` : ""}</div>
+      </div>
+      <div class="body">${bodyHtml}</div>
+      <div class="footer"><span>صفحة ${idx + 1} من ${totalPages}</span></div>
+    </section>
+  `).join("");
+
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title><style>
+    *{box-sizing:border-box}
+    body{font-family:"Cairo","Tajawal",sans-serif;background:#f3efe6;color:#0f172a;margin:0;padding:14px}
+    .page{background:#fff;border:1.5px solid #d4af37;border-radius:16px;overflow:hidden;margin:0 auto 18px;max-width:920px;box-shadow:0 8px 24px rgba(6,78,59,.08)}
+    .page-break{page-break-after:always;break-after:page}
+    .bismillah{text-align:center;font-size:17px;font-weight:800;color:#064e3b;padding:9px 12px 3px;background:#faf6ee}
+    .brand-strip{display:flex;justify-content:space-between;align-items:center;padding:4px 18px 8px;background:#faf6ee;border-bottom:1px solid rgba(212,175,55,.35)}
+    .brand-name{font-size:16px;font-weight:900;color:#064e3b}
+    .shop-tag{font-size:13px;font-weight:800;color:#92400e;background:#fef3c7;padding:2px 10px;border-radius:999px;border:1px solid rgba(212,175,55,.55)}
+    .hero{background:linear-gradient(135deg,#042f24 0%,#064e3b 60%,#0f766e 100%);color:#fff;padding:13px 18px;border-bottom:2.5px solid #d4af37;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+    .hero-title{font-size:18px;font-weight:900;color:#fef08a}
+    .hero-meta{font-size:11.5px;color:#ecfdf5;direction:ltr;font-weight:700}
+    .body{padding:16px 18px}
+    .kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+    .kpi-card{background:#faf6ee;border:1px solid rgba(212,175,55,.55);border-radius:12px;padding:11px 12px;text-align:center}
+    .kpi-lbl{font-size:12px;font-weight:700;color:#475569}
+    .kpi-val{font-size:18px;font-weight:900;color:#064e3b;margin-top:3px;font-variant-numeric:tabular-nums}
+    .trend-card{border:1px solid #e2e8f0;border-radius:12px;padding:8px 10px;margin-bottom:12px;background:#fcfcfb}
+    .sec-title{font-size:14px;font-weight:900;color:#064e3b;margin:14px 0 6px;padding-bottom:4px;border-bottom:2px solid #d4af37}
+    table{width:100%;border-collapse:collapse;margin-bottom:10px}
+    th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+    th{background:#064e3b;color:#fef08a;font-weight:800}
+    tr:nth-child(even) td{background:#f8fafc}
+    .footer{background:#faf6ee;color:#064e3b;border-top:1.5px solid rgba(212,175,55,.55);padding:8px 18px;text-align:center;font-size:12px;font-weight:800}
+    @media print{body{background:#fff;padding:0}.page{border:none;box-shadow:none;margin:0;max-width:none;border-radius:0}}
+  </style></head><body>${pagesHtml}</body></html>`;
+}
+
+function openPrintWindow(html) {
+  const win = window.open("", "_blank");
+  if (!win) return toast("اسمح بالنوافذ المنبثقة");
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 350);
+}
+
+function getPdfScopedShops(shopId) {
+  if (currentRole === "cashier") return [shopById(sessionCashier.shopId)];
+  if (shopId === "all") return state.shops;
+  return [shopById(shopId)];
+}
+
+function buildIqfalPdfBlock(shops, mode = "today", value = "") {
+  const targetDate = mode === "date" && value ? value : saudiTodayKey();
+  const targetMonth = mode === "month" && value ? value : monthKey();
+  let totalSales = 0, totalInvoices = 0, totalSadad = 0;
+  const pts = [];
+  const rows = [];
+
+  shops.forEach((s) => {
+    if (mode === "month") {
+      const recs = state.iqfals
+        .filter((r) => r.shopId === s.id && String(r.date || "").startsWith(targetMonth))
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      recs.forEach((r) => {
+        const c = computeIqfal(s, r);
+        const sd = getDaySadad(s.id, r.date);
+        totalSales += c.total; totalInvoices += c.invoices; totalSadad += sd.total;
+        pts.push({ lbl: String(r.date).slice(5, 10), val: c.total });
+        rows.push(`<tr><td>${escapeHtml(s.name)}</td><td style="direction:ltr;">${escapeHtml(r.date)}</td><td>${fmt(c.total)}</td><td>${fmt(c.invoices)}</td><td>${fmt(sd.total)}</td></tr>`);
+      });
+    } else {
+      const rec = state.iqfals.find((r) => r.shopId === s.id && r.date === targetDate) || {};
+      const c = computeIqfal(s, rec);
+      const sd = getDaySadad(s.id, targetDate);
+      totalSales += c.total; totalInvoices += c.invoices; totalSadad += sd.total;
+      pts.push({ lbl: s.name.slice(0, 10), val: c.total });
+      rows.push(`<tr><td>${escapeHtml(s.name)}</td><td style="direction:ltr;">${escapeHtml(targetDate)}</td><td>${fmt(c.total)}</td><td>${fmt(c.invoices)}</td><td>${fmt(sd.total)}</td></tr>`);
+    }
+  });
+
+  const tableHtml = `<table><thead><tr><th>البقالة</th><th>التاريخ</th><th>المبيعات</th><th>الفواتير</th><th>السداد</th></tr></thead><tbody>${rows.join("") || `<tr><td colspan="5">0</td></tr>`}</tbody></table>`;
+  return `
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-lbl">المبيعات</div><div class="kpi-val">${fmt(totalSales)}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">الفواتير</div><div class="kpi-val">${fmt(totalInvoices)}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">السداد</div><div class="kpi-val">${fmt(totalSadad)}</div></div>
+    </div>
+    ${buildTrendSvg(pts, "#059669")}
+    ${tableHtml}`;
+}
+
+function exportIqfalPDF(shopId = "all", mode = "today", value = "") {
+  const shops = getPdfScopedShops(shopId);
+  const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+  const period = mode === "month" ? (value || monthKey()) : mode === "date" ? (value || saudiTodayKey()) : saudiTodayKey();
+  openPrintWindow(buildLuxuryPdfPagesHtml("التقفيل اليومي", label, period, [buildIqfalPdfBlock(shops, mode, value)]));
+}
+
+function getLastDebtDates(d) {
+  const hist = Array.isArray(d.history) ? d.history : [];
+  let lastAdd = "", lastPay = "";
+  hist.forEach((h) => {
+    const dt = String(h.date || "");
+    const amt = safeNum(h.amount);
+    if (amt > 0 && dt >= lastAdd) lastAdd = dt;
+    if (amt < 0 && dt >= lastPay) lastPay = dt;
+  });
+  return { lastAdd: lastAdd || d.date || "0", lastPay: lastPay || "0" };
+}
+
+function buildCustomerDebtsPdfBlock(shops) {
+  const ids = new Set(shops.map((s) => s.id));
+  const all = state.customerDebts.filter((d) => ids.has(d.shopId));
+  const active = all.filter((d) => safeNum(d.amount) > 0);
+  const settled = all.filter((d) => safeNum(d.amount) <= 0);
+  const total = active.reduce((a, d) => a + safeNum(d.amount), 0);
+  const pts = active.slice(0, 8).map((d) => ({ lbl: String(d.name || "").slice(0, 8), val: safeNum(d.amount) }));
+  const rows = all.map((d) => {
+    const dt = getLastDebtDates(d);
+    return `<tr><td>${escapeHtml(d.name || "زبون")}</td><td>${fmt(d.amount)}</td><td style="direction:ltr;">${escapeHtml(dt.lastAdd)}</td><td style="direction:ltr;">${escapeHtml(dt.lastPay)}</td></tr>`;
+  }).join("") || `<tr><td colspan="4">0</td></tr>`;
+  return `
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-lbl">إجمالي الديون</div><div class="kpi-val">${fmt(total)}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">الزبائن النشطون</div><div class="kpi-val">${active.length}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">تم السداد</div><div class="kpi-val">${settled.length}</div></div>
+    </div>
+    ${buildTrendSvg(pts, "#0f766e")}
+    <table><thead><tr><th>الاسم</th><th>المبلغ</th><th>آخر زيادة في الدين</th><th>آخر سداد</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function exportCustomerDebtsPDF(shopId = "all") {
+  const shops = getPdfScopedShops(shopId);
+  const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+  openPrintWindow(buildLuxuryPdfPagesHtml("ديون الزبائن", label, saudiTodayKey(), [buildCustomerDebtsPdfBlock(shops)]));
+}
+
+function buildCompanyDebtsPdfBlock(shops) {
+  const ids = new Set(shops.map((s) => s.id));
+  const all = state.companyDebts.filter((d) => ids.has(d.shopId));
+  const active = all.filter((d) => safeNum(d.amount) > 0);
+  const settled = all.filter((d) => safeNum(d.amount) <= 0);
+  const total = active.reduce((a, d) => a + safeNum(d.amount), 0);
+  const pts = active.slice(0, 8).map((d) => ({ lbl: String(d.companyName || "").slice(0, 8), val: safeNum(d.amount) }));
+  const rows = all.map((d) => {
+    const dt = getLastDebtDates(d);
+    return `<tr><td>${escapeHtml(d.companyName || "شركة")}</td><td>${fmt(d.amount)}</td><td style="direction:ltr;">${escapeHtml(dt.lastAdd)}</td><td style="direction:ltr;">${escapeHtml(dt.lastPay)}</td></tr>`;
+  }).join("") || `<tr><td colspan="4">0</td></tr>`;
+  return `
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-lbl">إجمالي الديون</div><div class="kpi-val">${fmt(total)}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">الشركات النشطة</div><div class="kpi-val">${active.length}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">تم السداد</div><div class="kpi-val">${settled.length}</div></div>
+    </div>
+    ${buildTrendSvg(pts, "#064e3b")}
+    <table><thead><tr><th>الاسم</th><th>المبلغ</th><th>آخر زيادة في الدين</th><th>آخر سداد</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function exportCompanyDebtsPDF(shopId = "all") {
+  const shops = getPdfScopedShops(shopId);
+  const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+  openPrintWindow(buildLuxuryPdfPagesHtml("ديون الشركات", label, saudiTodayKey(), [buildCompanyDebtsPdfBlock(shops)]));
+}
+
+function buildNumbersPdfBlock(shops, category = "all") {
+  const allowedIds = new Set(shops.map((s) => s.id));
+  const all = getAllNumbersUnified().filter((x) => allowedIds.has(x.shopId));
+  const cust = all.filter((x) => x.type === "customer");
+  const comp = all.filter((x) => x.type === "company");
+  const work = all.filter((x) => x.type === "worker");
+
+  const makeTbl = (heading, rows) => `<div class="sec-title">${heading}</div><table><thead><tr><th>الاسم</th><th>الرقم</th></tr></thead><tbody>${rows.map((x) => `<tr><td>${escapeHtml(x.name)}</td><td style="direction:ltr;">${escapeHtml(x.phone)}</td></tr>`).join("") || `<tr><td colspan="2">0</td></tr>`}</tbody></table>`;
+  const pts = [
+    { lbl: "الزبائن", val: cust.length },
+    { lbl: "المناديب", val: comp.length },
+    { lbl: "العمال", val: work.length }
+  ];
+  let tablesHtml = "";
+  if (category === "customer") tablesHtml = makeTbl("أرقام الزبائن", cust);
+  else if (category === "company") tablesHtml = makeTbl("أرقام المناديب", comp);
+  else if (category === "worker") tablesHtml = makeTbl("أرقام العمال", work);
+  else tablesHtml = makeTbl("أرقام الزبائن", cust) + makeTbl("أرقام المناديب", comp) + makeTbl("أرقام العمال", work);
+
+  return `
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-lbl">أرقام الزبائن</div><div class="kpi-val">${cust.length}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">أرقام المناديب</div><div class="kpi-val">${comp.length}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">أرقام العمال</div><div class="kpi-val">${work.length}</div></div>
+    </div>
+    ${buildTrendSvg(pts, "#0f766e")}
+    ${tablesHtml}`;
+}
+
+function exportNumbersPDF(shopId = "all", category = "all") {
+  const shops = getPdfScopedShops(shopId);
+  const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+  openPrintWindow(buildLuxuryPdfPagesHtml("الأرقام", label, saudiTodayKey(), [buildNumbersPdfBlock(shops, category)]));
+}
+
+function buildObligationsPdfBlock(shops) {
+  const ids = new Set(shops.map((s) => s.id));
+  const rows = state.obligations.filter((o) => ids.has(o.shopId));
+  const monthlyRows = rows.filter((o) => o.cycle !== "yearly");
+  const yearlyRows = rows.filter((o) => o.cycle === "yearly");
+  const monthlyTotal = rows.reduce((a, o) => a + (o.cycle === "yearly" ? safeNum(o.amount) / 12 : safeNum(o.amount)), 0);
+  const pts = rows.slice(0, 8).map((o) => ({ lbl: String(o.name || "").slice(0, 8), val: safeNum(o.amount) }));
+  const trs = rows.map((o) => `<tr><td>${escapeHtml(o.name)}</td><td>${o.cycle === "yearly" ? "سنوي" : "شهري"}</td><td>${fmt(o.amount)}</td></tr>`).join("") || `<tr><td colspan="3">0</td></tr>`;
+  return `
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-lbl">الإجمالي الشهري</div><div class="kpi-val">${fmt(monthlyTotal)}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">الالتزامات الشهرية</div><div class="kpi-val">${monthlyRows.length}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">الالتزامات السنوية</div><div class="kpi-val">${yearlyRows.length}</div></div>
+    </div>
+    ${buildTrendSvg(pts, "#064e3b")}
+    <table><thead><tr><th>الاسم</th><th>الدورة</th><th>المبلغ</th></tr></thead><tbody>${trs}</tbody></table>`;
+}
+
+function exportObligationsPDF(shopId = "all") {
+  const shops = getPdfScopedShops(shopId);
+  const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+  openPrintWindow(buildLuxuryPdfPagesHtml("الالتزامات", label, saudiTodayKey(), [buildObligationsPdfBlock(shops)]));
+}
+
+function buildDutyPdfBlock(shops) {
+  const ids = new Set(shops.map((s) => s.id));
+  const rows = state.duty.filter((w) => ids.has(w.shopId));
+  let active = 0, totalMins = 0;
+  const pts = [];
+  const trs = rows.map((w) => {
+    const ev = evalWorkerDuty(w);
+    if (ev.status === "active") active += 1;
+    totalMins += ev.totalMins;
+    const hrs = Number((ev.totalMins / 60).toFixed(1));
+    pts.push({ lbl: String(w.name || "").slice(0, 8), val: hrs });
+    const timeTag = w.start2 && w.end2 ? `${w.start}-${w.end} | ${w.start2}-${w.end2}` : `${w.start}-${w.end}`;
+    return `<tr><td>${escapeHtml(w.name)}</td><td>${escapeHtml(w.job || "كاشير")}</td><td style="direction:ltr;">${escapeHtml(timeTag)}</td><td>${hrs}</td></tr>`;
+  }).join("") || `<tr><td colspan="4">0</td></tr>`;
+  return `
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-lbl">إجمالي العمال</div><div class="kpi-val">${rows.length}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">النشطون الآن</div><div class="kpi-val">${active}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">إجمالي الساعات</div><div class="kpi-val">${(totalMins / 60).toFixed(1)}</div></div>
+    </div>
+    ${buildTrendSvg(pts, "#059669")}
+    <table><thead><tr><th>الاسم</th><th>المهنة</th><th>الأوقات</th><th>الساعات</th></tr></thead><tbody>${trs}</tbody></table>`;
+}
+
+function exportDutyPDF(shopId = "all") {
+  const shops = getPdfScopedShops(shopId);
+  const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+  openPrintWindow(buildLuxuryPdfPagesHtml("دوامات العمال", label, saudiTodayKey(), [buildDutyPdfBlock(shops)]));
+}
+
+function buildCalendarPdfBlock(shops) {
+  const ids = new Set(shops.map((s) => s.id));
+  const rows = state.calendarEvents
+    .filter((ev) => !ev.shopId || ev.shopId === "all" || ids.has(ev.shopId))
+    .sort((a, b) => String(a.dueDate || "").localeCompare(String(b.dueDate || "")));
+  const total = rows.reduce((a, ev) => a + safeNum(ev.amount), 0);
+  const soon = rows.filter((ev) => daysUntil(ev.dueDate) <= 7).length;
+  const pts = rows.slice(0, 8).map((ev) => ({ lbl: String(ev.dueDate || "").slice(5, 10), val: safeNum(ev.amount) }));
+  const trs = rows.map((ev) => `<tr><td>${escapeHtml(ev.category)}</td><td>${fmt(ev.amount)}</td><td style="direction:ltr;">${escapeHtml(ev.dueDate || "")}</td></tr>`).join("") || `<tr><td colspan="3">0</td></tr>`;
+  return `
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-lbl">إجمالي المدفوعات</div><div class="kpi-val">${fmt(total)}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">عدد المواعيد</div><div class="kpi-val">${rows.length}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">خلال 7 أيام</div><div class="kpi-val">${soon}</div></div>
+    </div>
+    ${buildTrendSvg(pts, "#0f766e")}
+    <table><thead><tr><th>الفئة</th><th>المبلغ</th><th>الاستحقاق</th></tr></thead><tbody>${trs}</tbody></table>`;
+}
+
+function exportCalendarPDF(shopId = "all") {
+  const shops = getPdfScopedShops(shopId);
+  const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+  openPrintWindow(buildLuxuryPdfPagesHtml("تقويم المدفوعات", label, saudiTodayKey(), [buildCalendarPdfBlock(shops)]));
+}
+
+function buildComparePdfBlock(shops) {
+  const today = saudiTodayKey();
+  let sumZu = 0, sumCo = 0, sumIq = 0;
+  const pts = [];
+  const trs = shops.map((s) => {
+    const zu = state.customerDebts.filter((d) => d.shopId === s.id && safeNum(d.amount) > 0).reduce((a, d) => a + safeNum(d.amount), 0);
+    const co = state.companyDebts.filter((d) => d.shopId === s.id && safeNum(d.amount) > 0).reduce((a, d) => a + safeNum(d.amount), 0);
+    const rec = state.iqfals.find((r) => r.shopId === s.id && r.date === today) || {};
+    const iq = computeIqfal(s, rec).total;
+    sumZu += zu; sumCo += co; sumIq += iq;
+    pts.push({ lbl: s.name.slice(0, 10), val: iq });
+    return `<tr><td>${escapeHtml(s.name)}</td><td>${fmt(iq)}</td><td>${fmt(zu)}</td><td>${fmt(co)}</td></tr>`;
+  }).join("");
+  return `
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-lbl">مبيعات اليوم</div><div class="kpi-val">${fmt(sumIq)}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">ديون الزبائن</div><div class="kpi-val">${fmt(sumZu)}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">ديون الشركات</div><div class="kpi-val">${fmt(sumCo)}</div></div>
+    </div>
+    ${buildTrendSvg(pts, "#064e3b")}
+    <table><thead><tr><th>البقالة</th><th>التقفيل اليومي</th><th>ديون الزبائن</th><th>ديون الشركات</th></tr></thead><tbody>${trs}</tbody></table>`;
+}
+
+function exportComparePDF(shopId = "all") {
+  const shops = getPdfScopedShops(shopId);
+  const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+  openPrintWindow(buildLuxuryPdfPagesHtml("المقارنة", label, saudiTodayKey(), [buildComparePdfBlock(shops)]));
+}
+
+function openAllPeriodModal(shopId = "all") {
+  document.getElementById("action-title").textContent = "الكل";
+  document.getElementById("action-body").innerHTML = `
+    <div style="display:grid;gap:8px;">
+      <button class="btn-primary" onclick="closeModal('action-modal'); exportAllPDF('${escapeHtml(shopId)}','today')">اليوم</button>
+      <button class="btn-outline" onclick="closeModal('action-modal'); exportAllPDF('${escapeHtml(shopId)}','month')">نفس الشهر</button>
+    </div>`;
+  document.getElementById("action-modal").classList.remove("hidden");
+}
+
+function exportAllPDF(shopId = "all", periodMode = "today") {
+  const shops = getPdfScopedShops(shopId);
+  const ym = monthKey();
+  const periodLabel = periodMode === "month" ? ym : saudiTodayKey();
+  const pages = [];
+
+  shops.forEach((s) => {
+    const single = [s];
+    const body =
+      `<div class="sec-title">التقفيل اليومي</div>` + buildIqfalPdfBlock(single, periodMode === "month" ? "month" : "today", periodMode === "month" ? ym : saudiTodayKey()) +
+      `<div class="sec-title">ديون الزبائن</div>` + buildCustomerDebtsPdfBlock(single) +
+      `<div class="sec-title">ديون الشركات</div>` + buildCompanyDebtsPdfBlock(single) +
+      `<div class="sec-title">الالتزامات</div>` + buildObligationsPdfBlock(single) +
+      `<div class="sec-title">دوامات العمال</div>` + buildDutyPdfBlock(single) +
+      `<div class="sec-title">تقويم المدفوعات</div>` + buildCalendarPdfBlock(single) +
+      `<div class="sec-title">الأرقام</div>` + buildNumbersPdfBlock(single, "all");
+
+    pages.push(body);
+  });
+
+  const allIds = new Set(shops.map((s) => s.id));
+  const grandZu = state.customerDebts.filter((d) => allIds.has(d.shopId) && safeNum(d.amount) > 0).reduce((a, d) => a + safeNum(d.amount), 0);
+  const grandCo = state.companyDebts.filter((d) => allIds.has(d.shopId) && safeNum(d.amount) > 0).reduce((a, d) => a + safeNum(d.amount), 0);
+  const grandOb = state.obligations.filter((o) => allIds.has(o.shopId)).reduce((a, o) => a + (o.cycle === "yearly" ? safeNum(o.amount) / 12 : safeNum(o.amount)), 0);
+  const summaryPts = [
+    { lbl: "ديون الزبائن", val: grandZu },
+    { lbl: "ديون الشركات", val: grandCo },
+    { lbl: "الالتزامات", val: grandOb }
+  ];
+  pages.push(`
+    <div class="sec-title">الملخص الإجمالي</div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-lbl">إجمالي ديون الزبائن</div><div class="kpi-val">${fmt(grandZu)}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">إجمالي ديون الشركات</div><div class="kpi-val">${fmt(grandCo)}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">إجمالي الالتزامات</div><div class="kpi-val">${fmt(grandOb)}</div></div>
+    </div>
+    ${buildTrendSvg(summaryPts, "#064e3b")}
+    <table><thead><tr><th>البند</th><th>الإجمالي</th></tr></thead><tbody>
+      <tr><td>إجمالي ديون الزبائن</td><td>${fmt(grandZu)}</td></tr>
+      <tr><td>إجمالي ديون الشركات</td><td>${fmt(grandCo)}</td></tr>
+      <tr><td>إجمالي الالتزامات</td><td>${fmt(grandOb)}</td></tr>
+    </tbody></table>
+  `);
+
+  const shopHeaderLabel = shops.length === 1 ? shops[0].name : shops.map((s) => s.name).join(" / ");
+  openPrintWindow(buildLuxuryPdfPagesHtml("الكل", shopHeaderLabel, periodLabel, pages));
+}
+
+function togglePdfSubPanel(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle("hidden");
+}
+
+function openPdfSelectionModal() {
+  const isOwner = currentRole === "owner";
+  const isCashier = currentRole === "cashier";
+  const shops = getScopedShops();
+  const targetShop = isCashier ? sessionCashier.shopId : (activeShopId === "all" ? "all" : (shops[0]?.id || "all"));
+
+  const allowIqfal = !isOwner || hasPerm("ownerIqfal");
+  const allowZubayin = !isOwner || hasPerm("ownerZubayin");
+  const allowSharikat = !isOwner || hasPerm("ownerSharikat");
+  const allowNumbers = currentRole === "admin" || (isOwner && hasPerm("ownerNumbers")) || (isCashier && hasPerm("cashierNumbers"));
+  const allowObligations = !isOwner || hasPerm("ownerObligations");
+  const allowDuty = !isOwner || hasPerm("ownerDuty");
+  const allowCompare = !isCashier;
+
+  document.getElementById("action-title").textContent = "📄 تصدير PDF";
+  document.getElementById("action-body").innerHTML = `
+    <div style="display:grid;gap:8px;">
+      ${allowIqfal ? `
+        <button class="btn-primary" onclick="togglePdfSubPanel('pdf-iqfal-opts')">التقفيل اليومي</button>
+        <div id="pdf-iqfal-opts" class="pdf-sub-panel hidden">
+          <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportIqfalPDF('${escapeHtml(targetShop)}','today','')">اليوم</button>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="date" id="pdf-iqfal-date" value="${escapeHtml(iqfalDate)}" style="flex:1;" />
+            <button class="btn-primary btn-sm" onclick="closeModal('action-modal'); exportIqfalPDF('${escapeHtml(targetShop)}','date',document.getElementById('pdf-iqfal-date').value)">تاريخ</button>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="month" id="pdf-iqfal-month" value="${escapeHtml(monthKey())}" style="flex:1;" />
+            <button class="btn-primary btn-sm" onclick="closeModal('action-modal'); exportIqfalPDF('${escapeHtml(targetShop)}','month',document.getElementById('pdf-iqfal-month').value)">شهر</button>
+          </div>
+        </div>` : ""}
+
+      ${allowZubayin ? `<button class="btn-outline" onclick="closeModal('action-modal'); exportCustomerDebtsPDF('${escapeHtml(targetShop)}')">ديون الزبائن</button>` : ""}
+      ${allowSharikat ? `<button class="btn-outline" onclick="closeModal('action-modal'); exportCompanyDebtsPDF('${escapeHtml(targetShop)}')">ديون الشركات</button>` : ""}
+
+      ${allowNumbers ? `
+        <button class="btn-outline" onclick="togglePdfSubPanel('pdf-numbers-opts')">الأرقام</button>
+        <div id="pdf-numbers-opts" class="pdf-sub-panel hidden">
+          <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}','customer')">أرقام الزبائن</button>
+          <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}','company')">أرقام المناديب</button>
+          <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}','worker')">أرقام العمال</button>
+          <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}','all')">الكل</button>
+        </div>` : ""}
+
+      ${allowObligations ? `<button class="btn-outline" onclick="closeModal('action-modal'); exportObligationsPDF('${escapeHtml(targetShop)}')">الالتزامات</button>` : ""}
+      ${allowDuty ? `<button class="btn-outline" onclick="closeModal('action-modal'); exportDutyPDF('${escapeHtml(targetShop)}')">دوامات العمال</button>` : ""}
+      <button class="btn-outline" onclick="closeModal('action-modal'); exportCalendarPDF('${escapeHtml(targetShop)}')">تقويم المدفوعات</button>
+      ${allowCompare ? `<button class="btn-outline" onclick="closeModal('action-modal'); exportComparePDF('${escapeHtml(targetShop)}')">المقارنة</button>` : ""}
+      <button class="btn-primary" onclick="closeModal('action-modal'); openAllPeriodModal('${escapeHtml(targetShop)}')">الكل</button>
+    </div>`;
+  document.getElementById("action-modal").classList.remove("hidden");
+}
+
+async function boot() {
+  initPinPad();
+  updateHeaderClock();
+  setInterval(updateHeaderClock, 1000);
+  setInterval(() => {
+    if (!document.getElementById("view-home").classList.contains("hidden")) renderHome();
+    else if (!document.getElementById("view-workspace").classList.contains("hidden")) {
+      renderBranchBar();
+      if (activeWorkspaceTab === "duty") renderWorkspaceDuty();
+    }
+  }, 30000);
+
+  try {
+    await loadFirestoreState(isAdminRoute());
+  } catch {}
+  document.body.classList.remove("app-loading");
+  const loader = document.getElementById("app-loader");
+  if (loader) { loader.classList.add("fade-out"); setTimeout(() => loader.remove(), 300); }
+
+  if (isAdminRoute()) {
+    const ov = document.getElementById("shutter-overlay");
+    if (ov) ov.classList.add("shutter-open");
+    auth.onAuthStateChanged(async (user) => {
+      if (user) {
+        await loadFirestoreState(true);
+        currentRole = "admin";
+        activeShopId = "all";
+        document.getElementById("btn-admin-logout").classList.remove("hidden");
+        navigate("workspace");
+      } else {
+        currentRole = "visitor";
+        navigate("admin-login");
+      }
+    });
+  } else {
+    navigate("home");
+  }
+}
+boot();
       const wastePct = 0;
 
       const colorRange = (v, min, max) => (v >= min && v <= max) ? "c-green" : (v >= min - 1.5 && v <= max + 1.5) ? "c-orange" : "c-red";
       const paceAlert = (reqMonthSales > actualMonthSales && remainingDays > 0)
-        ? `<div class="perf-alert-red">المطلوب يومياً: ${fmt(Math.ceil((reqMonthSales - actualMonthSales) / remainingDays))} / ${remainingDays} يوم</div>`
+        ? `<div class="perf-alert-red">${fmt(Math.ceil((reqMonthSales - actualMonthSales) / remainingDays))} / ${remainingDays}</div>`
         : "";
 
       let aboveCnt = 0;
@@ -2128,7 +3024,7 @@
       const maxSer = Math.max(1, ...series.map((x) => x.val));
       const chartHtml = `<div class="chart-box" style="margin-top:10px;">
         <div class="chart-top">
-          <strong>حركة المبيعات</strong>
+          <strong>📊</strong>
           <div style="display:flex;gap:6px;">
             <button class="btn-sm ${perfPeriodMode === "monthly" ? "btn-primary" : "btn-outline"}" onclick="perfPeriodMode='monthly'; renderPerformanceDashboard();">شهري</button>
             <button class="btn-sm ${perfPeriodMode === "weekly" ? "btn-primary" : "btn-outline"}" onclick="perfPeriodMode='weekly'; renderPerformanceDashboard();">أسبوعي</button>
@@ -2139,7 +3035,7 @@
 
       document.getElementById("ws-section-content").innerHTML = `
         <div class="perf-shell">
-          <div class="perf-header"><h2>لوحة الأداء</h2><span class="muted" style="direction:ltr;">${escapeHtml(ym)} | ${escapeHtml(formatHijriDate123())}</span></div>
+          <div class="perf-header"><h2>📊 لوحة الأداء</h2><span class="muted" style="direction:ltr;">${escapeHtml(ym)} | ${escapeHtml(formatHijriDate123())}</span></div>
           <div class="perf-card">
             <div class="perf-big-sales">${fmtNum(Math.round(actualMonthSales))}</div>
             <div class="perf-row" style="margin-top:8px;"><span>المطلوب</span><strong>${fmtNum(Math.round(reqMonthSales))}</strong></div>
@@ -2167,7 +3063,7 @@
       document.getElementById("action-title").textContent = type === "customer" ? "+ زبون" : "+ شركة";
       document.getElementById("action-body").innerHTML = `
         <div class="field"><label>الاسم</label><input id="act-name" /></div>
-        <div class="field"><label>رقم الجوال (اختياري)</label><input id="act-phone" dir="ltr" /></div>
+        <div class="field"><label>رقم الجوال</label><input id="act-phone" dir="ltr" /></div>
         <div class="field"><label>المبلغ</label><input type="number" step="0.01" id="act-amt" placeholder="0" /></div>
         <button class="btn-primary" style="width:100%" onclick="submitAddEntity('${escapeHtml(type)}','${escapeHtml(shopId)}')">حفظ</button>`;
       document.getElementById("action-modal").classList.remove("hidden");
@@ -2220,7 +3116,7 @@
     function openHistoryModal(type, id) {
       const rec = (type === "customer" ? state.customerDebts : state.companyDebts).find((x) => x.id === id);
       if (!rec) return;
-      const rows = (rec.history || []).map((h) => `<tr><td>${escapeHtml(h.date || "0")}</td><td>${fmt(h.amount)}</td><td>${h.method === "shabaka" ? "شبكة" : h.method === "cash" ? "كاش" : "كاش"}</td></tr>`).join("");
+      const rows = (rec.history || []).map((h) => `<tr><td>${escapeHtml(h.date || "0")}</td><td>${fmt(h.amount)}</td><td>${h.method === "shabaka" ? "شبكة" : "كاش"}</td></tr>`).join("");
       document.getElementById("history-title").textContent = rec.name || rec.companyName || "";
       document.getElementById("history-body").innerHTML = `<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th></tr></thead><tbody>${rows || `<tr><td colspan="3" class="muted">0</td></tr>`}</tbody></table></div>`;
       document.getElementById("history-modal").classList.remove("hidden");
@@ -2378,7 +3274,7 @@
           <input id="new-shop-name" placeholder="الاسم" />
           <input type="color" id="new-shop-color" value="#16a34a" />
           <label class="check-row"><input type="checkbox" id="new-shop-taw" /> التوصيل</label>
-          <label class="check-row"><input type="checkbox" id="new-shop-24h" /> مفتوح 24 ساعة</label>
+          <label class="check-row"><input type="checkbox" id="new-shop-24h" /> 24</label>
           <input type="time" id="new-shop-open" value="07:00" />
           <input type="time" id="new-shop-close" value="23:59" />
         </div>
@@ -2391,14 +3287,14 @@
         </div>
         <div class="grid-2" style="margin-top:6px;">
           <label class="check-row"><input type="checkbox" data-sh-taw="${escapeHtml(s.id)}" ${s.tawseelEnabled ? "checked" : ""} /> التوصيل</label>
-          <label class="check-row"><input type="checkbox" data-sh-24h="${escapeHtml(s.id)}" ${s.is24h ? "checked" : ""} onchange="toggleShopTimeInputs('${escapeHtml(s.id)}', this.checked)" /> مفتوح 24 ساعة</label>
+          <label class="check-row"><input type="checkbox" data-sh-24h="${escapeHtml(s.id)}" ${s.is24h ? "checked" : ""} onchange="toggleShopTimeInputs('${escapeHtml(s.id)}', this.checked)" /> 24</label>
         </div>
         <div class="grid-2" style="margin-top:6px;" id="sh-times-${escapeHtml(s.id)}">
           <div class="field"><label>فتح</label><input type="time" data-sh-open="${escapeHtml(s.id)}" value="${escapeHtml(s.openTime || "07:00")}" ${s.is24h ? "disabled" : ""} /></div>
           <div class="field"><label>إغلاق</label><input type="time" data-sh-close="${escapeHtml(s.id)}" value="${escapeHtml(s.closeTime || "23:59")}" ${s.is24h ? "disabled" : ""} /></div>
         </div>
         <div style="display:flex;justify-content:flex-end;margin-top:8px;">
-          <button type="button" class="btn-danger btn-sm" ${state.shops.length <= 1 ? "disabled" : ""} onclick="deleteShopAdmin('${escapeHtml(s.id)}')">حذف البقالة</button>
+          <button type="button" class="btn-danger btn-sm" ${state.shops.length <= 1 ? "disabled" : ""} onclick="deleteShopAdmin('${escapeHtml(s.id)}')">حذف</button>
         </div>
       </div>`).join("");
       document.getElementById("aextra-shops").innerHTML = `<h3 style="font-weight:800;margin-bottom:8px;">البقالات</h3>${addForm}${cards}<button class="btn-primary" onclick="saveShopsAdmin()">حفظ</button>`;
@@ -2426,7 +3322,7 @@
     }
     async function deleteShopAdmin(shopId) {
       if (currentRole !== "admin") return;
-      if (state.shops.length <= 1) return toast("يجب بقاء بقالة واحدة على الأقل");
+      if (state.shops.length <= 1) return toast("1");
       const target = state.shops.find((s) => s.id === shopId);
       if (!target) return;
       if (!confirm(`حذف "${target.name}"؟`)) return;
@@ -2500,48 +3396,82 @@
       renderAdminMonthsTab();
     }
 
-    function buildLuxuryPdfShell(title, shopLabel, periodLabel, bodyHtml, footerLabel = "بقالاتي") {
+    function buildTrendSvg(points, color = "#059669") {
+      if (!points || !points.length) {
+        return `<div class="trend-card"><svg viewBox="0 0 600 110" style="width:100%;height:auto;"><line x1="30" y1="82" x2="570" y2="82" stroke="#cbd5e1" stroke-width="1.5"/><text x="300" y="56" font-size="13" font-weight="700" text-anchor="middle" fill="#64748b">0</text></svg></div>`;
+      }
+      const w = 600, h = 135, padX = 36, padY = 26;
+      const maxVal = Math.max(1, ...points.map((p) => safeNum(p.val)));
+      const step = points.length > 1 ? (w - padX * 2) / (points.length - 1) : 0;
+      const coords = points.map((p, i) => {
+        const x = padX + i * step;
+        const y = h - padY - ((safeNum(p.val) / maxVal) * (h - padY * 2));
+        return { x, y, val: safeNum(p.val), lbl: String(p.lbl || "") };
+      });
+      const poly = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+      const area = `${padX},${h - padY} ${poly} ${coords[coords.length - 1].x.toFixed(1)},${h - padY}`;
+      const dots = coords.map((c) => `
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#d4af37" stroke="#064e3b" stroke-width="1.8"/>
+        <text x="${c.x.toFixed(1)}" y="${(c.y - 8).toFixed(1)}" font-size="9.5" font-weight="700" text-anchor="middle" fill="#064e3b">${fmtNum(c.val)}</text>
+        <text x="${c.x.toFixed(1)}" y="${h - 6}" font-size="9" text-anchor="middle" fill="#475569">${escapeHtml(c.lbl)}</text>
+      `).join("");
+      return `<div class="trend-card"><svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;">
+        <polygon points="${area}" fill="rgba(16,185,129,0.10)"/>
+        <polyline fill="none" stroke="${color}" stroke-width="2.6" points="${poly}"/>
+        ${dots}
+      </svg></div>`;
+    }
+
+    function buildLuxuryPdfPagesHtml(title, shopNameLabel, periodLabel, pagesBodyArr) {
       const now = new Date();
+      const weekday = new Intl.DateTimeFormat("ar-SA", { timeZone: "Asia/Riyadh", weekday: "long" }).format(now);
       const gDate = toAsciiDigits(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", day: "2-digit", month: "2-digit", year: "numeric" }).format(now));
       const hDate = formatHijriDate123(now);
       const timeTxt = toAsciiDigits(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).format(now)).replace(/am/i, "ص").replace(/pm/i, "م");
+      const totalPages = Math.max(1, pagesBodyArr.length);
+
+      const pagesHtml = pagesBodyArr.map((bodyHtml, idx) => `
+        <section class="page${idx < totalPages - 1 ? " page-break" : ""}">
+          <div class="bismillah">بسم الله الرحمن الرحيم</div>
+          <div class="brand-strip">
+            <span class="brand-name">بقالاتي</span>
+            <span class="shop-tag">${escapeHtml(shopNameLabel)}</span>
+          </div>
+          <div class="hero">
+            <div class="hero-title">${escapeHtml(title)}</div>
+            <div class="hero-meta">${escapeHtml(weekday)} | ${escapeHtml(gDate)} | ${escapeHtml(hDate)} | ${escapeHtml(timeTxt)}${periodLabel ? ` | ${escapeHtml(periodLabel)}` : ""}</div>
+          </div>
+          <div class="body">${bodyHtml}</div>
+          <div class="footer"><span>صفحة ${idx + 1} من ${totalPages}</span></div>
+        </section>
+      `).join("");
 
       return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title><style>
         *{box-sizing:border-box}
-        body{font-family:"Cairo","Tajawal",sans-serif;background:#faf6ee;color:#0f172a;margin:0;padding:18px}
-        .sheet{background:#fff;border:2px solid #d4af37;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(6,78,59,.08)}
-        .bismillah{text-align:center;font-size:18px;font-weight:800;color:#064e3b;padding:10px 14px 4px;background:#faf6ee}
-        .hero{background:linear-gradient(135deg,#042f24 0%,#064e3b 55%,#0f766e 100%);color:#fff;padding:18px 24px;border-bottom:3px solid #d4af37;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-        .hero h1{margin:0;font-size:22px;font-weight:900;color:#fef08a}
-        .hero .sub{font-size:13px;color:#d1fae5;margin-top:2px}
-        .meta-pills{display:flex;flex-direction:column;gap:4px;font-size:12px;direction:ltr;text-align:left}
-        .meta-pill{background:rgba(255,255,255,.12);border:1px solid rgba(212,175,55,.45);border-radius:8px;padding:3px 10px;color:#fef08a;font-weight:700}
-        .body{padding:18px 22px}
-        h2{font-size:16px;margin:16px 0 8px;color:#064e3b;border-bottom:2px solid #d4af37;padding-bottom:4px}
-        table{width:100%;border-collapse:collapse;margin-top:6px;margin-bottom:14px}
+        body{font-family:"Cairo","Tajawal",sans-serif;background:#f3efe6;color:#0f172a;margin:0;padding:14px}
+        .page{background:#fff;border:1.5px solid #d4af37;border-radius:16px;overflow:hidden;margin:0 auto 18px;max-width:920px;box-shadow:0 8px 24px rgba(6,78,59,.08)}
+        .page-break{page-break-after:always;break-after:page}
+        .bismillah{text-align:center;font-size:17px;font-weight:800;color:#064e3b;padding:9px 12px 3px;background:#faf6ee}
+        .brand-strip{display:flex;justify-content:space-between;align-items:center;padding:4px 18px 8px;background:#faf6ee;border-bottom:1px solid rgba(212,175,55,.35)}
+        .brand-name{font-size:16px;font-weight:900;color:#064e3b}
+        .shop-tag{font-size:13px;font-weight:800;color:#92400e;background:#fef3c7;padding:2px 10px;border-radius:999px;border:1px solid rgba(212,175,55,.55)}
+        .hero{background:linear-gradient(135deg,#042f24 0%,#064e3b 60%,#0f766e 100%);color:#fff;padding:13px 18px;border-bottom:2.5px solid #d4af37;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+        .hero-title{font-size:18px;font-weight:900;color:#fef08a}
+        .hero-meta{font-size:11.5px;color:#ecfdf5;direction:ltr;font-weight:700}
+        .body{padding:16px 18px}
+        .kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+        .kpi-card{background:#faf6ee;border:1px solid rgba(212,175,55,.55);border-radius:12px;padding:11px 12px;text-align:center}
+        .kpi-lbl{font-size:12px;font-weight:700;color:#475569}
+        .kpi-val{font-size:18px;font-weight:900;color:#064e3b;margin-top:3px;font-variant-numeric:tabular-nums}
+        .trend-card{border:1px solid #e2e8f0;border-radius:12px;padding:8px 10px;margin-bottom:12px;background:#fcfcfb}
+        .sec-title{font-size:14px;font-weight:900;color:#064e3b;margin:14px 0 6px;padding-bottom:4px;border-bottom:2px solid #d4af37}
+        table{width:100%;border-collapse:collapse;margin-bottom:10px}
         th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
         th{background:#064e3b;color:#fef08a;font-weight:800}
-        tr:nth-child(even) td{background:#fafaf9}
-        .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800}
-        .b-green{background:#dcfce7;color:#166534}.b-red{background:#fee2e2;color:#991b1b}.b-blue{background:#e0f2fe;color:#075985}
-        .footer{background:#064e3b;color:#fef08a;padding:10px 22px;display:flex;justify-content:space-between;align-items:center;font-size:12px;border-top:2px solid #d4af37}
-        @media print{body{background:#fff;padding:0}.sheet{border:none;box-shadow:none}}
-      </style></head><body><div class="sheet">
-        <div class="bismillah">بسم الله الرحمن الرحيم</div>
-        <div class="hero">
-          <div>
-            <h1>بقالاتي — ${escapeHtml(title)}</h1>
-            <div class="sub">${escapeHtml(shopLabel)} | ${escapeHtml(periodLabel)}</div>
-          </div>
-          <div class="meta-pills">
-            <span class="meta-pill">${escapeHtml(gDate)}</span>
-            <span class="meta-pill">${escapeHtml(hDate)}</span>
-            <span class="meta-pill">${escapeHtml(timeTxt)}</span>
-          </div>
-        </div>
-        <div class="body">${bodyHtml}</div>
-        <div class="footer"><span>${escapeHtml(footerLabel)}</span><span>${escapeHtml(gDate)}</span></div>
-      </div></body></html>`;
+        tr:nth-child(even) td{background:#f8fafc}
+        .footer{background:#faf6ee;color:#064e3b;border-top:1.5px solid rgba(212,175,55,.55);padding:8px 18px;text-align:center;font-size:12px;font-weight:800}
+        @media print{body{background:#fff;padding:0}.page{border:none;box-shadow:none;margin:0;max-width:none;border-radius:0}}
+      </style></head><body>${pagesHtml}</body></html>`;
     }
 
     function openPrintWindow(html) {
@@ -2559,174 +3489,318 @@
       return [shopById(shopId)];
     }
 
-    function buildCompanyDebtsLineChartSVG(rows) {
-      const positive = rows.filter((d) => safeNum(d.amount) > 0).slice(0, 7);
-      if (!positive.length) return "";
-      const maxVal = Math.max(1, ...positive.map((d) => safeNum(d.amount)));
-      const w = 560, h = 150, padX = 36, padY = 24;
-      const step = positive.length > 1 ? (w - padX * 2) / (positive.length - 1) : 0;
-      const pts = positive.map((d, i) => {
-        const x = padX + i * step;
-        const y = h - padY - ((safeNum(d.amount) / maxVal) * (h - padY * 2));
-        return { x, y, amt: safeNum(d.amount), lbl: d.companyName || "شركة" };
-      });
-      const poly = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-      const circles = pts.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#d4af37" stroke="#064e3b" stroke-width="2"/><text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" font-size="10" font-weight="700" text-anchor="middle" fill="#064e3b">${fmtNum(p.amt)}</text><text x="${p.x.toFixed(1)}" y="${h - 4}" font-size="9.5" text-anchor="middle" fill="#475569">${escapeHtml(p.lbl.slice(0, 10))}</text>`).join("");
-      return `<div class="chart-card"><div class="chart-title">تطور ديون الشركات</div><svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;"><polyline fill="none" stroke="#059669" stroke-width="3" points="${poly}"/>${circles}</svg></div>`;
-    }
-
-    function buildCompanyDebtsSectionHtml(shops) {
-      const ids = new Set(shops.map((s) => s.id));
-      const rows = state.companyDebts.filter((d) => ids.has(d.shopId) && safeNum(d.amount) > 0);
-      const settled = state.companyDebts.filter((d) => ids.has(d.shopId) && safeNum(d.amount) <= 0);
-      const trs = rows.map((d) => {
-        const lastHist = (d.history || []).slice(-1)[0];
-        const dt = lastHist?.date || d.date || saudiTodayKey();
-        return `<tr><td>${escapeHtml(shopName(d.shopId))}</td><td>${escapeHtml(d.companyName || "شركة")}</td><td><strong>${fmt(d.amount)}</strong></td><td style="direction:ltr;">${escapeHtml(dt)}</td><td><span class="badge b-red">مستحق</span></td></tr>`;
-      }).join("") || `<tr><td colspan="5">0</td></tr>`;
-      const settledHtml = settled.length
-        ? `<h2>تم السداد (${settled.length})</h2><table><thead><tr><th>البقالة</th><th>الشركة</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>${settled.map((d) => `<tr><td>${escapeHtml(shopName(d.shopId))}</td><td>${escapeHtml(d.companyName || "شركة")}</td><td>0</td><td><span class="badge b-green">مسدد</span></td></tr>`).join("")}</tbody></table>`
-        : "";
-      return `${buildCompanyDebtsLineChartSVG(rows)}<h2>ديون الشركات</h2><table><thead><tr><th>البقالة</th><th>الشركة</th><th>المبلغ</th><th>آخر حركة</th><th>الحالة</th></tr></thead><tbody>${trs}</tbody></table>${settledHtml}`;
-    }
-
-    function exportCompanyDebtsPDF(shopId = "all") {
-      const shops = getPdfScopedShops(shopId);
-      const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
-      openPrintWindow(buildLuxuryPdfShell("تقرير ديون الشركات", label, saudiTodayKey(), buildCompanyDebtsSectionHtml(shops)));
-    }
-
-    function buildCustomerDebtsSectionHtml(shops) {
-      const ids = new Set(shops.map((s) => s.id));
-      const rows = state.customerDebts.filter((d) => ids.has(d.shopId) && safeNum(d.amount) > 0);
-      const settled = state.customerDebts.filter((d) => ids.has(d.shopId) && safeNum(d.amount) <= 0);
-      const trs = rows.map((d) => {
-        const lastHist = (d.history || []).slice(-1)[0];
-        const dt = lastHist?.date || d.date || saudiTodayKey();
-        return `<tr><td>${escapeHtml(shopName(d.shopId))}</td><td>${escapeHtml(d.name || "زبون")}</td><td><strong>${fmt(d.amount)}</strong></td><td style="direction:ltr;">${escapeHtml(dt)}</td><td><span class="badge b-red">مستحق</span></td></tr>`;
-      }).join("") || `<tr><td colspan="5">0</td></tr>`;
-      const settledHtml = settled.length
-        ? `<h2>تم السداد (${settled.length})</h2><table><thead><tr><th>البقالة</th><th>الزبون</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>${settled.map((d) => `<tr><td>${escapeHtml(shopName(d.shopId))}</td><td>${escapeHtml(d.name || "زبون")}</td><td>0</td><td><span class="badge b-green">مسدد</span></td></tr>`).join("")}</tbody></table>`
-        : "";
-      return `<h2>ديون الزبائن</h2><table><thead><tr><th>البقالة</th><th>الزبون</th><th>المبلغ</th><th>آخر حركة</th><th>الحالة</th></tr></thead><tbody>${trs}</tbody></table>${settledHtml}`;
-    }
-
-    function exportCustomerDebtsPDF(shopId = "all") {
-      const shops = getPdfScopedShops(shopId);
-      const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
-      openPrintWindow(buildLuxuryPdfShell("تقرير ديون الزبائن", label, saudiTodayKey(), buildCustomerDebtsSectionHtml(shops)));
-    }
-
-    function buildIqfalSectionHtml(shops, mode = "today", value = "") {
+    function buildIqfalPdfBlock(shops, mode = "today", value = "") {
       const targetDate = mode === "date" && value ? value : saudiTodayKey();
       const targetMonth = mode === "month" && value ? value : monthKey();
-      if (mode === "month") {
-        return shops.map((s) => {
+      let totalSales = 0, totalInvoices = 0, totalSadad = 0;
+      const pts = [];
+      const rows = [];
+
+      shops.forEach((s) => {
+        if (mode === "month") {
           const recs = state.iqfals
             .filter((r) => r.shopId === s.id && String(r.date || "").startsWith(targetMonth))
             .sort((a, b) => String(a.date).localeCompare(String(b.date)));
-          const trs = recs.map((r) => {
+          recs.forEach((r) => {
             const c = computeIqfal(s, r);
-            return `<tr><td style="direction:ltr;">${escapeHtml(r.date)}</td><td>${fmt(c.cash)}</td><td>${fmt(c.shabaka)}</td><td>${fmt(c.dain)}</td><td><strong>${fmt(c.total)}</strong></td><td>${fmt(c.invoices)}</td></tr>`;
-          }).join("") || `<tr><td colspan="6">0</td></tr>`;
-          return `<h2>التقفيل اليومي — ${escapeHtml(s.name)} (${escapeHtml(targetMonth)})</h2><table><thead><tr><th>التاريخ</th><th>كاش</th><th>شبكة</th><th>دين</th><th>الإجمالي</th><th>فواتير</th></tr></thead><tbody>${trs}</tbody></table>`;
-        }).join("");
-      }
-      return shops.map((s) => {
-        const rec = state.iqfals.find((r) => r.shopId === s.id && r.date === targetDate) || {};
-        const c = computeIqfal(s, rec);
-        const sadad = getDaySadad(s.id, targetDate);
-        const delRow = s.tawseelEnabled
-          ? `<tr><td>التوصيل</td><td>${fmt(c.delCash)}</td><td>${fmt(c.delShabaka)}</td><td>${fmt(c.delDain)}</td><td><strong>${fmt(c.delTotal)}</strong></td></tr><tr><td>بدون التوصيل</td><td>${fmt(c.netCash)}</td><td>${fmt(c.netShabaka)}</td><td>${fmt(c.netDain)}</td><td><strong>${fmt(c.netTotal)}</strong></td></tr>`
-          : "";
-        return `<h2>التقفيل اليومي — ${escapeHtml(s.name)}</h2><table><thead><tr><th>البيان</th><th>كاش</th><th>شبكة</th><th>دين</th><th>الإجمالي</th></tr></thead><tbody><tr><td>مبيعات البقالة</td><td>${fmt(c.cash)}</td><td>${fmt(c.shabaka)}</td><td>${fmt(c.dain)}</td><td><strong>${fmt(c.total)}</strong></td></tr>${delRow}</tbody></table><p><strong>فواتير:</strong> ${fmt(c.invoices)} | <strong>سداد الديون:</strong> ${fmt(sadad.total)} (${sadad.count})</p>`;
-      }).join("");
+            const sd = getDaySadad(s.id, r.date);
+            totalSales += c.total; totalInvoices += c.invoices; totalSadad += sd.total;
+            pts.push({ lbl: String(r.date).slice(5, 10), val: c.total });
+            rows.push(`<tr><td>${escapeHtml(s.name)}</td><td style="direction:ltr;">${escapeHtml(r.date)}</td><td>${fmt(c.total)}</td><td>${fmt(c.invoices)}</td><td>${fmt(sd.total)}</td></tr>`);
+          });
+        } else {
+          const rec = state.iqfals.find((r) => r.shopId === s.id && r.date === targetDate) || {};
+          const c = computeIqfal(s, rec);
+          const sd = getDaySadad(s.id, targetDate);
+          totalSales += c.total; totalInvoices += c.invoices; totalSadad += sd.total;
+          pts.push({ lbl: s.name.slice(0, 10), val: c.total });
+          rows.push(`<tr><td>${escapeHtml(s.name)}</td><td style="direction:ltr;">${escapeHtml(targetDate)}</td><td>${fmt(c.total)}</td><td>${fmt(c.invoices)}</td><td>${fmt(sd.total)}</td></tr>`);
+        }
+      });
+
+      const tableHtml = `<table><thead><tr><th>البقالة</th><th>التاريخ</th><th>المبيعات</th><th>الفواتير</th><th>السداد</th></tr></thead><tbody>${rows.join("") || `<tr><td colspan="5">0</td></tr>`}</tbody></table>`;
+      return `
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">المبيعات</div><div class="kpi-val">${fmt(totalSales)}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">الفواتير</div><div class="kpi-val">${fmt(totalInvoices)}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">السداد</div><div class="kpi-val">${fmt(totalSadad)}</div></div>
+        </div>
+        ${buildTrendSvg(pts, "#059669")}
+        ${tableHtml}`;
     }
 
     function exportIqfalPDF(shopId = "all", mode = "today", value = "") {
       const shops = getPdfScopedShops(shopId);
       const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
       const period = mode === "month" ? (value || monthKey()) : mode === "date" ? (value || saudiTodayKey()) : saudiTodayKey();
-      openPrintWindow(buildLuxuryPdfShell("التقفيل اليومي", label, period, buildIqfalSectionHtml(shops, mode, value)));
+      openPrintWindow(buildLuxuryPdfPagesHtml("التقفيل اليومي", label, period, [buildIqfalPdfBlock(shops, mode, value)]));
     }
 
-    function buildNumbersSectionHtml(shops, category = "all") {
-      const allowedIds = new Set(shops.map((s) => s.id));
-      const all = getAllNumbersUnified().filter((x) => allowedIds.has(x.shopId) && (category === "all" || x.type === category));
-      const rowsHtml = all.map((x) => {
-        const t = numberTypeLabel(x.type);
-        const bCls = x.type === "worker" ? "b-green" : x.type === "company" ? "b-blue" : "b-red";
-        return `<tr><td>${escapeHtml(shopName(x.shopId))}</td><td>${escapeHtml(x.name)}</td><td><span class="badge ${bCls}">${t.text}</span></td><td style="direction:ltr;">${escapeHtml(x.phone)}</td></tr>`;
+    function getLastDebtDates(d) {
+      const hist = Array.isArray(d.history) ? d.history : [];
+      let lastAdd = "", lastPay = "";
+      hist.forEach((h) => {
+        const dt = String(h.date || "");
+        const amt = safeNum(h.amount);
+        if (amt > 0 && dt >= lastAdd) lastAdd = dt;
+        if (amt < 0 && dt >= lastPay) lastPay = dt;
+      });
+      return { lastAdd: lastAdd || d.date || "0", lastPay: lastPay || "0" };
+    }
+
+    function buildCustomerDebtsPdfBlock(shops) {
+      const ids = new Set(shops.map((s) => s.id));
+      const all = state.customerDebts.filter((d) => ids.has(d.shopId));
+      const active = all.filter((d) => safeNum(d.amount) > 0);
+      const settled = all.filter((d) => safeNum(d.amount) <= 0);
+      const total = active.reduce((a, d) => a + safeNum(d.amount), 0);
+      const pts = active.slice(0, 8).map((d) => ({ lbl: String(d.name || "").slice(0, 8), val: safeNum(d.amount) }));
+      const rows = all.map((d) => {
+        const dt = getLastDebtDates(d);
+        return `<tr><td>${escapeHtml(d.name || "زبون")}</td><td>${fmt(d.amount)}</td><td style="direction:ltr;">${escapeHtml(dt.lastAdd)}</td><td style="direction:ltr;">${escapeHtml(dt.lastPay)}</td></tr>`;
       }).join("") || `<tr><td colspan="4">0</td></tr>`;
-      const catName = category === "worker" ? "العمال" : category === "company" ? "الشركات" : category === "customer" ? "الزبائن" : "الكل";
-      return `<h2>الأرقام (${catName})</h2><table><thead><tr><th>البقالة</th><th>الاسم</th><th>الفئة</th><th>الرقم</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+      return `
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">إجمالي الديون</div><div class="kpi-val">${fmt(total)}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">الزبائن النشطون</div><div class="kpi-val">${active.length}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">تم السداد</div><div class="kpi-val">${settled.length}</div></div>
+        </div>
+        ${buildTrendSvg(pts, "#0f766e")}
+        <table><thead><tr><th>الاسم</th><th>المبلغ</th><th>آخر زيادة في الدين</th><th>آخر سداد</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    function exportCustomerDebtsPDF(shopId = "all") {
+      const shops = getPdfScopedShops(shopId);
+      const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+      openPrintWindow(buildLuxuryPdfPagesHtml("ديون الزبائن", label, saudiTodayKey(), [buildCustomerDebtsPdfBlock(shops)]));
+    }
+
+    function buildCompanyDebtsPdfBlock(shops) {
+      const ids = new Set(shops.map((s) => s.id));
+      const all = state.companyDebts.filter((d) => ids.has(d.shopId));
+      const active = all.filter((d) => safeNum(d.amount) > 0);
+      const settled = all.filter((d) => safeNum(d.amount) <= 0);
+      const total = active.reduce((a, d) => a + safeNum(d.amount), 0);
+      const pts = active.slice(0, 8).map((d) => ({ lbl: String(d.companyName || "").slice(0, 8), val: safeNum(d.amount) }));
+      const rows = all.map((d) => {
+        const dt = getLastDebtDates(d);
+        return `<tr><td>${escapeHtml(d.companyName || "شركة")}</td><td>${fmt(d.amount)}</td><td style="direction:ltr;">${escapeHtml(dt.lastAdd)}</td><td style="direction:ltr;">${escapeHtml(dt.lastPay)}</td></tr>`;
+      }).join("") || `<tr><td colspan="4">0</td></tr>`;
+      return `
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">إجمالي الديون</div><div class="kpi-val">${fmt(total)}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">الشركات النشطة</div><div class="kpi-val">${active.length}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">تم السداد</div><div class="kpi-val">${settled.length}</div></div>
+        </div>
+        ${buildTrendSvg(pts, "#064e3b")}
+        <table><thead><tr><th>الاسم</th><th>المبلغ</th><th>آخر زيادة في الدين</th><th>آخر سداد</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    function exportCompanyDebtsPDF(shopId = "all") {
+      const shops = getPdfScopedShops(shopId);
+      const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
+      openPrintWindow(buildLuxuryPdfPagesHtml("ديون الشركات", label, saudiTodayKey(), [buildCompanyDebtsPdfBlock(shops)]));
+    }
+
+    function buildNumbersPdfBlock(shops, category = "all") {
+      const allowedIds = new Set(shops.map((s) => s.id));
+      const all = getAllNumbersUnified().filter((x) => allowedIds.has(x.shopId));
+      const cust = all.filter((x) => x.type === "customer");
+      const comp = all.filter((x) => x.type === "company");
+      const work = all.filter((x) => x.type === "worker");
+
+      const makeTbl = (heading, rows) => `<div class="sec-title">${heading}</div><table><thead><tr><th>الاسم</th><th>الرقم</th></tr></thead><tbody>${rows.map((x) => `<tr><td>${escapeHtml(x.name)}</td><td style="direction:ltr;">${escapeHtml(x.phone)}</td></tr>`).join("") || `<tr><td colspan="2">0</td></tr>`}</tbody></table>`;
+      const pts = [
+        { lbl: "الزبائن", val: cust.length },
+        { lbl: "المناديب", val: comp.length },
+        { lbl: "العمال", val: work.length }
+      ];
+      let tablesHtml = "";
+      if (category === "customer") tablesHtml = makeTbl("أرقام الزبائن", cust);
+      else if (category === "company") tablesHtml = makeTbl("أرقام المناديب", comp);
+      else if (category === "worker") tablesHtml = makeTbl("أرقام العمال", work);
+      else tablesHtml = makeTbl("أرقام الزبائن", cust) + makeTbl("أرقام المناديب", comp) + makeTbl("أرقام العمال", work);
+
+      return `
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">أرقام الزبائن</div><div class="kpi-val">${cust.length}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">أرقام المناديب</div><div class="kpi-val">${comp.length}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">أرقام العمال</div><div class="kpi-val">${work.length}</div></div>
+        </div>
+        ${buildTrendSvg(pts, "#0f766e")}
+        ${tablesHtml}`;
     }
 
     function exportNumbersPDF(shopId = "all", category = "all") {
       const shops = getPdfScopedShops(shopId);
       const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
-      openPrintWindow(buildLuxuryPdfShell("تقرير الأرقام", label, saudiTodayKey(), buildNumbersSectionHtml(shops, category)));
+      openPrintWindow(buildLuxuryPdfPagesHtml("الأرقام", label, saudiTodayKey(), [buildNumbersPdfBlock(shops, category)]));
     }
 
-    function buildObligationsSectionHtml(shops) {
+    function buildObligationsPdfBlock(shops) {
       const ids = new Set(shops.map((s) => s.id));
       const rows = state.obligations.filter((o) => ids.has(o.shopId));
-      const trs = rows.map((o) => `<tr><td>${escapeHtml(shopName(o.shopId))}</td><td>${escapeHtml(o.name)}</td><td>${o.cycle === "yearly" ? "سنوي" : "شهري"}</td><td><strong>${fmt(o.amount)}</strong></td></tr>`).join("") || `<tr><td colspan="4">0</td></tr>`;
-      return `<h2>الالتزامات</h2><table><thead><tr><th>البقالة</th><th>البند</th><th>الدورة</th><th>المبلغ</th></tr></thead><tbody>${trs}</tbody></table>`;
+      const monthlyRows = rows.filter((o) => o.cycle !== "yearly");
+      const yearlyRows = rows.filter((o) => o.cycle === "yearly");
+      const monthlyTotal = rows.reduce((a, o) => a + (o.cycle === "yearly" ? safeNum(o.amount) / 12 : safeNum(o.amount)), 0);
+      const pts = rows.slice(0, 8).map((o) => ({ lbl: String(o.name || "").slice(0, 8), val: safeNum(o.amount) }));
+      const trs = rows.map((o) => `<tr><td>${escapeHtml(o.name)}</td><td>${o.cycle === "yearly" ? "سنوي" : "شهري"}</td><td>${fmt(o.amount)}</td></tr>`).join("") || `<tr><td colspan="3">0</td></tr>`;
+      return `
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">الإجمالي الشهري</div><div class="kpi-val">${fmt(monthlyTotal)}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">الالتزامات الشهرية</div><div class="kpi-val">${monthlyRows.length}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">الالتزامات السنوية</div><div class="kpi-val">${yearlyRows.length}</div></div>
+        </div>
+        ${buildTrendSvg(pts, "#064e3b")}
+        <table><thead><tr><th>الاسم</th><th>الدورة</th><th>المبلغ</th></tr></thead><tbody>${trs}</tbody></table>`;
     }
 
     function exportObligationsPDF(shopId = "all") {
       const shops = getPdfScopedShops(shopId);
       const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
-      openPrintWindow(buildLuxuryPdfShell("تقرير الالتزامات", label, saudiTodayKey(), buildObligationsSectionHtml(shops)));
+      openPrintWindow(buildLuxuryPdfPagesHtml("الالتزامات", label, saudiTodayKey(), [buildObligationsPdfBlock(shops)]));
     }
 
-    function buildDutySectionHtml(shops) {
+    function buildDutyPdfBlock(shops) {
       const ids = new Set(shops.map((s) => s.id));
       const rows = state.duty.filter((w) => ids.has(w.shopId));
+      let active = 0, totalMins = 0;
+      const pts = [];
       const trs = rows.map((w) => {
+        const ev = evalWorkerDuty(w);
+        if (ev.status === "active") active += 1;
+        totalMins += ev.totalMins;
+        const hrs = Number((ev.totalMins / 60).toFixed(1));
+        pts.push({ lbl: String(w.name || "").slice(0, 8), val: hrs });
         const timeTag = w.start2 && w.end2 ? `${w.start}-${w.end} | ${w.start2}-${w.end2}` : `${w.start}-${w.end}`;
-        return `<tr><td>${escapeHtml(shopName(w.shopId))}</td><td>${escapeHtml(w.name)}</td><td>${escapeHtml(w.job || "كاشير")}</td><td style="direction:ltr;">${escapeHtml(timeTag)}</td></tr>`;
+        return `<tr><td>${escapeHtml(w.name)}</td><td>${escapeHtml(w.job || "كاشير")}</td><td style="direction:ltr;">${escapeHtml(timeTag)}</td><td>${hrs}</td></tr>`;
       }).join("") || `<tr><td colspan="4">0</td></tr>`;
-      return `<h2>دوامات العمال</h2><table><thead><tr><th>البقالة</th><th>العامل</th><th>المهنة</th><th>الأوقات</th></tr></thead><tbody>${trs}</tbody></table>`;
+      return `
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">إجمالي العمال</div><div class="kpi-val">${rows.length}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">النشطون الآن</div><div class="kpi-val">${active}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">إجمالي الساعات</div><div class="kpi-val">${(totalMins / 60).toFixed(1)}</div></div>
+        </div>
+        ${buildTrendSvg(pts, "#059669")}
+        <table><thead><tr><th>الاسم</th><th>المهنة</th><th>الأوقات</th><th>الساعات</th></tr></thead><tbody>${trs}</tbody></table>`;
     }
 
     function exportDutyPDF(shopId = "all") {
       const shops = getPdfScopedShops(shopId);
       const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
-      openPrintWindow(buildLuxuryPdfShell("تقرير دوامات العمال", label, saudiTodayKey(), buildDutySectionHtml(shops)));
+      openPrintWindow(buildLuxuryPdfPagesHtml("دوامات العمال", label, saudiTodayKey(), [buildDutyPdfBlock(shops)]));
     }
 
-    function buildCalendarSectionHtml(shops) {
+    function buildCalendarPdfBlock(shops) {
       const ids = new Set(shops.map((s) => s.id));
       const rows = state.calendarEvents
         .filter((ev) => !ev.shopId || ev.shopId === "all" || ids.has(ev.shopId))
         .sort((a, b) => String(a.dueDate || "").localeCompare(String(b.dueDate || "")));
-      const trs = rows.map((ev) => {
-        const scope = calendarEventScopeLabel(ev);
-        return `<tr><td>${escapeHtml(scope)}</td><td>${escapeHtml(ev.category)}</td><td><strong>${fmt(ev.amount)}</strong></td><td style="direction:ltr;">${escapeHtml(ev.dueDate || "")}</td></tr>`;
-      }).join("") || `<tr><td colspan="4">0</td></tr>`;
-      return `<h2>تقويم المدفوعات</h2><table><thead><tr><th>النطاق</th><th>الفئة</th><th>المبلغ</th><th>تاريخ الاستحقاق</th></tr></thead><tbody>${trs}</tbody></table>`;
+      const total = rows.reduce((a, ev) => a + safeNum(ev.amount), 0);
+      const soon = rows.filter((ev) => daysUntil(ev.dueDate) <= 7).length;
+      const pts = rows.slice(0, 8).map((ev) => ({ lbl: String(ev.dueDate || "").slice(5, 10), val: safeNum(ev.amount) }));
+      const trs = rows.map((ev) => `<tr><td>${escapeHtml(ev.category)}</td><td>${fmt(ev.amount)}</td><td style="direction:ltr;">${escapeHtml(ev.dueDate || "")}</td></tr>`).join("") || `<tr><td colspan="3">0</td></tr>`;
+      return `
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">إجمالي المدفوعات</div><div class="kpi-val">${fmt(total)}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">عدد المواعيد</div><div class="kpi-val">${rows.length}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">خلال 7 أيام</div><div class="kpi-val">${soon}</div></div>
+        </div>
+        ${buildTrendSvg(pts, "#0f766e")}
+        <table><thead><tr><th>الفئة</th><th>المبلغ</th><th>الاستحقاق</th></tr></thead><tbody>${trs}</tbody></table>`;
     }
 
     function exportCalendarPDF(shopId = "all") {
       const shops = getPdfScopedShops(shopId);
       const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
-      openPrintWindow(buildLuxuryPdfShell("تقرير تقويم المدفوعات", label, saudiTodayKey(), buildCalendarSectionHtml(shops)));
+      openPrintWindow(buildLuxuryPdfPagesHtml("تقويم المدفوعات", label, saudiTodayKey(), [buildCalendarPdfBlock(shops)]));
     }
 
-    function exportAllPDF(shopId = "all") {
+    function buildComparePdfBlock(shops) {
+      const today = saudiTodayKey();
+      let sumZu = 0, sumCo = 0, sumIq = 0;
+      const pts = [];
+      const trs = shops.map((s) => {
+        const zu = state.customerDebts.filter((d) => d.shopId === s.id && safeNum(d.amount) > 0).reduce((a, d) => a + safeNum(d.amount), 0);
+        const co = state.companyDebts.filter((d) => d.shopId === s.id && safeNum(d.amount) > 0).reduce((a, d) => a + safeNum(d.amount), 0);
+        const rec = state.iqfals.find((r) => r.shopId === s.id && r.date === today) || {};
+        const iq = computeIqfal(s, rec).total;
+        sumZu += zu; sumCo += co; sumIq += iq;
+        pts.push({ lbl: s.name.slice(0, 10), val: iq });
+        return `<tr><td>${escapeHtml(s.name)}</td><td>${fmt(iq)}</td><td>${fmt(zu)}</td><td>${fmt(co)}</td></tr>`;
+      }).join("");
+      return `
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">مبيعات اليوم</div><div class="kpi-val">${fmt(sumIq)}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">ديون الزبائن</div><div class="kpi-val">${fmt(sumZu)}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">ديون الشركات</div><div class="kpi-val">${fmt(sumCo)}</div></div>
+        </div>
+        ${buildTrendSvg(pts, "#064e3b")}
+        <table><thead><tr><th>البقالة</th><th>التقفيل اليومي</th><th>ديون الزبائن</th><th>ديون الشركات</th></tr></thead><tbody>${trs}</tbody></table>`;
+    }
+
+    function exportComparePDF(shopId = "all") {
       const shops = getPdfScopedShops(shopId);
       const label = shops.length === 1 ? shops[0].name : "جميع البقالات";
-      const body =
-        buildIqfalSectionHtml(shops, "today", "") +
-        buildCustomerDebtsSectionHtml(shops) +
-        buildCompanyDebtsSectionHtml(shops) +
-        buildObligationsSectionHtml(shops) +
-        buildDutySectionHtml(shops) +
-        buildCalendarSectionHtml(shops) +
-        buildNumbersSectionHtml(shops, "all");
-      openPrintWindow(buildLuxuryPdfShell("التقرير الشامل", label, saudiTodayKey(), body));
+      openPrintWindow(buildLuxuryPdfPagesHtml("المقارنة", label, saudiTodayKey(), [buildComparePdfBlock(shops)]));
+    }
+
+    function openAllPeriodModal(shopId = "all") {
+      document.getElementById("action-title").textContent = "الكل";
+      document.getElementById("action-body").innerHTML = `
+        <div style="display:grid;gap:8px;">
+          <button class="btn-primary" onclick="closeModal('action-modal'); exportAllPDF('${escapeHtml(shopId)}','today')">اليوم</button>
+          <button class="btn-outline" onclick="closeModal('action-modal'); exportAllPDF('${escapeHtml(shopId)}','month')">نفس الشهر</button>
+        </div>`;
+      document.getElementById("action-modal").classList.remove("hidden");
+    }
+
+    function exportAllPDF(shopId = "all", periodMode = "today") {
+      const shops = getPdfScopedShops(shopId);
+      const ym = monthKey();
+      const periodLabel = periodMode === "month" ? ym : saudiTodayKey();
+      const pages = [];
+
+      shops.forEach((s) => {
+        const single = [s];
+        const body =
+          `<div class="sec-title">التقفيل اليومي</div>` + buildIqfalPdfBlock(single, periodMode === "month" ? "month" : "today", periodMode === "month" ? ym : saudiTodayKey()) +
+          `<div class="sec-title">ديون الزبائن</div>` + buildCustomerDebtsPdfBlock(single) +
+          `<div class="sec-title">ديون الشركات</div>` + buildCompanyDebtsPdfBlock(single) +
+          `<div class="sec-title">الالتزامات</div>` + buildObligationsPdfBlock(single) +
+          `<div class="sec-title">دوامات العمال</div>` + buildDutyPdfBlock(single) +
+          `<div class="sec-title">تقويم المدفوعات</div>` + buildCalendarPdfBlock(single) +
+          `<div class="sec-title">الأرقام</div>` + buildNumbersPdfBlock(single, "all");
+
+        pages.push(body);
+      });
+
+      const allIds = new Set(shops.map((s) => s.id));
+      const grandZu = state.customerDebts.filter((d) => allIds.has(d.shopId) && safeNum(d.amount) > 0).reduce((a, d) => a + safeNum(d.amount), 0);
+      const grandCo = state.companyDebts.filter((d) => allIds.has(d.shopId) && safeNum(d.amount) > 0).reduce((a, d) => a + safeNum(d.amount), 0);
+      const grandOb = state.obligations.filter((o) => allIds.has(o.shopId)).reduce((a, o) => a + (o.cycle === "yearly" ? safeNum(o.amount) / 12 : safeNum(o.amount)), 0);
+      const summaryPts = [
+        { lbl: "ديون الزبائن", val: grandZu },
+        { lbl: "ديون الشركات", val: grandCo },
+        { lbl: "الالتزامات", val: grandOb }
+      ];
+      pages.push(`
+        <div class="sec-title">الملخص الإجمالي</div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">إجمالي ديون الزبائن</div><div class="kpi-val">${fmt(grandZu)}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">إجمالي ديون الشركات</div><div class="kpi-val">${fmt(grandCo)}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">إجمالي الالتزامات</div><div class="kpi-val">${fmt(grandOb)}</div></div>
+        </div>
+        ${buildTrendSvg(summaryPts, "#064e3b")}
+        <table><thead><tr><th>البند</th><th>الإجمالي</th></tr></thead><tbody>
+          <tr><td>إجمالي ديون الزبائن</td><td>${fmt(grandZu)}</td></tr>
+          <tr><td>إجمالي ديون الشركات</td><td>${fmt(grandCo)}</td></tr>
+          <tr><td>إجمالي الالتزامات</td><td>${fmt(grandOb)}</td></tr>
+        </tbody></table>
+      `);
+
+      const shopHeaderLabel = shops.length === 1 ? shops[0].name : shops.map((s) => s.name).join(" / ");
+      openPrintWindow(buildLuxuryPdfPagesHtml("الكل", shopHeaderLabel, periodLabel, pages));
     }
 
     function togglePdfSubPanel(id) {
@@ -2735,39 +3809,53 @@
     }
 
     function openPdfSelectionModal() {
+      const isOwner = currentRole === "owner";
+      const isCashier = currentRole === "cashier";
       const shops = getScopedShops();
-      const targetShop = currentRole === "cashier" ? sessionCashier.shopId : (activeShopId === "all" ? "all" : (shops[0]?.id || "all"));
-      document.getElementById("action-title").textContent = "تصدير PDF";
+      const targetShop = isCashier ? sessionCashier.shopId : (activeShopId === "all" ? "all" : (shops[0]?.id || "all"));
+
+      const allowIqfal = !isOwner || hasPerm("ownerIqfal");
+      const allowZubayin = !isOwner || hasPerm("ownerZubayin");
+      const allowSharikat = !isOwner || hasPerm("ownerSharikat");
+      const allowNumbers = currentRole === "admin" || (isOwner && hasPerm("ownerNumbers")) || (isCashier && hasPerm("cashierNumbers"));
+      const allowObligations = !isOwner || hasPerm("ownerObligations");
+      const allowDuty = !isOwner || hasPerm("ownerDuty");
+      const allowCompare = !isCashier;
+
+      document.getElementById("action-title").textContent = "📄 تصدير PDF";
       document.getElementById("action-body").innerHTML = `
         <div style="display:grid;gap:8px;">
-          <button class="btn-primary" onclick="togglePdfSubPanel('pdf-iqfal-opts')">التقفيل اليومي</button>
-          <div id="pdf-iqfal-opts" class="pdf-sub-panel hidden">
-            <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportIqfalPDF('${escapeHtml(targetShop)}','today','')">اليوم</button>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <input type="date" id="pdf-iqfal-date" value="${escapeHtml(iqfalDate)}" style="flex:1;" />
-              <button class="btn-primary btn-sm" onclick="closeModal('action-modal'); exportIqfalPDF('${escapeHtml(targetShop)}','date',document.getElementById('pdf-iqfal-date').value)">اختر تاريخاً</button>
-            </div>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <input type="month" id="pdf-iqfal-month" value="${escapeHtml(monthKey())}" style="flex:1;" />
-              <button class="btn-primary btn-sm" onclick="closeModal('action-modal'); exportIqfalPDF('${escapeHtml(targetShop)}','month',document.getElementById('pdf-iqfal-month').value)">اختر شهراً</button>
-            </div>
-          </div>
+          ${allowIqfal ? `
+            <button class="btn-primary" onclick="togglePdfSubPanel('pdf-iqfal-opts')">التقفيل اليومي</button>
+            <div id="pdf-iqfal-opts" class="pdf-sub-panel hidden">
+              <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportIqfalPDF('${escapeHtml(targetShop)}','today','')">اليوم</button>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="date" id="pdf-iqfal-date" value="${escapeHtml(iqfalDate)}" style="flex:1;" />
+                <button class="btn-primary btn-sm" onclick="closeModal('action-modal'); exportIqfalPDF('${escapeHtml(targetShop)}','date',document.getElementById('pdf-iqfal-date').value)">تاريخ</button>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="month" id="pdf-iqfal-month" value="${escapeHtml(monthKey())}" style="flex:1;" />
+                <button class="btn-primary btn-sm" onclick="closeModal('action-modal'); exportIqfalPDF('${escapeHtml(targetShop)}','month',document.getElementById('pdf-iqfal-month').value)">شهر</button>
+              </div>
+            </div>` : ""}
 
-          <button class="btn-outline" onclick="closeModal('action-modal'); exportCustomerDebtsPDF('${escapeHtml(targetShop)}')">ديون الزبائن</button>
-          <button class="btn-outline" onclick="closeModal('action-modal'); exportCompanyDebtsPDF('${escapeHtml(targetShop)}')">ديون الشركات</button>
+          ${allowZubayin ? `<button class="btn-outline" onclick="closeModal('action-modal'); exportCustomerDebtsPDF('${escapeHtml(targetShop)}')">ديون الزبائن</button>` : ""}
+          ${allowSharikat ? `<button class="btn-outline" onclick="closeModal('action-modal'); exportCompanyDebtsPDF('${escapeHtml(targetShop)}')">ديون الشركات</button>` : ""}
 
-          <button class="btn-outline" onclick="togglePdfSubPanel('pdf-numbers-opts')">الأرقام</button>
-          <div id="pdf-numbers-opts" class="pdf-sub-panel hidden">
-            <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}','all')">الكل</button>
-            <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}','worker')">العمال</button>
-            <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}','company')">الشركات</button>
-            <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}','customer')">الزبائن</button>
-          </div>
+          ${allowNumbers ? `
+            <button class="btn-outline" onclick="togglePdfSubPanel('pdf-numbers-opts')">الأرقام</button>
+            <div id="pdf-numbers-opts" class="pdf-sub-panel hidden">
+              <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}','customer')">أرقام الزبائن</button>
+              <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}','company')">أرقام المناديب</button>
+              <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}','worker')">أرقام العمال</button>
+              <button class="btn-outline btn-sm" onclick="closeModal('action-modal'); exportNumbersPDF('${escapeHtml(targetShop)}','all')">الكل</button>
+            </div>` : ""}
 
-          <button class="btn-outline" onclick="closeModal('action-modal'); exportObligationsPDF('${escapeHtml(targetShop)}')">الالتزامات</button>
-          <button class="btn-outline" onclick="closeModal('action-modal'); exportDutyPDF('${escapeHtml(targetShop)}')">دوامات العمال</button>
+          ${allowObligations ? `<button class="btn-outline" onclick="closeModal('action-modal'); exportObligationsPDF('${escapeHtml(targetShop)}')">الالتزامات</button>` : ""}
+          ${allowDuty ? `<button class="btn-outline" onclick="closeModal('action-modal'); exportDutyPDF('${escapeHtml(targetShop)}')">دوامات العمال</button>` : ""}
           <button class="btn-outline" onclick="closeModal('action-modal'); exportCalendarPDF('${escapeHtml(targetShop)}')">تقويم المدفوعات</button>
-          <button class="btn-primary" onclick="closeModal('action-modal'); exportAllPDF('${escapeHtml(targetShop)}')">الكل</button>
+          ${allowCompare ? `<button class="btn-outline" onclick="closeModal('action-modal'); exportComparePDF('${escapeHtml(targetShop)}')">المقارنة</button>` : ""}
+          <button class="btn-primary" onclick="closeModal('action-modal'); openAllPeriodModal('${escapeHtml(targetShop)}')">الكل</button>
         </div>`;
       document.getElementById("action-modal").classList.remove("hidden");
     }
