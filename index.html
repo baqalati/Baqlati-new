@@ -2082,7 +2082,7 @@
       const laborCost = state.duty.filter((w) => shopIds.has(w.shopId)).reduce((a, w) => a + safeNum(w.salary) + safeNum(w.gosi) + safeNum(w.medical) + (safeNum(w.annualFees) / 12) + safeNum(w.housing), 0);
       const laborPct = actualMonthSales > 0 ? (laborCost / actualMonthSales) * 100 : 0;
       const rentElecCost = state.obligations.filter((o) => shopIds.has(o.shopId) && /إيجار|كهرباء|كراء|ايجار/.test(String(o.name || ""))).reduce((a, o) => a + (o.cycle === "yearly" ? safeNum(o.amount) / 12 : safeNum(o.amount)), 0);
-      const rentElecPct = actualMonthSales > 0 ? (rentElecCost / actualMonthSales) * 100 : 0;
+      const rentElecPct = actualMonthSales > 0 ? (rentElecCost / actualMonthSales) * 10
   const colorRange = (v, min, max) => (v >= min && v <= max) ? "c-green" : (v >= min - 1.5 && v <= max + 1.5) ? "c-orange" : "c-red";
   const paceAlert = (reqMonthSales > actualMonthSales && remainingDays > 0)
     ? `<div class="perf-alert-red">${fmt(Math.ceil((reqMonthSales - actualMonthSales) / remainingDays))} / ${remainingDays}</div>`
@@ -2990,6 +2990,12 @@ async function boot() {
   }
 }
 boot();
+      const wastePct = 0;
+
+      const colorRange = (v, min, max) => (v >= min && v <= max) ? "c-green" : (v >= min - 1.5 && v <= max + 1.5) ? "c-orange" : "c-red";
+      const paceAlert = (reqMonthSales > actualMonthSales && remainingDays > 0)
+        ? `<div class="perf-alert-red">${fmt(Math.ceil((reqMonthSales - actualMonthSales) / remainingDays))} / ${remainingDays}</div>`
+        : "";
 
       let aboveCnt = 0;
       const perShopRows = shops.map((s) => {
